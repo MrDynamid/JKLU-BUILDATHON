@@ -193,22 +193,17 @@ export function FacultyAvailabilityModal({
         onClose();
       }}
       aria-labelledby="avail-dialog-title"
-      className="m-auto rounded-2xl border border-zinc-200 bg-white p-0 shadow-2xl max-w-4xl w-[95vw] text-zinc-900"
+      className="m-auto rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl max-w-4xl w-[95vw] max-h-[92dvh] overflow-y-auto text-slate-900"
     >
-      <div className="p-5 space-y-4 font-sans">
+      <div className="p-4 sm:p-5 space-y-4 font-sans">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-3">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md bg-rose-600 text-white font-bold text-[10px] uppercase tracking-wider">
-                Multi-Faculty Studio
-              </span>
-              <h1 id="avail-dialog-title" className="text-sm sm:text-base font-bold text-zinc-900">
-                Manual Faculty Availability &amp; Blocked-Hours Editor
-              </h1>
-            </div>
-            <p className="text-[11px] text-zinc-500 mt-1">
-              Select <strong>1 or multiple faculty members</strong> on the left, then toggle unavailable slots on the grid. Enforced as hard constraints (<code>X[c,v,d,t] == 0</code>) in both solvers.
+            <h1 id="avail-dialog-title" className="text-sm sm:text-base font-bold text-slate-900">
+              Faculty Availability &amp; Blocked-Hours Editor
+            </h1>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Select 1 or multiple faculty members on the left, then toggle unavailable time slots on the grid.
             </p>
           </div>
           <button
@@ -454,10 +449,10 @@ export function FacultyAvailabilityModal({
               type="button"
               autofocus
               onClick={handleSave}
-              className="px-4 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center gap-1.5 cursor-pointer"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Save All Availability Rules</span>
+              <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+              <span>Save Availability Rules</span>
             </button>
           </div>
         </div>

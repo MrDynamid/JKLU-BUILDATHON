@@ -138,7 +138,7 @@ export function FacultyLeaveView({
             <Clock className="w-3.5 h-3.5 text-zinc-400" />
             <span>Select Day:</span>
           </span>
-          <div className="inline-flex rounded-xl border border-zinc-200 bg-zinc-50 p-1">
+          <div className="inline-flex flex-wrap rounded-xl border border-zinc-200 bg-zinc-50 p-1">
             {DAYS_OF_WEEK.map(day => {
               const isSelected = selectedDay === day;
               return (
@@ -146,9 +146,9 @@ export function FacultyLeaveView({
                   key={day}
                   type="button"
                   onClick={() => onSelectDay && onSelectDay(day)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-zinc-900 text-white shadow-2xs'
+                      ? 'bg-blue-600 text-white shadow-2xs'
                       : 'text-zinc-600 hover:text-zinc-900 hover:bg-white/60'
                   }`}
                 >
@@ -188,7 +188,7 @@ export function FacultyLeaveView({
                   onClick={() => setSelectedDept(cat.id)}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-zinc-900 text-white shadow-2xs'
+                      ? 'bg-blue-600 text-white shadow-2xs'
                       : 'bg-zinc-50 text-zinc-600 hover:bg-zinc-100 border border-zinc-200/70'
                   }`}
                 >

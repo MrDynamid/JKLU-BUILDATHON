@@ -249,7 +249,7 @@ export function FacultyLoadView({
           <button
             type="button"
             onClick={handleExportCSV}
-            className="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export Load CSV</span>
@@ -306,7 +306,7 @@ export function FacultyLoadView({
                 onClick={() => setDeptFilter(d.id)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   deptFilter === d.id
-                    ? 'bg-zinc-900 text-white'
+                    ? 'bg-blue-600 text-white'
                     : 'bg-zinc-50 text-zinc-600 hover:bg-zinc-100 border border-zinc-200/70'
                 }`}
               >
@@ -403,7 +403,7 @@ export function FacultyLoadView({
                       <tr key={row.id} className="hover:bg-zinc-50/70 transition-colors">
                         <th scope="row" className="py-3 px-4 font-normal sticky left-0 bg-white border-b border-zinc-100 align-top">
                           <div className="flex items-start gap-2.5">
-                            <span className="px-2 py-1 rounded-lg bg-zinc-900 text-white font-mono font-bold text-[11px] shrink-0">
+                            <span className="px-2 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-mono font-bold text-[11px] shrink-0">
                               {row.shortCode}
                             </span>
                             <div className="min-w-0">
@@ -525,7 +525,7 @@ export function FacultyLoadView({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="px-2 py-1 rounded-lg bg-zinc-900 text-white font-mono font-bold text-xs shrink-0">
+                      <span className="px-2 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-mono font-bold text-xs shrink-0">
                         {row.shortCode}
                       </span>
                       <div className="min-w-0">
@@ -595,7 +595,7 @@ export function FacultyLoadView({
                   <button
                     type="button"
                     onClick={() => onOpenTimetable && onOpenTimetable(row.id)}
-                    className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold cursor-pointer"
                   >
                     View Schedule
                   </button>

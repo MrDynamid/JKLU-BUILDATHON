@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   LayoutDashboard,
   Search,
@@ -6,7 +6,7 @@ import {
   ShieldCheck,
   Calendar,
   BarChart3,
-  Sparkles
+  X
 } from 'lucide-react';
 
 export function Sidebar({
@@ -17,75 +17,58 @@ export function Sidebar({
   freeVenuesCount,
   totalVenuesCount,
   unlockedSlotsCount,
-  facultyCount = 0,
-  onOpenGenerator
+  isMobileOpen = false,
+  onCloseMobile
 }) {
   const navGroups = [
     {
-      label: 'Command Center',
+      label: 'Workspace',
       items: [
-        {
-          id: 'home',
-          label: 'Overview Hub',
-          icon: LayoutDashboard,
-          badge: 'Home',
-          badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200'
-        },
-        {
-          id: 'timetable',
-          label: 'Campus Timetable',
-          icon: Calendar,
-          badge: '1-Page',
-          badgeColor: 'bg-blue-50 text-blue-800 border-blue-200'
-        }
-      ]
-    },
-    {
-      label: 'Academic Operations',
-      items: [
-        {
-          id: 'venues',
-          label: 'Find Venues',
-          icon: Search,
-          badge: null
-        },
-        {
-          id: 'faculty-load',
-          label: 'Faculty Load',
-          icon: BarChart3,
-          badge: facultyCount > 0 ? `${facultyCount}` : null,
-          badgeColor: 'bg-violet-50 text-violet-800 border-violet-200'
-        },
+        { id: 'home', label: 'Overview', icon: LayoutDashboard },
+        { id: 'timetable', label: 'Campus Timetable', icon: Calendar },
+        { id: 'venues', label: 'Find Venues', icon: Search },
+        { id: 'faculty-load', label: 'Faculty Load', icon: BarChart3 },
         {
           id: 'leave',
           label: 'Faculty on Leave',
           icon: UserX,
-          badge: facultyOnLeaveCount > 0 ? `${facultyOnLeaveCount} leave` : null,
-          badgeColor: 'bg-amber-100 text-amber-900 border-amber-200'
+          dotCount: facultyOnLeaveCount
         }
       ]
     },
     {
-      label: 'Governance & Solver',
+      label: 'Administration',
       items: [
         {
           id: 'admin',
           label: 'Admin & Generator',
           icon: ShieldCheck,
-          badge: pendingBookingsCount > 0 ? pendingBookingsCount : null,
-          badgeColor: 'bg-rose-50 text-rose-800 border-rose-200'
+          dotCount: pendingBookingsCount
         }
       ]
     }
   ];
 
-  return (
-    <aside className="no-print w-56 bg-white/95 backdrop-blur-xs text-zinc-700 flex flex-col shrink-0 border-r border-zinc-200/80 h-full overflow-y-auto font-sans select-none">
-      {/* Navigation Groups */}
-      <div className="p-3 space-y-4">
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape' && onCloseMobile) onCloseMobile();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMobileOpen, onCloseMobile]);
+
+  const handleSelect = (id) => {
+    setActiveTab(id);
+    if (onCloseMobile) onCloseMobile();
+  };
+
+  const navContent = (
+    <div className="flex flex-col h-full">
+      <div className="p-3 space-y-5 flex-1 overflow-y-auto">
         {navGroups.map((group) => (
           <div key={group.label}>
-            <div className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+            <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               {group.label}
             </div>
             <nav className="space-y-0.5">
@@ -96,26 +79,20 @@ export function Sidebar({
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className={`w-full text-left px-2.5 py-2 rounded-xl text-xs transition-all flex items-center justify-between cursor-pointer ${
+                    onClick={() => handleSelect(item.id)}
+                    className={`w-full text-left px-2.5 py-2 rounded-lg text-xs transition-colors flex items-center justify-between cursor-pointer ${
                       isActive
-                        ? 'bg-zinc-900 text-white font-bold shadow-xs'
-                        : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80 font-medium'
+                        ? 'bg-blue-50 text-blue-700 font-semibold border border-blue-200/70'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium border border-transparent'
                     }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-indigo-300' : 'text-zinc-400'}`} />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-blue-600' : 'text-slate-400'}`} />
                       <span className="truncate">{item.label}</span>
                     </div>
-                    {item.badge && (
-                      <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono font-bold border shrink-0 ${
-                          isActive
-                            ? 'bg-white/15 text-white border-white/20'
-                            : item.badgeColor
-                        }`}
-                      >
-                        {item.badge}
+                    {item.dotCount > 0 && (
+                      <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">
+                        {item.dotCount}
                       </span>
                     )}
                   </button>
@@ -124,39 +101,58 @@ export function Sidebar({
             </nav>
           </div>
         ))}
-
-        {/* Quick Solver Shortcut */}
-        {onOpenGenerator && (
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={onOpenGenerator}
-              className="w-full px-3 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition-all"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>Master Generator</span>
-            </button>
-          </div>
-        )}
       </div>
 
-      {/* Live Telemetry Footer */}
-      <div className="mt-auto p-3.5 m-2.5 rounded-xl bg-slate-50 border border-zinc-200/80 text-xs space-y-1.5">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-          Live Campus Pulse
-        </div>
-        <div className="flex items-center justify-between text-zinc-600">
-          <span>Available Now</span>
-          <span className="font-mono font-bold text-emerald-700">
-            {freeVenuesCount} / {totalVenuesCount}
+      {/* Subtle Campus Status Footer */}
+      <div className="p-3 m-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] space-y-1.5">
+        <div className="flex items-center justify-between text-slate-500">
+          <span>Venues Available</span>
+          <span className="font-mono font-semibold text-slate-900">
+            {freeVenuesCount}/{totalVenuesCount}
           </span>
         </div>
-        <div className="flex items-center justify-between text-zinc-600">
+        <div className="flex items-center justify-between text-slate-500">
           <span>Freed via Leave</span>
-          <span className="font-mono font-bold text-amber-700">{unlockedSlotsCount} slots</span>
+          <span className="font-mono font-semibold text-amber-700">
+            {unlockedSlotsCount} slots
+          </span>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside className="no-print hidden md:flex w-52 bg-white text-slate-700 flex-col shrink-0 border-r border-slate-200 h-full font-sans select-none">
+        {navContent}
+      </aside>
+
+      {/* Mobile Slide-Over Drawer */}
+      {isMobileOpen && (
+        <div className="no-print fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-900/25 backdrop-blur-[1px]"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 w-64 max-w-[82vw] bg-white h-full border-r border-slate-200 shadow-xl flex flex-col font-sans">
+            <div className="h-14 px-4 border-b border-slate-200 flex items-center justify-between">
+              <span className="text-sm font-bold text-slate-900">JKLU VenueSense</span>
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label="Close navigation menu"
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {navContent}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
 

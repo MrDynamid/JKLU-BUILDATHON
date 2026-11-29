@@ -465,7 +465,7 @@ export function AdminGateView({
                       <button
                         type="button"
                         onClick={() => handleApprove(req.id)}
-                        className="px-4 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+                        className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>{req.isPermanent ? 'Commit to Master' : 'Approve & Lock'}</span>
@@ -677,7 +677,7 @@ export function AdminGateView({
                               setAvailabilityInitIds(constrained.map(f => f.id));
                               setIsAvailabilityOpen(true);
                             }}
-                            className="px-2 py-0.5 rounded-md bg-zinc-900 text-white font-bold text-[10px] hover:bg-zinc-800 cursor-pointer"
+                            className="px-2 py-0.5 rounded-md bg-blue-600 text-white font-semibold text-[10px] hover:bg-blue-700 cursor-pointer"
                           >
                             Edit All {constrained.length} Together
                           </button>
@@ -697,7 +697,7 @@ export function AdminGateView({
                     label: `${getFacultyShortCode(f.name, facultyList)} · ${f.name}`
                   }))}
                   align="right"
-                  className="w-64"
+                  className="w-full sm:w-64"
                   buttonClassName="py-1.5 px-2.5 text-xs bg-white border-zinc-200 font-semibold"
                 />
                 <button
@@ -707,7 +707,7 @@ export function AdminGateView({
                     setAvailabilityInitIds(fac ? [fac.id] : []);
                     setIsAvailabilityOpen(true);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Edit Availability</span>
@@ -725,7 +725,7 @@ export function AdminGateView({
                     );
                     setIsAvailabilityOpen(true);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <Users className="w-3.5 h-3.5" />
                   <span>Multi-Faculty (2+)</span>
@@ -739,8 +739,8 @@ export function AdminGateView({
                 <button
                   type="button"
                   onClick={() => setCurriculumTab('all')}
-                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${curriculumTab === 'all'
-                    ? 'bg-zinc-900 text-white shadow-2xs'
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${curriculumTab === 'all'
+                    ? 'bg-blue-600 text-white shadow-2xs'
                     : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
                     }`}
                 >
@@ -1052,14 +1052,14 @@ export function AdminGateView({
                 </div>
               </div>
 
-              {/* Commit Action Banner */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-900 via-indigo-950 to-zinc-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+              {/* Commit Action Banner (Clean Light Theme) */}
+              <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
                 <div>
-                  <h4 className="font-bold text-sm text-white font-sans flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-amber-300" />
+                  <h4 className="font-bold text-sm text-emerald-950 font-sans flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     <span>Balanced 5-Day Master Timetable Ready for Deployment</span>
                   </h4>
-                  <p className="text-xs text-zinc-300 mt-0.5">
+                  <p className="text-xs text-emerald-800 mt-0.5">
                     Clicking "Commit to Live Master Timetable" updates the live campus schedule, student timetables, and all faculty slots across the platform.
                   </p>
                 </div>
@@ -1067,9 +1067,9 @@ export function AdminGateView({
                 <button
                   type="button"
                   onClick={handleCommitDraft}
-                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all shrink-0 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-2xs transition-all shrink-0 cursor-pointer"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-zinc-950" />
+                  <CheckCircle2 className="w-4 h-4 text-white" />
                   <span>Commit to Live Master Timetable</span>
                 </button>
               </div>
@@ -1241,16 +1241,16 @@ export function AdminGateView({
                 {previewMode === 'venue' && (
                   <div>
                     {/* Day Picker */}
-                    <div className="p-3 bg-zinc-50 border-b border-zinc-100 flex items-center justify-between">
+                    <div className="p-3 bg-zinc-50 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-zinc-700">Preview Day:</span>
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1">
                         {DAYS_OF_WEEK.map(day => (
                           <button
                             key={day}
                             type="button"
                             onClick={() => setPreviewDay(day)}
                             className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${previewDay === day
-                              ? 'bg-zinc-900 text-white font-bold shadow-2xs'
+                              ? 'bg-blue-600 text-white font-semibold shadow-2xs'
                               : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
                               }`}
                           >

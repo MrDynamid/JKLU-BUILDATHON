@@ -55,6 +55,7 @@ export function App() {
   }); // 'professor' | 'admin'
   const [activeTab, setActiveTab] = useState('home'); // 'home' | 'venues' | 'leave' | 'timetable' | 'faculty-load' | 'admin'
   const [adminSubTab, setAdminSubTab] = useState('queue'); // 'queue' | 'generator'
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   // Active Calendar Day & Time State
@@ -1104,36 +1105,32 @@ export function App() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50/50 font-sans text-zinc-900 overflow-hidden print:h-auto print:overflow-visible">
+    <div className="h-dvh flex flex-col bg-slate-50 font-sans text-slate-900 overflow-hidden print:h-auto print:overflow-visible">
       {/* Top Header Bar */}
       <Header
         activeTab={activeTab}
         setActiveTab={handleTabChange}
         activeRole={activeRole}
         setActiveRole={handleRoleChange}
-        selectedTime={selectedTime}
-        setSelectedTime={setSelectedTime}
-        selectedDay={selectedDay}
-        setSelectedDay={setSelectedDay}
         currentUser={currentUser}
         onLogout={handleLogout}
+        isMobileNavOpen={isMobileNavOpen}
+        setIsMobileNavOpen={setIsMobileNavOpen}
       />
 
       {/* Workspace Body */}
       <div className="flex-1 flex overflow-hidden print:overflow-visible print:block">
-        {/* Left Navigation Sidebar */}
+        {/* Left Navigation Sidebar (Desktop + Mobile Drawer) */}
         <Sidebar
           activeTab={activeTab}
           setActiveTab={handleTabChange}
-          onApplyPreset={handleApplyPreset}
           facultyOnLeaveCount={facultyOnLeaveCount}
           pendingBookingsCount={pendingBookingsCount}
           freeVenuesCount={freeVenuesCount}
           totalVenuesCount={VENUES.length}
           unlockedSlotsCount={unlockedSlotsCount}
-          facultyCount={facultyList.length}
-          onOpenTimetable={handleOpenTimetable}
-          onOpenGenerator={handleOpenGenerator}
+          isMobileOpen={isMobileNavOpen}
+          onCloseMobile={() => setIsMobileNavOpen(false)}
         />
 
         {/* Center Main Workspace */}
