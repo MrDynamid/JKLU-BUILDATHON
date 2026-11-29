@@ -46,10 +46,10 @@ export function VenueFinderView({
           <button
             type="submit"
             disabled={isProcessing}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold bg-zinc-900 text-white hover:bg-zinc-800 transition-colors flex items-center gap-2 shrink-0 cursor-pointer shadow-xs"
+            className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center gap-2 shrink-0 cursor-pointer shadow-2xs"
           >
-            <Search className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Smart Search</span>
+            <Search className="w-3.5 h-3.5 text-blue-100" />
+            <span>Search</span>
           </button>
         </form>
 
@@ -173,7 +173,7 @@ export function VenueFinderView({
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-3 px-3 py-1.5 text-xs font-semibold bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 cursor-pointer"
+            className="mt-3 px-3 py-1.5 text-xs font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer"
           >
             Reset Filters
           </button>

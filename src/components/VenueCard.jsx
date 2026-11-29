@@ -40,7 +40,7 @@ export function VenueCard({
             <div className="flex items-center gap-2">
               <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${
                 rank === 1 
-                  ? 'bg-zinc-900 text-white shadow-2xs' 
+                  ? 'bg-blue-600 text-white shadow-2xs' 
                   : rank <= 3 
                   ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold' 
                   : 'bg-zinc-100 text-zinc-600 font-semibold'
@@ -66,7 +66,7 @@ export function VenueCard({
         {/* Highlight Metric Badge: Continuous Free Window or Reserved Status */}
         <div className={`my-2.5 flex items-center justify-between text-xs py-2 px-3 rounded-xl border ${
           isBookedAtSelected
-            ? 'bg-zinc-900 border-zinc-800 text-white shadow-2xs'
+            ? 'bg-amber-50 border-amber-300 text-amber-950 shadow-2xs'
             : !isOccupiedAtSelected
             ? 'bg-emerald-50/70 border-emerald-200/80 text-emerald-900'
             : 'bg-zinc-50 border-zinc-200 text-zinc-700'
@@ -74,7 +74,7 @@ export function VenueCard({
           <div className="flex items-center gap-2">
             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${
               isBookedAtSelected
-                ? 'bg-amber-400'
+                ? 'bg-amber-500'
                 : !isOccupiedAtSelected
                 ? 'bg-emerald-500 animate-pulse'
                 : 'bg-rose-400'
@@ -82,8 +82,8 @@ export function VenueCard({
             <div>
               {isBookedAtSelected ? (
                 <div className="font-sans">
-                  <span className="text-amber-300 font-bold">Reserved at {selectedTime}: </span>
-                  <strong className="text-white font-medium">{currentSlot?.title || 'Admin Confirmed'}</strong>
+                  <span className="text-amber-800 font-bold">Reserved at {selectedTime}: </span>
+                  <strong className="text-amber-950 font-semibold">{currentSlot?.title || 'Admin Confirmed'}</strong>
                 </div>
               ) : !isOccupiedAtSelected ? (
                 <div className="font-sans">
@@ -229,7 +229,7 @@ export function VenueCard({
             isBookedAtSelected
               ? 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 border border-zinc-300'
               : !isOccupiedAtSelected
-              ? 'bg-zinc-900 text-white hover:bg-zinc-800'
+              ? 'bg-blue-600 text-white hover:bg-blue-700'
               : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border border-zinc-200'
           }`}
         >

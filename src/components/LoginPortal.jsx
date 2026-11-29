@@ -94,11 +94,23 @@ export function LoginPortal({ onLogin }) {
       {/* Main Center Content: Left Hero + Right Floating Card */}
       <main className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-12 py-4 sm:py-8 flex-1 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16">
         
-        {/* Left Column: Big Bold Headline */}
-        <div className="flex-1 max-w-2xl text-left">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.18] tracking-tight text-white drop-shadow-md">
-            Experience the best with JKLU's all new enterprise applications portal
+        {/* Left Column: Big Bold Headline + Executive Feature Chips */}
+        <div className="flex-1 max-w-2xl text-left space-y-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-blue-200">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>JKLU VenueSense · Vice Chancellor Executive Release</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.15] tracking-tight text-white drop-shadow-md">
+            Intelligent Campus Timetabling &amp; Venue Discovery
           </h1>
+          <p className="text-sm sm:text-base text-slate-200/90 max-w-xl leading-relaxed">
+            Zero-clash multi-year master scheduling powered by Google OR-Tools CP-SAT, 1-page executive PDF exports, parallel elective baskets, and live faculty availability governance.
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-slate-200">
+            <span className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">1st, 2nd &amp; 5th Sem Ready</span>
+            <span className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">1-Page Landscape PDF</span>
+            <span className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">Zero Walking Delay</span>
+          </div>
         </div>
 
         {/* Right Column: Floating Enterprise Login Card */}
@@ -217,9 +229,48 @@ export function LoginPortal({ onLogin }) {
                     <span>Authenticating...</span>
                   </>
                 ) : (
-                  <span>Login</span>
+                  <span>Sign In to Command Hub</span>
                 )}
               </button>
+
+              {/* Quick Executive Demo Access */}
+              <div className="pt-3 border-t border-slate-100">
+                <div className="text-[11px] font-semibold text-slate-400 text-center mb-2">
+                  Quick Executive Demo Access
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onLogin({
+                        username: 'dean.admin@jklu.edu.in',
+                        role: 'admin',
+                        displayName: 'Dr. Pushpendra Singh (Dean)',
+                        roleLabel: 'Campus Administrator',
+                        email: 'dean.admin@jklu.edu.in'
+                      })
+                    }
+                    className="py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 text-xs font-bold cursor-pointer transition-colors"
+                  >
+                    Dean / Admin
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onLogin({
+                        username: 'faculty@jklu.edu.in',
+                        role: 'professor',
+                        displayName: 'Prof. Anurag Sharma',
+                        roleLabel: 'Department Faculty',
+                        email: 'faculty@jklu.edu.in'
+                      })
+                    }
+                    className="py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer transition-colors"
+                  >
+                    Faculty View
+                  </button>
+                </div>
+              </div>
             </form>
           </div>
         </div>

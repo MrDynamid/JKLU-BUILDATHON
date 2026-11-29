@@ -28,6 +28,8 @@ import { LoginPortal } from './components/LoginPortal';
 import { VenueFinderView } from './views/VenueFinderView';
 import { FacultyLeaveView } from './views/FacultyLeaveView';
 import { AdminGateView } from './views/AdminGateView';
+import { FacultyLoadView } from './views/FacultyLoadView';
+import { DashboardHomeView } from './views/DashboardHomeView';
 
 export function App() {
   // Authentication State
@@ -51,16 +53,9 @@ export function App() {
     } catch (e) { }
     return 'professor';
   }); // 'professor' | 'admin'
-  const [activeTab, setActiveTab] = useState(() => {
-    try {
-      const saved = localStorage.getItem('jklu_auth_user');
-      if (saved) {
-        const u = JSON.parse(saved);
-        if (u?.role === 'admin') return 'admin';
-      }
-    } catch (e) { }
-    return 'venues';
-  }); // 'venues' | 'leave' | 'admin'
+  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'venues' | 'leave' | 'timetable' | 'faculty-load' | 'admin'
+  const [adminSubTab, setAdminSubTab] = useState('queue'); // 'queue' | 'generator'
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   // Active Calendar Day & Time State
@@ -73,7 +68,7 @@ export function App() {
   const [targetBatch, setTargetBatch] = useState('Sec J (EB2-202)');
 
   // Master Data State: Weekly Timetables (Monday through Friday)
-  const TIMETABLE_VERSION = 'v7_official_perfect_master';
+  const TIMETABLE_VERSION = 'v9_jklu_5th_sem_official';
 
   const [weeklyTimetableState, setWeeklyTimetableState] = useState(() => {
     try {
@@ -258,16 +253,22 @@ export function App() {
     } catch (e) { }
     if (userData.role === 'admin') {
       setActiveRole('admin');
-      setActiveTab('admin');
+      setAdminSubTab('generator');
     } else {
       setActiveRole('professor');
-      setActiveTab('venues');
     }
+    setActiveTab('home');
     addToast(
-      'Welcome to JKLU Portal',
+      'Welcome to JKLU VenueSense',
       `Signed in as ${userData.displayName} (${userData.roleLabel || userData.role}).`,
       'success'
     );
+  };
+
+  const handleOpenGenerator = () => {
+    setActiveRole('admin');
+    setAdminSubTab('generator');
+    setActiveTab('admin');
   };
 
   const handleLogout = () => {
@@ -706,7 +707,7 @@ export function App() {
           tag: '[STEP 3]',
           time: nowTime,
           message: `Evaluated ${selectedDay} Continuous Free Durations`,
-          details: `Computed continuous free hour blocks from ${selectedTime} to 5:00 PM across all 15 campus venues.`
+          details: `Computed continuous free hour blocks from ${selectedTime} to 5:00 PM across all ${VENUES.length} campus venues.`
         },
         {
           id: `step4-${Date.now() + 3}`,
@@ -916,12 +917,44 @@ export function App() {
     ]);
   };
 
+  const handleUpdateFacultyBlockedBatch = (draftByFaculty) => {
+    setFacultyList((prev) =>
+      prev.map((f) =>
+        draftByFaculty[f.id] ? { ...f, blockedSlots: draftByFaculty[f.id] } : f
+      )
+    );
+    let constrainedFaculty = 0;
+    let totalBlocked = 0;
+    Object.values(draftByFaculty || {}).forEach((facMap) => {
+      const c = Object.values(facMap || {}).reduce((acc, arr) => acc + (arr?.length || 0), 0);
+      if (c > 0) {
+        constrainedFaculty++;
+        totalBlocked += c;
+      }
+    });
+    addToast(
+      'Faculty Availability Saved',
+      `${constrainedFaculty} faculty member(s) have ${totalBlocked} blocked slot(s) enforced as hard constraints.`,
+      'success'
+    );
+    setTraces((prev) => [
+      {
+        id: Date.now().toString(),
+        step: prev.length + 1,
+        tag: '[AVAILABILITY]',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        message: `Updated multi-faculty availability rules: ${constrainedFaculty} faculty, ${totalBlocked} hard-blocked slot(s) (X[c,v,d,t] == 0).`
+      },
+      ...prev
+    ]);
+  };
+
   const handleCommitGeneratedTimetable = (newTimetable, updatedFaculty) => {
     if (newTimetable) setWeeklyTimetableState(newTimetable);
     if (updatedFaculty) setFacultyList(updatedFaculty);
     addToast(
       '🎉 Master Timetable Deployed!',
-      'Zero-Walk Constraint solver schedule has been committed to the live campus master schedule.',
+      'Multi-year Zero-Walk & Elective Basket schedule has been committed to the live campus master schedule.',
       'success'
     );
     setTraces(prev => [
@@ -930,7 +963,7 @@ export function App() {
         step: prev.length + 1,
         tag: '[GENERATOR]',
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        message: 'Zero-Walk Constraint Solver (Google OR-Tools CP-SAT) deployed new semester master timetable for Sections A–J.'
+        message: 'Zero-Walk Constraint Solver deployed new multi-year master timetable (1st, 2nd & 3rd Year + Elective Baskets).'
       },
       ...prev
     ]);
@@ -1072,38 +1105,51 @@ export function App() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50/50 font-sans text-zinc-900 overflow-hidden">
+    <div className="h-dvh flex flex-col bg-slate-50 font-sans text-slate-900 overflow-hidden print:h-auto print:overflow-visible">
       {/* Top Header Bar */}
       <Header
         activeTab={activeTab}
         setActiveTab={handleTabChange}
         activeRole={activeRole}
         setActiveRole={handleRoleChange}
-        selectedTime={selectedTime}
-        setSelectedTime={setSelectedTime}
-        selectedDay={selectedDay}
-        setSelectedDay={setSelectedDay}
         currentUser={currentUser}
         onLogout={handleLogout}
+        isMobileNavOpen={isMobileNavOpen}
+        setIsMobileNavOpen={setIsMobileNavOpen}
       />
 
       {/* Workspace Body */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Navigation Sidebar */}
+      <div className="flex-1 flex overflow-hidden print:overflow-visible print:block">
+        {/* Left Navigation Sidebar (Desktop + Mobile Drawer) */}
         <Sidebar
           activeTab={activeTab}
           setActiveTab={handleTabChange}
-          onApplyPreset={handleApplyPreset}
           facultyOnLeaveCount={facultyOnLeaveCount}
           pendingBookingsCount={pendingBookingsCount}
           freeVenuesCount={freeVenuesCount}
           totalVenuesCount={VENUES.length}
           unlockedSlotsCount={unlockedSlotsCount}
-          onOpenTimetable={handleOpenTimetable}
+          isMobileOpen={isMobileNavOpen}
+          onCloseMobile={() => setIsMobileNavOpen(false)}
         />
 
         {/* Center Main Workspace */}
-        <main className="flex-1 flex flex-col overflow-hidden bg-slate-50/50">
+        <main className="flex-1 flex flex-col overflow-hidden bg-slate-50/50 print:overflow-visible print:bg-white">
+          {activeTab === 'home' && (
+            <DashboardHomeView
+              currentUser={currentUser}
+              venues={VENUES}
+              facultyList={facultyList}
+              freeVenuesCount={freeVenuesCount}
+              unlockedSlotsCount={unlockedSlotsCount}
+              pendingBookingsCount={pendingBookingsCount}
+              selectedDay={selectedDay}
+              selectedTime={selectedTime}
+              onNavigateTab={handleTabChange}
+              onOpenGenerator={handleOpenGenerator}
+              onOpenSectionTimetable={(sec) => handleOpenTimetable(null, sec)}
+            />
+          )}
           {activeTab === 'venues' && (
             <VenueFinderView
               searchQuery={searchQuery}
@@ -1160,6 +1206,17 @@ export function App() {
               venues={VENUES}
               facultyList={facultyList}
               onCommitGeneratedTimetable={handleCommitGeneratedTimetable}
+              onUpdateFacultyBlockedBatch={handleUpdateFacultyBlockedBatch}
+              onNotify={addToast}
+              initialSubTab={adminSubTab}
+            />
+          )}
+
+          {activeTab === 'faculty-load' && (
+            <FacultyLoadView
+              facultyList={facultyList}
+              weeklyTimetableState={weeklyTimetableState}
+              onOpenTimetable={(facId) => handleOpenTimetable(facId, null)}
             />
           )}
 

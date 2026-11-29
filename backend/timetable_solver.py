@@ -1,13 +1,17 @@
 """
-JKLU Automated Master Timetable Solver (Zero-Walk Constraint Engine)
+JKLU Automated Multi-Year Master Timetable Solver (Zero-Walk Constraint Engine)
 Powered by Google OR-Tools CP-SAT Solver
 
-Solves university semester timetabling with zero room clashes, zero professor clashes,
-zero student batch clashes, strictly protected 12:00 - 1:00 PM lunch break,
-and floor-affinity optimization for Zero Walking Delay.
+Solves 1st, 2nd, and 3rd Year university semester timetabling with:
+- Zero room clashes, zero professor clashes, zero student section/sub-section clashes
+- Strictly protected 12:00 - 1:00 PM lunch break
+- Hard constraint X[c, v, d, t] == 0 during faculty blocked/unavailable hours
+- Sub-section split support (e.g., Sec J1 & Sec J2, Y2-CS-A1 & Y2-CS-A2)
+- Parallel Elective Basket synchronization (Basket A/B/C: zero elective-vs-elective or core clashes)
+- Enrollment-based room capacity auto-allocation (e.g., 165+ students -> IET-AMP 200-seat)
+- Floor-affinity optimization for Zero Walking Delay
 """
 
-import sys
 import json
 from ortools.sat.python import cp_model
 
@@ -15,26 +19,40 @@ DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 TIME_SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"]  # 12:00 lunch excluded
 
 VENUES = [
+    {"id": "EB1-002", "name": "Classroom EB1-002", "building": "EB1", "floor": 0, "type": "Classroom", "capacity": 30},
     {"id": "EB1-101", "name": "Classroom EB1-101", "building": "EB1", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB1-102", "name": "Classroom EB1-102", "building": "EB1", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB1-103", "name": "Classroom EB1-103", "building": "EB1", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB1-104", "name": "Classroom EB1-104", "building": "EB1", "floor": 1, "type": "Classroom", "capacity": 60},
+    {"id": "EB1-201", "name": "Classroom EB1-201", "building": "EB1", "floor": 2, "type": "Classroom", "capacity": 60},
+    {"id": "EB1-202", "name": "Classroom EB1-202", "building": "EB1", "floor": 2, "type": "Classroom", "capacity": 60},
+    {"id": "EB1-203", "name": "Classroom EB1-203", "building": "EB1", "floor": 2, "type": "Classroom", "capacity": 60},
     {"id": "EB2-104", "name": "Classroom EB2-104", "building": "EB2", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB2-105", "name": "Classroom EB2-105", "building": "EB2", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB2-106", "name": "Classroom EB2-106", "building": "EB2", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB2-202", "name": "Classroom EB2-202", "building": "EB2", "floor": 2, "type": "Classroom", "capacity": 60},
     {"id": "EB2-204", "name": "Classroom EB2-204", "building": "EB2", "floor": 2, "type": "Classroom", "capacity": 60},
     {"id": "EB2-205", "name": "Classroom EB2-205", "building": "EB2", "floor": 2, "type": "Classroom", "capacity": 60},
+    {"id": "EB2-206", "name": "Classroom EB2-206", "building": "EB2", "floor": 2, "type": "Classroom", "capacity": 60},
+    {"id": "EB2-301", "name": "Classroom EB2-301", "building": "EB2", "floor": 3, "type": "Classroom", "capacity": 60},
+    {"id": "EB2-302", "name": "Classroom EB2-302", "building": "EB2", "floor": 3, "type": "Classroom", "capacity": 60},
+    {"id": "EB2-303", "name": "Classroom EB2-303", "building": "EB2", "floor": 3, "type": "Classroom", "capacity": 60},
+    {"id": "EB2-004", "name": "Classroom EB2-004", "building": "EB2", "floor": 0, "type": "Classroom", "capacity": 60},
+    {"id": "EB2-101", "name": "Classroom EB2-101", "building": "EB2", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "TB-102", "name": "EE / Comp Lab", "building": "TB", "floor": 1, "type": "Hardware Lab", "capacity": 30},
+    {"id": "TB-104", "name": "Classroom TB-104", "building": "TB", "floor": 1, "type": "Classroom", "capacity": 60},
+    {"id": "TB-105", "name": "Computer Lab TB-105", "building": "TB", "floor": 1, "type": "Computer Lab", "capacity": 60},
     {"id": "TB-106", "name": "Programming Lab", "building": "TB", "floor": 1, "type": "Computer Lab", "capacity": 70},
+    {"id": "TB-109", "name": "Big Data Lab TB-109", "building": "TB", "floor": 1, "type": "Computer Lab", "capacity": 60},
+    {"id": "TB-110", "name": "Tutorial Room TB-110", "building": "TB", "floor": 1, "type": "Classroom", "capacity": 40},
     {"id": "TB-112", "name": "Hardware / EE Lab", "building": "TB", "floor": 1, "type": "Hardware Lab", "capacity": 60},
+    {"id": "TB-114", "name": "Full Stack Hall TB-114", "building": "TB", "floor": 1, "type": "Classroom", "capacity": 120},
+    {"id": "TB-204", "name": "Systems & Networks Lab", "building": "TB", "floor": 2, "type": "Computer Lab", "capacity": 60},
+    {"id": "TB-206", "name": "VLSI & Embedded Lab", "building": "TB", "floor": 2, "type": "Hardware Lab", "capacity": 40},
+    {"id": "BYOD", "name": "BYOD Studio", "building": "TB", "floor": 2, "type": "BYOD Lab", "capacity": 70},
     {"id": "IET-AMP", "name": "IET Amphitheatre", "building": "IET", "floor": 0, "type": "Auditorium", "capacity": 200},
 ]
 
-# Section Preferred Home Floors for Zero Walking Delay:
-# Sec A-D -> EB1 Floor 1
-# Sec E-G -> EB2 Floor 1
-# Sec H-J -> EB2 Floor 2
 SECTION_PREFERRED_FLOORS = {
     "Sec A": ("EB1", 1),
     "Sec B": ("EB1", 1),
@@ -46,71 +64,202 @@ SECTION_PREFERRED_FLOORS = {
     "Sec H": ("EB2", 2),
     "Sec I": ("EB2", 2),
     "Sec J": ("EB2", 2),
+    "Y2-CS-A": ("EB1", 2),
+    "Y2-CS-B": ("EB1", 2),
+    "Y2-ECE-A": ("EB1", 2),
+    "Y3-Sec A (CSE)": ("EB2", 2),
+    "Y3-Sec B (CSE)": ("EB2", 2),
+    "Y3-Sec C (CSAI)": ("EB2", 1),
+    "Y3-Sec D (CSAI)": ("EB1", 1),
+}
+
+# Example Faculty Unavailability / Blocked Windows (enforced as hard constraints)
+DEFAULT_FACULTY_BLOCKED_SLOTS = {
+    "Dr. Amar Nath Patra": {"Monday": ["09:00", "10:00"]},
+    "Dr. Ritu Sharma": {"Friday": ["15:00", "16:00"]},
 }
 
 DEFAULT_INTAKE = [
-    {"code": "CS1139", "title": "Programming-1", "type": "theory", "teacher": "Dr. Amar Nath Patra", "sections": ["Sec A", "Sec B", "Sec I", "Sec J"], "hours": 3},
-    {"code": "CS1139-L", "title": "Programming Lab", "type": "lab", "teacher": "Dr. Amar Nath Patra", "sections": ["Sec A", "Sec B", "Sec I"], "hours": 2},
-    {"code": "EE1118", "title": "EE Engineering", "type": "theory", "teacher": "Dr. Rashmi Kushwaha", "sections": ["Sec A", "Sec C", "Sec E"], "hours": 3},
-    {"code": "EE1118-L", "title": "EE Lab", "type": "lab", "teacher": "Dr. Rashmi Kushwaha", "sections": ["Sec A", "Sec C"], "hours": 2},
-    {"code": "MA1101", "title": "Applied Math", "type": "theory", "teacher": "Prof. Devendra Bhavsar", "sections": ["Sec B", "Sec D", "Sec F"], "hours": 3},
-    {"code": "CS1140", "title": "Data Structures", "type": "theory", "teacher": "Dr. Neeraj Kumar", "sections": ["Sec G", "Sec H", "Sec I", "Sec J"], "hours": 3},
-    {"code": "CS1140-L", "title": "Hardware Lab", "type": "lab", "teacher": "Dr. Neeraj Kumar", "sections": ["Sec G", "Sec H"], "hours": 2},
+    # 1st Year Core + Split Sub-Section Labs
+    {"code": "CS1139", "short": "PROG1", "title": "Programming-1", "type": "theory", "teacher": "Dr. Amar Nath Patra", "sections": ["Sec A", "Sec B", "Sec I", "Sec J"], "hours": 3, "enrollment": 60},
+    {"code": "CS1139-L", "short": "PCL", "title": "Programming Lab", "type": "lab", "teacher": "Dr. Amar Nath Patra", "sections": ["Sec A", "Sec J"], "hours": 2, "split_subsections": True, "enrollment": 30},
+    {"code": "EE1118", "short": "FEEE", "title": "EE Engineering", "type": "theory", "teacher": "Dr. Rashmi Kushwaha", "sections": ["Sec A", "Sec C", "Sec E"], "hours": 3, "enrollment": 60},
+    {"code": "EE1118-L", "short": "FEEE-L", "title": "EE Lab", "type": "lab", "teacher": "Dr. Devika Kataria", "sections": ["Sec J"], "hours": 2, "split_subsections": True, "enrollment": 30},
+    {"code": "MA1101", "short": "CALC", "title": "Applied Math", "type": "theory", "teacher": "Prof. Devendra Bhavsar", "sections": ["Sec B", "Sec D", "Sec F"], "hours": 3, "enrollment": 60},
+    # 2nd Year Core + Split Sub-Section Labs
+    {"code": "CS2101", "short": "OS", "title": "Operating Systems", "type": "theory", "teacher": "Dr. Ritu Sharma", "sections": ["Y2-CS-A", "Y2-CS-B"], "hours": 3, "enrollment": 60},
+    {"code": "CS2101-L", "short": "OS-L", "title": "Operating Systems Lab", "type": "lab", "teacher": "Dr. Ritu Sharma", "sections": ["Y2-CS-A"], "hours": 2, "split_subsections": True, "enrollment": 30},
+    {"code": "CS2102", "short": "DBMS", "title": "Database Management Systems", "type": "theory", "teacher": "Dr. Vikram Rathore", "sections": ["Y2-CS-A", "Y2-CS-B"], "hours": 3, "enrollment": 60},
+    # 3rd Year (5th Sem Official PDF Core + Sub-Section Tutorials)
+    {"code": "CS1140", "short": "CN", "title": "Computer Network", "type": "theory", "teacher": "Mr. Devendra Bhavsar", "sections": ["Y3-Sec A (CSE)", "Y3-Sec B (CSE)"], "hours": 3, "enrollment": 60},
+    {"code": "CS3102", "short": "FSD", "title": "Full Stack Development", "type": "theory", "teacher": "Mr. Gaurav Raj", "sections": ["Y3-Sec A (CSE)", "Y3-Sec B (CSE)", "Y3-Sec C (CSAI)", "Y3-Sec D (CSAI)"], "hours": 3, "enrollment": 60},
+    {"code": "MA3101", "short": "DM", "title": "Discrete Mathematics", "type": "theory", "teacher": "Dr. Jaya Gupta", "sections": ["Y3-Sec A (CSE)", "Y3-Sec B (CSE)"], "hours": 3, "enrollment": 60},
+    {"code": "MA3101-T", "short": "DM-T", "title": "Discrete Mathematics Tutorial", "type": "theory", "teacher": "DR. SUPRITA TALNIKAR", "sections": ["Y3-Sec A (CSE)", "Y3-Sec B (CSE)"], "hours": 1, "split_subsections": True, "enrollment": 30},
+    {"code": "AI3101", "short": "DL", "title": "Deep Learning", "type": "theory", "teacher": "Dr. Akshat Agarwal", "sections": ["Y3-Sec C (CSAI)"], "hours": 3, "enrollment": 60},
+    {"code": "AI3102", "short": "AI", "title": "Artificial Intelligence", "type": "theory", "teacher": "Dr. Akshat Agarwal", "sections": ["Y3-Sec A (CSE)", "Y3-Sec B (CSE)", "Y3-Sec D (CSAI)"], "hours": 3, "enrollment": 180},
+]
+
+DEFAULT_ELECTIVE_BASKETS = [
+    {
+        "id": "Basket A",
+        "target_sections": ["Y3-Sec A (CSE)", "Y3-Sec B (CSE)", "Y3-Sec C (CSAI)", "Y3-Sec D (CSAI)"],
+        "hours": 3,
+        "electives": [
+            {"code": "EL-ASTAT", "short": "ASTAT", "title": "Advanced Stats", "teacher": "Dr. Jaya Gupta", "enrollment": 55},
+            {"code": "EL-MC", "short": "MC", "title": "Matrix Computations", "teacher": "Dr. Rabia Kamra", "enrollment": 48},
+            {"code": "EL-ADE", "short": "ADE", "title": "Advanced Differential Equation", "teacher": "Dr. Anant Pratap Singh", "enrollment": 45},
+            {"code": "EL-DIP", "short": "DIP", "title": "Digital Image Processing", "teacher": "Dr. Tapas Kumar", "enrollment": 52},
+            {"code": "EL-CF", "short": "CF", "title": "Computational Finance", "teacher": "Dr. Vijaysekhar Chellaboina", "enrollment": 40},
+            {"code": "EL-ED", "short": "ED", "title": "Entrepreneurship Development", "teacher": "Dr. Monika Soni", "enrollment": 50},
+        ],
+    },
+    {
+        "id": "Basket B",
+        "target_sections": ["Y3-Sec A (CSE)", "Y3-Sec B (CSE)", "Y3-Sec C (CSAI)", "Y3-Sec D (CSAI)"],
+        "hours": 3,
+        "electives": [
+            {"code": "EL-ICS", "short": "ICS", "title": "Introduction to Cyber Security", "teacher": "Mr. Devendra Bhavsar", "enrollment": 54},
+            {"code": "EL-IDS", "short": "IDS", "title": "Introduction to Data Science", "teacher": "DR. MANJU RANA", "enrollment": 165},
+            {"code": "EL-BDA", "short": "BDA", "title": "Big Data Analytics with Hadoop & Spark", "teacher": "Dr. Deepika Prakash", "enrollment": 46},
+            {"code": "EL-PCC", "short": "PCC", "title": "Principles of Cloud Computing", "teacher": "Dr. Satveer Singh", "enrollment": 58},
+        ],
+    },
 ]
 
 
-def solve_timetable(intake=DEFAULT_INTAKE):
-    print("=" * 70)
-    print("🚀 Initializing Google OR-Tools CP-SAT Master Timetable Solver")
-    print("=" * 70)
+def get_sub_sections(section):
+    if section.startswith("Sec "):
+        letter = section.replace("Sec ", "").strip()
+        return [f"Sec {letter}1", f"Sec {letter}2"]
+    return [f"{section}1", f"{section}2"]
+
+
+def solve_timetable(
+    intake=DEFAULT_INTAKE,
+    faculty_blocked_slots=DEFAULT_FACULTY_BLOCKED_SLOTS,
+    elective_baskets=DEFAULT_ELECTIVE_BASKETS,
+):
+    print("=" * 72)
+    print("🚀 Initializing Google OR-Tools CP-SAT Multi-Year Timetable Solver")
+    print("=" * 72)
 
     model = cp_model.CpModel()
 
-    # Expand intake into individual lecture unit tasks
     tasks = []
     task_id = 0
-    for item in intake:
-        for sec in item["sections"]:
-            for h in range(item["hours"]):
-                tasks.append({
-                    "id": task_id,
-                    "code": item["code"],
-                    "title": item["title"],
-                    "teacher": item["teacher"],
-                    "section": sec,
-                    "is_lab": item["type"] == "lab" or "lab" in item["title"].lower(),
-                    "hour": h
-                })
-                task_id += 1
 
-    print(f"📊 Total lecture tasks to schedule: {len(tasks)}")
+    # 1. Expand core & lab intake (including sub-section splits)
+    for item in intake:
+        is_lab = item["type"] == "lab" or "lab" in item["title"].lower()
+        split_subs = item.get("split_subsections", False)
+        enrollment = item.get("enrollment", 30 if split_subs else 60)
+
+        for sec in item["sections"]:
+            sub_targets = get_sub_sections(sec) if split_subs else [None]
+            for sub_sec in sub_targets:
+                for h in range(item["hours"]):
+                    tasks.append({
+                        "id": task_id,
+                        "code": item["code"],
+                        "short": item.get("short", item["code"]),
+                        "title": item["title"],
+                        "teacher": item["teacher"],
+                        "section": sec,
+                        "sub_section": sub_sec,
+                        "target_sections": [sec],
+                        "is_lab": is_lab,
+                        "is_elective": False,
+                        "basket_id": None,
+                        "enrollment": enrollment,
+                        "hour": h,
+                    })
+                    task_id += 1
+
+    # 2. Expand parallel Elective Baskets
+    basket_hour_groups = {}  # (basket_id, hour) -> list of task_ids that MUST run simultaneously
+    for basket in elective_baskets:
+        b_id = basket["id"]
+        b_secs = basket["target_sections"]
+        b_hours = basket.get("hours", 3)
+        for h in range(b_hours):
+            basket_hour_groups[(b_id, h)] = []
+
+        for el in basket["electives"]:
+            for h in range(b_hours):
+                t_idx = task_id
+                tasks.append({
+                    "id": t_idx,
+                    "code": el["code"],
+                    "short": el.get("short", el["code"]),
+                    "title": el["title"],
+                    "teacher": el["teacher"],
+                    "section": ", ".join(b_secs),
+                    "sub_section": None,
+                    "target_sections": b_secs,
+                    "is_lab": False,
+                    "is_elective": True,
+                    "basket_id": b_id,
+                    "enrollment": el["enrollment"],
+                    "hour": h,
+                })
+                basket_hour_groups[(b_id, h)].append(t_idx)
+                task_id += 1
 
     num_tasks = len(tasks)
     num_venues = len(VENUES)
     num_days = len(DAYS)
     num_slots = len(TIME_SLOTS)
 
+    print(f"📊 Total tasks (core + sub-sections + 12 electives): {num_tasks}")
+
     # Decision variables: x[task_idx, venue_idx, day_idx, slot_idx] in {0, 1}
     x = {}
+    blocked_enforced_count = 0
+
     for i in range(num_tasks):
         t = tasks[i]
+        teacher_blocks = faculty_blocked_slots.get(t["teacher"], {})
+
         for v in range(num_venues):
             venue = VENUES[v]
-            is_venue_lab = "lab" in venue["type"].lower() or venue["id"] == "IET-AMP"
+            is_venue_lab = "lab" in venue["type"].lower()
 
-            # Domain pruning: theory cannot go into pure lab, lab must go into lab room
+            # Domain pruning: labs in labs, theory/electives in classrooms/auditorium
             if t["is_lab"] and not is_venue_lab:
                 continue
-            if not t["is_lab"] and "lab" in venue["type"].lower():
+            if not t["is_lab"] and is_venue_lab:
+                continue
+
+            # Enrollment-Based Room Capacity Constraint (hard constraint)
+            if venue["capacity"] < t["enrollment"]:
                 continue
 
             for d in range(num_days):
+                day_name = DAYS[d]
+                blocked_day_slots = teacher_blocks.get(day_name, [])
+
                 for s in range(num_slots):
-                    x[(i, v, d, s)] = model.NewBoolVar(f"x_{i}_{v}_{d}_{s}")
+                    slot_time = TIME_SLOTS[s]
+                    var = model.NewBoolVar(f"x_{i}_{v}_{d}_{s}")
+                    x[(i, v, d, s)] = var
+
+                    # Hard Constraint: Faculty Unavailability / Blocked Hours
+                    # Enforce X[c, v, d, t] == 0 during blocked slots
+                    if slot_time in blocked_day_slots:
+                        model.Add(var == 0)
+                        blocked_enforced_count += 1
+
+    print(f"🔒 Hard Faculty Unavailability Constraints Applied: {blocked_enforced_count} variable-slot locks")
 
     # Constraint 1: Every task must be scheduled in exactly one (venue, day, slot)
     for i in range(num_tasks):
-        assigned_vars = [x[(i, v, d, s)] for v in range(num_venues) for d in range(num_days) for s in range(num_slots) if (i, v, d, s) in x]
+        assigned_vars = [
+            x[(i, v, d, s)]
+            for v in range(num_venues)
+            for d in range(num_days)
+            for s in range(num_slots)
+            if (i, v, d, s) in x
+        ]
         model.Add(sum(assigned_vars) == 1)
 
     # Constraint 2: No venue clash (at most 1 task per venue per day per slot)
@@ -121,75 +270,142 @@ def solve_timetable(intake=DEFAULT_INTAKE):
                 if venue_slot_vars:
                     model.Add(sum(venue_slot_vars) <= 1)
 
-    # Constraint 3: No teacher clash (a professor cannot teach two classes simultaneously)
-    teachers = list(set(t["teacher"] for t in tasks))
+    # Constraint 3: No teacher clash
+    teachers = sorted(set(t["teacher"] for t in tasks))
     for teacher in teachers:
         teacher_tasks = [i for i in range(num_tasks) if tasks[i]["teacher"] == teacher]
         for d in range(num_days):
             for s in range(num_slots):
-                teacher_slot_vars = [x[(i, v, d, s)] for i in teacher_tasks for v in range(num_venues) if (i, v, d, s) in x]
+                teacher_slot_vars = [
+                    x[(i, v, d, s)]
+                    for i in teacher_tasks
+                    for v in range(num_venues)
+                    if (i, v, d, s) in x
+                ]
                 if teacher_slot_vars:
                     model.Add(sum(teacher_slot_vars) <= 1)
 
-    # Constraint 4: No student section clash (a section cannot attend two classes simultaneously)
-    sections = list(set(t["section"] for t in tasks))
-    for sec in sections:
-        sec_tasks = [i for i in range(num_tasks) if tasks[i]["section"] == sec]
-        for d in range(num_days):
-            for s in range(num_slots):
-                sec_slot_vars = [x[(i, v, d, s)] for i in sec_tasks for v in range(num_venues) if (i, v, d, s) in x]
-                if sec_slot_vars:
-                    model.Add(sum(sec_slot_vars) <= 1)
+    # Constraint 4: Sub-section & Section clash-freedom
+    # A sub-section (e.g. Sec J1) cannot attend two classes at once:
+    # - Whole-section core courses block both J1 and J2
+    # - Elective Basket tasks: within a single basket hour group, all electives run in parallel
+    #   (counted once per basket hour), while no core course or OTHER basket can clash!
+    all_base_sections = sorted(set(sec for t in tasks for sec in t["target_sections"]))
+    for sec in all_base_sections:
+        for sub_sec in get_sub_sections(sec):
+            # Core & sub-section tasks affecting this sub_sec
+            core_tasks_for_sub = [
+                i for i in range(num_tasks)
+                if not tasks[i]["is_elective"]
+                and sec in tasks[i]["target_sections"]
+                and (tasks[i]["sub_section"] is None or tasks[i]["sub_section"] == sub_sec)
+            ]
+            # Representative 1st elective from each basket hour affecting this section
+            basket_rep_tasks = [
+                group_ids[0]
+                for (b_id, _h), group_ids in basket_hour_groups.items()
+                if group_ids and sec in tasks[group_ids[0]]["target_sections"]
+            ]
 
-    # Constraint 5: Spread constraint (at most 2 lectures of same course for a section per day)
-    for sec in sections:
-        for code in set(t["code"] for t in tasks):
-            target_tasks = [i for i in range(num_tasks) if tasks[i]["section"] == sec and tasks[i]["code"] == code]
+            combined = core_tasks_for_sub + basket_rep_tasks
             for d in range(num_days):
-                day_vars = [x[(i, v, d, s)] for i in target_tasks for v in range(num_venues) for s in range(num_slots) if (i, v, d, s) in x]
-                if day_vars:
-                    model.Add(sum(day_vars) <= 2)
+                for s in range(num_slots):
+                    slot_vars = [
+                        x[(i, v, d, s)]
+                        for i in combined
+                        for v in range(num_venues)
+                        if (i, v, d, s) in x
+                    ]
+                    if slot_vars:
+                        model.Add(sum(slot_vars) <= 1)
 
-    # Objective: Maximize Zero Walking Delay / Floor Affinity
-    # Reward scheduling classes on the section's home building and floor
-    affinity_terms = []
-    for i in range(num_tasks):
-        sec = tasks[i]["section"]
-        pref = SECTION_PREFERRED_FLOORS.get(sec)
-        if not pref:
+    # Constraint 5: Parallel Elective Basket Synchronization
+    # All electives inside the same (basket_id, hour) must run at the exact same (day, slot)
+    for (b_id, h), group_ids in basket_hour_groups.items():
+        if len(group_ids) <= 1:
             continue
-        pref_building, pref_floor = pref
+        rep = group_ids[0]
+        for other in group_ids[1:]:
+            for d in range(num_days):
+                for s in range(num_slots):
+                    rep_active = sum(x[(rep, v, d, s)] for v in range(num_venues) if (rep, v, d, s) in x)
+                    other_active = sum(x[(other, v, d, s)] for v in range(num_venues) if (other, v, d, s) in x)
+                    model.Add(rep_active == other_active)
+
+    # Constraint 6: Spread constraint (at most 1 theory/elective or 2 lab hours per course/basket per day)
+    for sec in all_base_sections:
+        sec_codes = set(tasks[i]["code"] for i in range(num_tasks) if sec in tasks[i]["target_sections"] and not tasks[i]["is_elective"])
+        for code in sec_codes:
+            target_tasks = [i for i in range(num_tasks) if sec in tasks[i]["target_sections"] and tasks[i]["code"] == code]
+            max_per_day = 2 if tasks[target_tasks[0]]["is_lab"] else 1
+            for d in range(num_days):
+                day_vars = [
+                    x[(i, v, d, s)]
+                    for i in target_tasks
+                    for v in range(num_venues)
+                    for s in range(num_slots)
+                    if (i, v, d, s) in x
+                ]
+                if day_vars:
+                    model.Add(sum(day_vars) <= max_per_day)
+
+    # Spread each Elective Basket across distinct days
+    for basket in elective_baskets:
+        b_id = basket["id"]
+        rep_tasks = [group_ids[0] for (bid, _h), group_ids in basket_hour_groups.items() if bid == b_id and group_ids]
+        for d in range(num_days):
+            day_vars = [
+                x[(i, v, d, s)]
+                for i in rep_tasks
+                for v in range(num_venues)
+                for s in range(num_slots)
+                if (i, v, d, s) in x
+            ]
+            if day_vars:
+                model.Add(sum(day_vars) <= 1)
+
+    # Objective: Maximize Zero Walking Delay / Floor Affinity + Tight Room Capacity Fit
+    objective_terms = []
+    for i in range(num_tasks):
+        t = tasks[i]
+        pref = SECTION_PREFERRED_FLOORS.get(t["section"])
 
         for v in range(num_venues):
             venue = VENUES[v]
-            bonus = 0
-            if venue["building"] == pref_building and venue["floor"] == pref_floor:
-                bonus = 100  # Exact same floor: Zero Walking Delay
-            elif venue["building"] == pref_building:
-                bonus = 40   # Same building
-            else:
-                bonus = 10
+            bonus = 10
+            if pref:
+                pref_building, pref_floor = pref
+                if venue["building"] == pref_building and venue["floor"] == pref_floor:
+                    bonus = 100
+                elif venue["building"] == pref_building:
+                    bonus = 40
+
+            # Reward tighter room capacity fit for electives (avoid wasting 200-seat hall on 25 students)
+            if t["is_elective"]:
+                slack = venue["capacity"] - t["enrollment"]
+                bonus += max(0, 50 - slack // 4)
 
             for d in range(num_days):
                 for s in range(num_slots):
                     if (i, v, d, s) in x:
-                        affinity_terms.append(bonus * x[(i, v, d, s)])
+                        objective_terms.append(bonus * x[(i, v, d, s)])
 
-    model.Maximize(sum(affinity_terms))
+    model.Maximize(sum(objective_terms))
 
     # Solve
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = 10.0
+    solver.parameters.max_time_in_seconds = 15.0
     status = solver.Solve(model)
 
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         print(f"✅ Solver Status: {'OPTIMAL' if status == cp_model.OPTIMAL else 'FEASIBLE'}")
-        print(f"🏆 Objective Value (Zero-Walk Affinity Score): {solver.ObjectiveValue()}")
+        print(f"🏆 Objective Value (Zero-Walk + Capacity Fit): {solver.ObjectiveValue()}")
 
-        # Build schedule matrix
         schedule = {d: {v["id"]: {s: None for s in TIME_SLOTS} for v in VENUES} for d in DAYS}
+        faculty_load = {}
         zero_walk_count = 0
         total_assigned = 0
+        blocked_violations = 0
 
         for (i, v, d, s), var in x.items():
             if solver.Value(var) == 1:
@@ -198,36 +414,60 @@ def solve_timetable(intake=DEFAULT_INTAKE):
                 day = DAYS[d]
                 slot = TIME_SLOTS[s]
 
+                if slot in faculty_blocked_slots.get(task["teacher"], {}).get(day, []):
+                    blocked_violations += 1
+
                 schedule[day][venue["id"]][slot] = {
                     "code": task["code"],
+                    "short": task["short"],
                     "title": task["title"],
                     "teacher": task["teacher"],
                     "section": task["section"],
-                    "is_lab": task["is_lab"]
+                    "sub_section": task["sub_section"],
+                    "basket_id": task["basket_id"],
+                    "enrollment": task["enrollment"],
+                    "is_lab": task["is_lab"],
+                    "is_elective": task["is_elective"],
                 }
                 total_assigned += 1
+
+                fl = faculty_load.setdefault(task["teacher"], {"total": 0, "lecture": 0, "lab": 0, "courses": set(), "sections": set()})
+                fl["total"] += 1
+                if task["is_lab"]:
+                    fl["lab"] += 1
+                else:
+                    fl["lecture"] += 1
+                fl["courses"].add(task["short"])
+                for sec in task["target_sections"]:
+                    fl["sections"].add(sec)
 
                 pref = SECTION_PREFERRED_FLOORS.get(task["section"])
                 if pref and venue["building"] == pref[0] and venue["floor"] == pref[1]:
                     zero_walk_count += 1
 
         zero_walk_percentage = round((zero_walk_count / total_assigned) * 100, 1) if total_assigned else 100
+        serializable_load = {
+            k: {**v, "courses": sorted(v["courses"]), "sections": sorted(v["sections"])}
+            for k, v in sorted(faculty_load.items())
+        }
 
-        print(f"🎯 Classes Scheduled: {total_assigned} / {num_tasks}")
-        print(f"🚶 Zero Walking Delay Match: {zero_walk_percentage}% ({zero_walk_count}/{total_assigned} classes on home floor)")
-        print(f"🍽️ Lunch Hour (12:00 - 1:00 PM): 100% Protected (0 clashes)")
+        print(f"🎯 Tasks Scheduled: {total_assigned} / {num_tasks}")
+        print(f"🚶 Zero Walking Delay Match: {zero_walk_percentage}%")
+        print(f"🚫 Blocked-Slot Violations: {blocked_violations}")
+        print("🍽️ Lunch Hour (12:00 - 1:00 PM): 100% Protected (0 clashes)")
 
-        # Save to JSON
         output_data = {
             "status": "success",
             "solver": "Google OR-Tools CP-SAT",
             "total_assigned": total_assigned,
             "zero_walk_percentage": zero_walk_percentage,
+            "blocked_violations": blocked_violations,
             "lunch_protected": True,
-            "schedule": schedule
+            "faculty_load": serializable_load,
+            "schedule": schedule,
         }
 
-        with open("master_timetable_generated.json", "w") as f:
+        with open("master_timetable_generated.json", "w", encoding="utf-8") as f:
             json.dump(output_data, f, indent=2)
 
         print("📁 Result saved to master_timetable_generated.json")

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Check,
   Lock,
@@ -23,14 +23,27 @@ import {
   SlidersHorizontal,
   ChevronRight,
   ShieldCheck,
+  AlertTriangle,
   X
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { generateMasterTimetableSchedule } from '../utils/aiReasoning.js';
-import { TIME_SLOTS, DAYS_OF_WEEK, DEFAULT_INTAKE_COURSES } from '../data/campusData.js';
+import {
+  TIME_SLOTS,
+  DAYS_OF_WEEK,
+  DEFAULT_INTAKE_COURSES,
+  ALL_SECTIONS_LIST,
+  ACADEMIC_YEARS,
+  ELECTIVE_BASKETS,
+  getSectionYear,
+  getFacultyShortCode,
+  getSubjectShortCode,
+  autoAllocateElectiveRoom
+} from '../data/campusData.js';
 import { CustomSelect } from '../components/CustomSelect';
+import { FacultyAvailabilityModal } from '../components/FacultyAvailabilityModal';
 
-const ALL_SECTIONS = ['Sec A', 'Sec B', 'Sec C', 'Sec D', 'Sec E', 'Sec F', 'Sec G', 'Sec H', 'Sec I', 'Sec J'];
+const ALL_SECTIONS = ALL_SECTIONS_LIST;
 
 export function AdminGateView({
   bookings,
@@ -42,16 +55,30 @@ export function AdminGateView({
   pendingCount,
   venues = [],
   facultyList = [],
-  onCommitGeneratedTimetable
+  onCommitGeneratedTimetable,
+  onUpdateFacultyBlockedBatch,
+  onNotify,
+  initialSubTab = 'queue'
 }) {
-  const [adminTab, setAdminTab] = useState('queue'); // 'queue' | 'generator'
+  const [adminTab, setAdminTab] = useState(initialSubTab); // 'queue' | 'generator'
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedDraft, setGeneratedDraft] = useState(null);
   const [previewDay, setPreviewDay] = useState('Monday');
+  const [isAvailabilityOpen, setIsAvailabilityOpen] = useState(false);
+  const [availabilityInitIds, setAvailabilityInitIds] = useState([]);
+  const [selectedAvailabilityFacultyId, setSelectedAvailabilityFacultyId] = useState(facultyList[0]?.id || 'fac-1');
+  const draftSectionRef = useRef(null);
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setAdminTab(initialSubTab);
+    }
+  }, [initialSubTab]);
 
   // Interactive Course Intake State
   const [coursesIntake, setCoursesIntake] = useState(DEFAULT_INTAKE_COURSES);
-  const [curriculumTab, setCurriculumTab] = useState('all'); // 'all' | 'group1' | 'group2' | 'common'
+  const [curriculumTab, setCurriculumTab] = useState('all'); // 'all' | 'year1' | 'year2' | 'year3' | 'group1' | 'group2' | 'common'
+  const [targetGenYear, setTargetGenYear] = useState('all'); // 'all' | 'Year 1' | 'Year 2' | 'Year 3'
   const [intakeSearch, setIntakeSearch] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [newCourse, setNewCourse] = useState({
@@ -146,18 +173,33 @@ export function AdminGateView({
         const result = generateMasterTimetableSchedule({
           coursesIntake,
           venues,
-          facultyList
+          facultyList,
+          electiveBaskets: ELECTIVE_BASKETS,
+          targetYear: targetGenYear
         });
         setGeneratedDraft(result);
+        if (onNotify) {
+          onNotify(
+            'Master Timetable Generated!',
+            `Scheduled ${result.stats.totalScheduled} classes (${result.stats.electivesScheduled} electives) with 0 clashes.`,
+            result.stats.unplacedCount > 0 ? 'amber' : 'success'
+          );
+        }
         try {
           confetti({ particleCount: 50, spread: 70, origin: { y: 0.6 } });
         } catch (e) { }
+        setTimeout(() => {
+          draftSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
       } catch (err) {
         console.error('Error generating timetable:', err);
+        if (onNotify) {
+          onNotify('Generator Error', err?.message || 'Unable to generate timetable.', 'error');
+        }
       } finally {
         setIsGenerating(false);
       }
-    }, 400);
+    }, 300);
   };
 
   const handleCommitDraft = () => {
@@ -171,6 +213,10 @@ export function AdminGateView({
   // Filtered Intake Courses
   const filteredCourses = useMemo(() => {
     return coursesIntake.filter(course => {
+      const courseYear = course.year || 'Year 1';
+      if (curriculumTab === 'year1' && courseYear !== 'Year 1') return false;
+      if (curriculumTab === 'year2' && courseYear !== 'Year 2') return false;
+      if (curriculumTab === 'year3' && courseYear !== 'Year 3') return false;
       if (curriculumTab === 'group1') {
         const matchesGroup = course.group === 'Group 1' || course.sections.every(s => ['Sec A', 'Sec B', 'Sec C', 'Sec D', 'Sec E'].includes(s));
         if (!matchesGroup) return false;
@@ -194,7 +240,7 @@ export function AdminGateView({
     });
   }, [coursesIntake, curriculumTab, intakeSearch]);
 
-  // Section Timetable Helper for Draft Preview
+  // Section Timetable Helper for Draft Preview (supports multi-year, sub-sections, & elective baskets)
   const getSectionSchedule = (day, section) => {
     if (!generatedDraft?.weeklyTimetable?.[day]) return [];
     return TIME_SLOTS.map(ts => {
@@ -208,22 +254,37 @@ export function AdminGateView({
           teacher: ''
         };
       }
-      let found = null;
+      const matches = [];
       for (const roomId of Object.keys(generatedDraft.weeklyTimetable[day])) {
         const slot = generatedDraft.weeklyTimetable[day][roomId]?.[ts.id];
-        if (slot && slot.status === 'occupied' && slot.batch === section) {
-          found = { ...slot, roomId };
-          break;
+        if (slot && slot.status === 'occupied') {
+          const tokens = (slot.batch || '').split(',').map(b => b.trim());
+          if (tokens.includes(section) || slot.batch === section) {
+            matches.push({ ...slot, roomId });
+          }
         }
       }
-      if (found) {
+      if (matches.length > 0) {
+        const primary = matches[0];
+        if (matches.length > 1) {
+          return {
+            timeSlot: ts.id,
+            timeLabel: ts.label,
+            type: primary.basketId ? 'elective' : 'lab',
+            title: primary.basketId
+              ? `${primary.basketId}: ${matches.map(m => `${getSubjectShortCode(m.title, m.courseCode)} [${m.roomId}]`).join(' / ')}`
+              : matches.map(m => `${getSubjectShortCode(m.title, m.courseCode)} (${m.subSection || ''}) [${m.roomId}]`).join(' | '),
+            room: matches.map(m => m.roomId).join(', '),
+            teacher: matches.map(m => getFacultyShortCode(m.teacher, facultyList)).join(' / ')
+          };
+        }
         return {
           timeSlot: ts.id,
           timeLabel: ts.label,
-          type: found.type === 'Lab' ? 'lab' : 'class',
-          title: found.title,
-          room: found.roomId,
-          teacher: found.teacher
+          type: primary.type === 'Lab' ? 'lab' : 'class',
+          title: primary.title,
+          room: primary.roomId,
+          teacher: primary.teacher
         };
       }
       return {
@@ -253,7 +314,7 @@ export function AdminGateView({
   }, [facultyAssignedWeekly]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-5xl mx-auto w-full space-y-5 font-sans">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-7xl mx-auto w-full space-y-5 font-sans">
       {/* Header & Sub-Tab Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-200/90 pb-4 gap-3">
         <div>
@@ -404,7 +465,7 @@ export function AdminGateView({
                       <button
                         type="button"
                         onClick={() => handleApprove(req.id)}
-                        className="px-4 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+                        className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>{req.isPermanent ? 'Commit to Master' : 'Approve & Lock'}</span>
@@ -475,20 +536,33 @@ export function AdminGateView({
         /* TAB 2: AUTOMATED MASTER TIMETABLE GENERATOR SUITE (INTERACTIVE) */
         <div className="space-y-5">
           {/* Interactive Curriculum Intake Manager Card */}
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xs overflow-hidden">
+          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xs">
             {/* Intake Header */}
-            <div className="p-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
+            <div className="p-4 border-b border-zinc-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-indigo-600" />
+                  <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
                   <h3 className="text-sm font-bold text-zinc-900 font-sans">
-                    Interactive Curriculum & Faculty Intake (Sections A–J)
+                    Interactive Curriculum &amp; Faculty Intake (1st, 2nd &amp; 5th Sem)
                   </h3>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <CustomSelect
+                  value={targetGenYear}
+                  onChange={setTargetGenYear}
+                  options={[
+                    { value: 'all', label: 'Scope: All Years (Y1–Y3)' },
+                    { value: 'Year 1', label: 'Scope: 1st Year Only' },
+                    { value: 'Year 2', label: 'Scope: 2nd Year Only' },
+                    { value: 'Year 3', label: 'Scope: 3rd Year (5th Sem)' }
+                  ]}
+                  className="w-48"
+                  buttonClassName="py-1.5 px-2.5 text-xs bg-zinc-50 border-zinc-200 font-bold"
+                />
+
                 <button
                   type="button"
                   onClick={handleResetIntake}
@@ -496,7 +570,7 @@ export function AdminGateView({
                   title="Restore official university syllabus"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-zinc-500" />
-                  <span>Reset Official Intake</span>
+                  <span>Reset Intake</span>
                 </button>
 
                 <button
@@ -517,7 +591,7 @@ export function AdminGateView({
                   {isGenerating ? (
                     <>
                       <RotateCcw className="w-3.5 h-3.5 animate-spin" />
-                      <span>Solving Balanced Schedule...</span>
+                      <span>Solving Multi-Year Schedule...</span>
                     </>
                   ) : (
                     <>
@@ -529,54 +603,203 @@ export function AdminGateView({
               </div>
             </div>
 
+            {/* Instant Generated Draft Status Strip (Visible Immediately Above Fold) */}
+            {generatedDraft && (
+              <div className="px-4 py-2.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 text-emerald-950 font-semibold flex-wrap">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>
+                    Draft Ready: <strong>{generatedDraft.stats.totalScheduled} classes</strong> ({generatedDraft.stats.electivesScheduled} electives) · <strong>0 Clashes</strong> · <strong>{generatedDraft.stats.zeroWalkScore}% Zero-Walk</strong>
+                  </span>
+                  {generatedDraft.stats.unplacedCount > 0 && (
+                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold flex items-center gap-1">
+                      <AlertTriangle className="w-3 h-3" />
+                      <span>{generatedDraft.stats.unplacedCount} constrained by heavy blocked-hours</span>
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => draftSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    className="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 font-bold hover:bg-emerald-100 cursor-pointer"
+                  >
+                    Inspect Preview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCommitDraft}
+                    className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer shadow-2xs"
+                  >
+                    Commit to Live Master
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Manual Faculty Availability / Blocked-Hours Setup Bar (Multi-Faculty) */}
+            <div className="p-3.5 bg-rose-50/40 border-b border-rose-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <div className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                  <span>Manual Faculty Availability &amp; Blocked-Hours Editor (Multi-Faculty)</span>
+                </div>
+                <div className="text-[11px] text-zinc-600 flex flex-wrap items-center gap-1.5">
+                  <span>Block unavailable windows for 1 or multiple faculty (<code>X[c,v,d,t] == 0</code>):</span>
+                  {(() => {
+                    const constrained = facultyList.filter(f => Object.values(f.blockedSlots || {}).some(a => a?.length > 0));
+                    if (constrained.length === 0) {
+                      return <span className="text-emerald-700 font-semibold">All {facultyList.length} faculty currently open</span>;
+                    }
+                    return (
+                      <>
+                        {constrained.map(f => {
+                          const count = Object.values(f.blockedSlots || {}).reduce((s, a) => s + (a?.length || 0), 0);
+                          return (
+                            <button
+                              key={f.id}
+                              type="button"
+                              onClick={() => {
+                                setAvailabilityInitIds([f.id]);
+                                setIsAvailabilityOpen(true);
+                              }}
+                              className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 font-bold text-[10px] hover:bg-rose-200 cursor-pointer"
+                              title={`Click to edit ${f.name}`}
+                            >
+                              {getFacultyShortCode(f.name, facultyList)}: {count} blk
+                            </button>
+                          );
+                        })}
+                        {constrained.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAvailabilityInitIds(constrained.map(f => f.id));
+                              setIsAvailabilityOpen(true);
+                            }}
+                            className="px-2 py-0.5 rounded-md bg-blue-600 text-white font-semibold text-[10px] hover:bg-blue-700 cursor-pointer"
+                          >
+                            Edit All {constrained.length} Together
+                          </button>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <CustomSelect
+                  value={selectedAvailabilityFacultyId}
+                  onChange={setSelectedAvailabilityFacultyId}
+                  options={facultyList.map(f => ({
+                    value: f.id,
+                    label: `${getFacultyShortCode(f.name, facultyList)} · ${f.name}`
+                  }))}
+                  align="right"
+                  className="w-full sm:w-64"
+                  buttonClassName="py-1.5 px-2.5 text-xs bg-white border-zinc-200 font-semibold"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const fac = facultyList.find(f => f.id === selectedAvailabilityFacultyId) || facultyList[0];
+                    setAvailabilityInitIds(fac ? [fac.id] : []);
+                    setIsAvailabilityOpen(true);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>Edit Availability</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const constrainedIds = facultyList
+                      .filter(f => Object.values(f.blockedSlots || {}).some(a => a?.length > 0))
+                      .map(f => f.id);
+                    setAvailabilityInitIds(
+                      constrainedIds.length >= 2
+                        ? constrainedIds
+                        : facultyList.slice(0, 3).map(f => f.id)
+                    );
+                    setIsAvailabilityOpen(true);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  <Users className="w-3.5 h-3.5" />
+                  <span>Multi-Faculty (2+)</span>
+                </button>
+              </div>
+            </div>
+
             {/* Filter Tabs & Search Bar */}
             <div className="p-3 bg-zinc-50/70 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-center gap-1 flex-wrap">
                 <button
                   type="button"
                   onClick={() => setCurriculumTab('all')}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${curriculumTab === 'all'
-                    ? 'bg-zinc-900 text-white shadow-2xs'
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${curriculumTab === 'all'
+                    ? 'bg-blue-600 text-white shadow-2xs'
                     : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
                     }`}
                 >
-                  All Subjects ({coursesIntake.length})
+                  All ({coursesIntake.length})
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCurriculumTab('year1')}
+                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${curriculumTab === 'year1'
+                    ? 'bg-blue-700 text-white shadow-2xs'
+                    : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
+                    }`}
+                >
+                  1st Year
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCurriculumTab('year2')}
+                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${curriculumTab === 'year2'
+                    ? 'bg-teal-700 text-white shadow-2xs'
+                    : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
+                    }`}
+                >
+                  2nd Year
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCurriculumTab('year3')}
+                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${curriculumTab === 'year3'
+                    ? 'bg-violet-700 text-white shadow-2xs'
+                    : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
+                    }`}
+                >
+                  3rd Year
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setCurriculumTab('group1')}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1 ${curriculumTab === 'group1'
+                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1 ${curriculumTab === 'group1'
                     ? 'bg-emerald-700 text-white shadow-2xs'
                     : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
                     }`}
                 >
-                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                  <span>Group 1: Sec A–E (DTAI & EVS)</span>
+                  <span>Y1 Group 1 (A–E)</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setCurriculumTab('group2')}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1 ${curriculumTab === 'group2'
+                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1 ${curriculumTab === 'group2'
                     ? 'bg-indigo-700 text-white shadow-2xs'
                     : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
                     }`}
                 >
-                  <span className="w-2 h-2 rounded-full bg-indigo-400"></span>
-                  <span>Group 2: Sec F–J (Applied Physics & IKS)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setCurriculumTab('common')}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1 ${curriculumTab === 'common'
-                    ? 'bg-blue-700 text-white shadow-2xs'
-                    : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
-                    }`}
-                >
-                  <span className="w-2 h-2 rounded-full bg-blue-400"></span>
-                  <span>Common Core</span>
+                  <span>Y1 Group 2 (F–J)</span>
                 </button>
               </div>
 
@@ -601,8 +824,8 @@ export function AdminGateView({
               <span>Sections F–J learn <strong>Applied Physics (AS1108)</strong> & <strong>IKS (IL1107)</strong>.</span>
             </div>
 
-            {/* Interactive Courses Overview Matrix */}
-            <div className="overflow-x-auto min-h-[380px] pb-24">
+            {/* Interactive Courses Overview Matrix (Bounded height so Scorecard & Preview are easy to reach) */}
+            <div className="overflow-auto max-h-[420px]">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-zinc-100 text-zinc-500 font-semibold text-[11px] bg-zinc-50/90 sticky top-0 z-10 backdrop-blur-xs">
@@ -630,16 +853,41 @@ export function AdminGateView({
                           <div className="text-[10px] font-mono text-zinc-500">{c.code} · {c.group}</div>
                         </td>
 
-                        {/* Interactive Teacher Selector */}
+                        {/* Interactive Teacher Selector + Edit Availability Button */}
                         <td className="py-2 px-3">
-                          <CustomSelect
-                            value={c.teacher}
-                            onChange={(val) => handleTeacherChange(c.id, val)}
-                            options={facultyList.map(f => ({ value: f.name, label: f.name }))}
-                            className="w-48"
-                            buttonClassName="py-1 px-2 text-xs bg-white border-zinc-200"
-                            menuClassName="w-56"
-                          />
+                          <div className="flex items-center gap-1.5">
+                            <CustomSelect
+                              value={c.teacher}
+                              onChange={(val) => handleTeacherChange(c.id, val)}
+                              options={facultyList.map(f => ({ value: f.name, label: f.name }))}
+                              className="w-44"
+                              buttonClassName="py-1 px-2 text-xs bg-white border-zinc-200"
+                              menuClassName="w-56"
+                            />
+                            {(() => {
+                              const fac = facultyList.find(f => f.name === c.teacher);
+                              if (!fac) return null;
+                              const blockedCount = Object.values(fac.blockedSlots || {}).reduce((s, a) => s + (a?.length || 0), 0);
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setAvailabilityInitIds([fac.id]);
+                                    setIsAvailabilityOpen(true);
+                                  }}
+                                  title={`Edit Availability for ${fac.name}`}
+                                  className={`px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors ${
+                                    blockedCount > 0
+                                      ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                                      : 'bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100'
+                                  }`}
+                                >
+                                  <Clock className="w-3 h-3" />
+                                  <span>{blockedCount > 0 ? `${blockedCount} blk` : 'Avail'}</span>
+                                </button>
+                              );
+                            })()}
+                          </div>
                         </td>
 
                         {/* Type Badge */}
@@ -717,9 +965,56 @@ export function AdminGateView({
             </div>
           </div>
 
+          {/* Elective Basket Architecture & Enrollment Room Auto-Allocation Summary */}
+          <div className="bg-white rounded-2xl border border-violet-200/80 shadow-2xs p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-2.5">
+              <div className="flex items-center gap-2">
+                <Layers className="w-4 h-4 text-violet-700" />
+                <h3 className="text-sm font-bold text-zinc-900">
+                  5th Semester Parallel Elective Baskets (10 Electives · Zero-Clash Auto-Allocation)
+                </h3>
+              </div>
+              <span className="text-[11px] text-violet-800 bg-violet-50 px-2.5 py-0.5 rounded-lg border border-violet-200 font-bold">
+                Capacity-Matched Rooms (30 / 60 / 200 Seats)
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {ELECTIVE_BASKETS.map((basket) => (
+                <div key={basket.id} className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-violet-900">{basket.id}</span>
+                    <span className="text-[10px] font-semibold text-zinc-500">
+                      {basket.yearLevels.join(' & ')} · {basket.hoursPerWeek} hrs/wk
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    {basket.electives.map((el) => {
+                      const suggestedRoom = autoAllocateElectiveRoom(el.enrollmentCount, venues, new Set());
+                      return (
+                        <div key={el.code} className="flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-zinc-200/80 text-[11px]">
+                          <div className="min-w-0 truncate">
+                            <strong className="font-mono text-zinc-900">{el.shortCode}</strong>{' '}
+                            <span className="text-zinc-600 truncate">{el.title}</span>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0 ml-1">
+                            <span className="text-[10px] text-zinc-500 font-mono">{el.enrollmentCount}s</span>
+                            <span className="px-1.5 py-0.2 rounded bg-violet-50 text-violet-800 border border-violet-200 font-mono font-bold text-[10px]">
+                              {suggestedRoom}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Generated Result Quality Scorecard & Interactive Draft Preview */}
           {generatedDraft ? (
-            <div className="space-y-4 animate-in fade-in duration-200">
+            <div ref={draftSectionRef} className="space-y-4 animate-in fade-in duration-200">
               {/* Scorecard */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                 <div className="p-4 rounded-2xl bg-white border border-indigo-200 shadow-2xs">
@@ -757,14 +1052,14 @@ export function AdminGateView({
                 </div>
               </div>
 
-              {/* Commit Action Banner */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-900 via-indigo-950 to-zinc-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+              {/* Commit Action Banner (Clean Light Theme) */}
+              <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
                 <div>
-                  <h4 className="font-bold text-sm text-white font-sans flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-amber-300" />
+                  <h4 className="font-bold text-sm text-emerald-950 font-sans flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     <span>Balanced 5-Day Master Timetable Ready for Deployment</span>
                   </h4>
-                  <p className="text-xs text-zinc-300 mt-0.5">
+                  <p className="text-xs text-emerald-800 mt-0.5">
                     Clicking "Commit to Live Master Timetable" updates the live campus schedule, student timetables, and all faculty slots across the platform.
                   </p>
                 </div>
@@ -772,9 +1067,9 @@ export function AdminGateView({
                 <button
                   type="button"
                   onClick={handleCommitDraft}
-                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all shrink-0 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-2xs transition-all shrink-0 cursor-pointer"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-zinc-950" />
+                  <CheckCircle2 className="w-4 h-4 text-white" />
                   <span>Commit to Live Master Timetable</span>
                 </button>
               </div>
@@ -838,7 +1133,9 @@ export function AdminGateView({
                       <span className="text-xs font-bold text-zinc-500 mr-1">Select Section:</span>
                       {ALL_SECTIONS.map(sec => {
                         const isSelected = selectedSection === sec;
+                        const yr = getSectionYear(sec);
                         const isGroup1 = ['Sec A', 'Sec B', 'Sec C', 'Sec D', 'Sec E'].includes(sec);
+                        const tag = yr === 'Year 1' ? (isGroup1 ? 'DTAI/EVS' : 'Physics/IKS') : yr;
                         return (
                           <button
                             key={sec}
@@ -851,7 +1148,7 @@ export function AdminGateView({
                           >
                             <span>{sec}</span>
                             <span className={`text-[9px] px-1 py-0.2 rounded ${isSelected ? 'bg-indigo-800 text-indigo-100' : 'bg-zinc-200 text-zinc-600'}`}>
-                              {isGroup1 ? 'DTAI/EVS' : 'Physics/IKS'}
+                              {tag}
                             </span>
                           </button>
                         );
@@ -862,11 +1159,17 @@ export function AdminGateView({
                     <div className="text-xs text-zinc-600 bg-zinc-50 p-2 rounded-xl border border-zinc-200 flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-zinc-900">{selectedSection} Master Schedule:</span>
-                        <span>{['Sec A', 'Sec B', 'Sec C', 'Sec D', 'Sec E'].includes(selectedSection) ? 'Group 1 (DTAI + EVS · No Physics)' : 'Group 2 (Applied Physics + IKS · No DTAI)'}</span>
+                        <span>
+                          {getSectionYear(selectedSection) === 'Year 1'
+                            ? (['Sec A', 'Sec B', 'Sec C', 'Sec D', 'Sec E'].includes(selectedSection)
+                              ? '1st Year Group 1 (DTAI + EVS · No Physics)'
+                              : '1st Year Group 2 (Applied Physics + IKS · No DTAI)')
+                            : `${getSectionYear(selectedSection)} Core + Parallel Elective Baskets + Sub-Section Labs`}
+                        </span>
                       </div>
                       <div className="font-semibold text-emerald-700 flex items-center gap-1 text-[11px]">
                         <Check className="w-3.5 h-3.5" />
-                        <span>Thursday & Friday Active · 2–3 Free Hours / Day Early Breaks</span>
+                        <span>0 Clashes · Blocked-Hours &amp; Capacity Constraints Enforced</span>
                       </div>
                     </div>
 
@@ -938,16 +1241,16 @@ export function AdminGateView({
                 {previewMode === 'venue' && (
                   <div>
                     {/* Day Picker */}
-                    <div className="p-3 bg-zinc-50 border-b border-zinc-100 flex items-center justify-between">
+                    <div className="p-3 bg-zinc-50 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-zinc-700">Preview Day:</span>
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1">
                         {DAYS_OF_WEEK.map(day => (
                           <button
                             key={day}
                             type="button"
                             onClick={() => setPreviewDay(day)}
                             className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${previewDay === day
-                              ? 'bg-zinc-900 text-white font-bold shadow-2xs'
+                              ? 'bg-blue-600 text-white font-semibold shadow-2xs'
                               : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
                               }`}
                           >
@@ -1209,6 +1512,18 @@ export function AdminGateView({
           </div>
         </div>
       )}
+      {/* MULTI-FACULTY AVAILABILITY / BLOCKED-HOURS MODAL */}
+      <FacultyAvailabilityModal
+        facultyList={facultyList}
+        initialSelectedIds={availabilityInitIds}
+        isOpen={isAvailabilityOpen}
+        onClose={() => setIsAvailabilityOpen(false)}
+        onSaveBatch={(draftByFaculty) => {
+          if (onUpdateFacultyBlockedBatch) {
+            onUpdateFacultyBlockedBatch(draftByFaculty);
+          }
+        }}
+      />
     </div>
   );
 }

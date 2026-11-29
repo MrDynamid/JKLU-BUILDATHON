@@ -1,7 +1,44 @@
-// JKLU First-Semester Official Timetable & Campus Venue Dataset
-// Sourced directly from official Academic Timetable (Design Thinking with AI & Physics Groups)
+// JKLU Multi-Year Official Timetable & Campus Venue Dataset
+// Sourced directly from official Academic Timetable (Year 1, Year 2, Year 3 + Elective Baskets)
 // Operating hours: 9:00 AM to 5:00 PM (8 one-hour academic slots)
 // Full 5-Day Weekly Coverage: Monday through Friday
+import {
+  ACADEMIC_YEARS,
+  ALL_SECTIONS_BY_YEAR,
+  ALL_SECTIONS_LIST,
+  YEAR3_TIME_SLOTS,
+  MULTI_YEAR_VENUES,
+  COURSE_SHORT_CODES,
+  FACULTY_SHORT_CODES,
+  ADDITIONAL_MULTI_YEAR_FACULTY,
+  ELECTIVE_BASKETS,
+  MULTI_YEAR_INTAKE_COURSES,
+  MULTI_YEAR_SEED_SLOTS,
+  getSectionYear,
+  getSubSections,
+  getFacultyShortCode,
+  extractCourseCode,
+  getSubjectShortCode,
+  getFullCourseName,
+  autoAllocateElectiveRoom
+} from './multiYearData.js';
+
+export {
+  ACADEMIC_YEARS,
+  ALL_SECTIONS_BY_YEAR,
+  ALL_SECTIONS_LIST,
+  YEAR3_TIME_SLOTS,
+  COURSE_SHORT_CODES,
+  FACULTY_SHORT_CODES,
+  ELECTIVE_BASKETS,
+  getSectionYear,
+  getSubSections,
+  getFacultyShortCode,
+  extractCourseCode,
+  getSubjectShortCode,
+  getFullCourseName,
+  autoAllocateElectiveRoom
+};
 
 export const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
@@ -7745,4 +7782,113 @@ export const DEFAULT_INTAKE_COURSES = [
   { id: 'c-il1107-1', code: 'IL1107', title: 'Intro to Indian Knowledge Systems', type: 'theory', teacher: 'Mr. Aman Mishra', sections: ['Sec F', 'Sec G', 'Sec H', 'Sec J'], hoursPerWeek: 2, group: 'Group 2' },
   { id: 'c-il1107-2', code: 'IL1107', title: 'Intro to Indian Knowledge Systems', type: 'theory', teacher: 'Dr. Nitya Pawar', sections: ['Sec I'], hoursPerWeek: 2, group: 'Group 2' }
 ];
+
+// --- Hydrate Multi-Year Venues, Faculty ShortCodes, BlockedSlots, Sub-Sections, & Elective Baskets ---
+VENUES.push(...MULTI_YEAR_VENUES);
+
+FIRST_SEM_BATCHES.push(
+  'Y2-CS-A (EB1-201)',
+  'Y2-CS-B (EB1-202)',
+  'Y2-ECE-A (EB1-203)',
+  'Y3-Sec A (CSE) (EB2-206)',
+  'Y3-Sec B (CSE) (EB2-202)',
+  'Y3-Sec C (CSAI) (EB2-105)',
+  'Y3-Sec D (CSAI) (EB1-104)'
+);
+
+INITIAL_FACULTY.forEach((f) => {
+  if (!f.shortCode) f.shortCode = getFacultyShortCode(f.name);
+  if (!f.blockedSlots) f.blockedSlots = {};
+});
+INITIAL_FACULTY.push(...ADDITIONAL_MULTI_YEAR_FACULTY);
+
+// Ensure all new venues exist in every day of INITIAL_WEEKLY_TIMETABLES
+DAYS_OF_WEEK.forEach((day) => {
+  if (!INITIAL_WEEKLY_TIMETABLES[day]) INITIAL_WEEKLY_TIMETABLES[day] = {};
+  MULTI_YEAR_VENUES.forEach((v) => {
+    if (!INITIAL_WEEKLY_TIMETABLES[day][v.id]) {
+      INITIAL_WEEKLY_TIMETABLES[day][v.id] = {};
+      TIME_SLOTS.forEach((ts) => {
+        INITIAL_WEEKLY_TIMETABLES[day][v.id][ts.id] = ts.isLunch
+          ? { status: 'free', title: 'Lunch Break', isLunch: true }
+          : { status: 'free' };
+      });
+    }
+  });
+});
+
+// Tag concurrent Sec J / Sec A split lab/tutorial slots if present in base seed
+DAYS_OF_WEEK.forEach((day) => {
+  const dayRooms = INITIAL_WEEKLY_TIMETABLES[day] || {};
+  TIME_SLOTS.forEach((ts) => {
+    if (ts.id === '12:00') return;
+    // Detect multiple concurrent entries for the same Sec X
+    const bySec = {};
+    Object.entries(dayRooms).forEach(([roomId, sched]) => {
+      const slot = sched?.[ts.id];
+      if (slot && slot.status === 'occupied' && slot.batch) {
+        const m = slot.batch.match(/^Sec\s+([A-J])$/i);
+        if (m) {
+          const sec = `Sec ${m[1].toUpperCase()}`;
+          if (!bySec[sec]) bySec[sec] = [];
+          bySec[sec].push({ roomId, slot });
+        }
+      }
+    });
+    Object.entries(bySec).forEach(([sec, list]) => {
+      if (list.length >= 2) {
+        const subs = getSubSections(sec);
+        list.forEach((entry, idx) => {
+          if (!entry.slot.subSection) {
+            entry.slot.subSection = subs[idx % 2];
+          }
+        });
+      }
+    });
+  });
+});
+
+// Merge Multi-Year & Elective Basket seed slots into INITIAL_WEEKLY_TIMETABLES and INITIAL_FACULTY
+MULTI_YEAR_SEED_SLOTS.forEach((item) => {
+  const dayObj = INITIAL_WEEKLY_TIMETABLES[item.day];
+  if (!dayObj || !dayObj[item.roomId]) return;
+  const existing = dayObj[item.roomId][item.time];
+  if (!existing || existing.status === 'free') {
+    dayObj[item.roomId][item.time] = {
+      status: 'occupied',
+      title: item.title,
+      courseCode: item.courseCode,
+      teacher: item.teacher,
+      facultyId: item.facultyId,
+      batch: item.batch,
+      subSection: item.subSection || null,
+      basketId: item.basketId || null,
+      enrollmentCount: item.enrollmentCount || null,
+      type: item.type || 'Lecture'
+    };
+
+    const fac = INITIAL_FACULTY.find((f) => f.id === item.facultyId || f.name === item.teacher);
+    if (fac) {
+      if (!fac.assignedSlots) fac.assignedSlots = { Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [] };
+      if (!fac.assignedSlots[item.day]) fac.assignedSlots[item.day] = [];
+      const already = fac.assignedSlots[item.day].some((s) => s.time === item.time && s.roomId === item.roomId);
+      if (!already) {
+        fac.assignedSlots[item.day].push({
+          roomId: item.roomId,
+          time: item.time,
+          course: `${item.title} (${item.batch})`,
+          batch: item.batch,
+          subSection: item.subSection || null,
+          basketId: item.basketId || null
+        });
+      }
+    }
+  }
+});
+
+// Tag Year 1 intake courses & append Year 2 / Year 3 intake courses
+DEFAULT_INTAKE_COURSES.forEach((c) => {
+  if (!c.year) c.year = 'Year 1';
+});
+DEFAULT_INTAKE_COURSES.push(...MULTI_YEAR_INTAKE_COURSES);
 
