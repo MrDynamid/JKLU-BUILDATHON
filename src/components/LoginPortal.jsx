@@ -47,21 +47,21 @@ export function LoginPortal({ onLogin }) {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden font-sans text-white select-none">
+    <div className="relative min-h-full w-full flex flex-col justify-between overflow-x-hidden font-sans text-white select-none">
       {/* Background Image with Cinematic Gradient Overlays */}
-      <div className="fixed inset-0 z-0">
+      <div className="fixed inset-0 z-0 pointer-events-none">
         <img
           src={campusBg}
           alt="JKLU Campus Panoramic View"
           className="w-full h-full object-cover object-center scale-105 transform motion-safe:transition-transform duration-1000"
         />
         {/* Dark Vignette Overlay matching TCS iON aesthetic for text legibility */}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/60 to-slate-950/40" />
+        <div className="absolute inset-0 bg-gradient-to-b lg:bg-gradient-to-r from-slate-950/85 via-slate-950/65 to-slate-950/45" />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-slate-950/50" />
       </div>
 
       {/* Top Header Bar */}
-      <header className="relative z-10 w-full px-6 py-5 sm:px-12 flex items-center justify-between">
+      <header className="relative z-10 w-full px-4 py-3.5 sm:px-10 sm:py-5 lg:px-12 flex items-center justify-between">
         {/* Logo matching TCS iON logo placement */}
         <div className="flex items-center gap-3">
           <div className="flex items-center tracking-tight">
@@ -92,39 +92,39 @@ export function LoginPortal({ onLogin }) {
       </header>
 
       {/* Main Center Content: Left Hero + Right Floating Card */}
-      <main className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-12 py-4 sm:py-8 flex-1 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16">
+      <main className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-2 sm:py-6 lg:py-8 flex-1 flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-6 sm:gap-10 lg:gap-16">
         
         {/* Left Column: Big Bold Headline + Executive Feature Chips */}
-        <div className="flex-1 max-w-2xl text-left space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-blue-200">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>JKLU VenueSense · Vice Chancellor Executive Release</span>
+        <div className="w-full lg:flex-1 max-w-2xl text-left space-y-3 sm:space-y-4 lg:space-y-5">
+          <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-semibold text-blue-200 max-w-full">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span className="truncate">JKLU VenueSense · Vice Chancellor Executive Release</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.15] tracking-tight text-white drop-shadow-md">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.15] tracking-tight text-white drop-shadow-md">
             Intelligent Campus Timetabling &amp; Venue Discovery
           </h1>
-          <p className="text-sm sm:text-base text-slate-200/90 max-w-xl leading-relaxed">
+          <p className="text-xs sm:text-base text-slate-200/90 max-w-xl leading-relaxed">
             Zero-clash multi-year master scheduling powered by Google OR-Tools CP-SAT, 1-page executive PDF exports, parallel elective baskets, and live faculty availability governance.
           </p>
-          <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-slate-200">
-            <span className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">1st, 2nd &amp; 5th Sem Ready</span>
-            <span className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">1-Page Landscape PDF</span>
-            <span className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">Zero Walking Delay</span>
+          <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-0.5 sm:pt-1 text-[11px] sm:text-xs font-semibold text-slate-200">
+            <span className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">1st, 2nd &amp; 5th Sem Ready</span>
+            <span className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">1-Page Landscape PDF</span>
+            <span className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">Zero Walking Delay</span>
           </div>
         </div>
 
         {/* Right Column: Floating Enterprise Login Card */}
         <div className="w-full max-w-[430px] shrink-0">
-          <div className="bg-white rounded-3xl shadow-2xl p-7 sm:p-9 text-slate-800 border border-slate-100">
+          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl p-5 sm:p-8 lg:p-9 text-slate-800 border border-slate-100">
             {/* Form Title */}
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+            <div className="mb-4 sm:mb-6">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                 Enterprise Login
               </h2>
             </div>
 
             {/* Login Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4">
               {/* Username Field (No Forgot Username) */}
               <div className="space-y-1.5">
                 <label htmlFor="username" className="block text-xs font-semibold text-slate-700">
@@ -142,7 +142,7 @@ export function LoginPortal({ onLogin }) {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Enter your username"
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-hidden text-slate-900 bg-slate-50/50 hover:bg-white focus:bg-white transition-all font-sans"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-hidden text-slate-900 bg-slate-50/50 hover:bg-white focus:bg-white transition-all font-sans"
                   />
                 </div>
               </div>
@@ -174,13 +174,13 @@ export function LoginPortal({ onLogin }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full pl-3.5 pr-10 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-hidden text-slate-900 bg-slate-50/50 hover:bg-white focus:bg-white transition-all font-sans"
+                    className="w-full pl-3.5 pr-10 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-hidden text-slate-900 bg-slate-50/50 hover:bg-white focus:bg-white transition-all font-sans"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer p-1"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -188,7 +188,7 @@ export function LoginPortal({ onLogin }) {
               </div>
 
               {/* Keep Me Signed In & Tooltip */}
-              <div className="flex items-center justify-between pt-1">
+              <div className="flex items-center justify-between pt-0.5 sm:pt-1">
                 <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-600">
                   <input
                     type="checkbox"
@@ -210,7 +210,7 @@ export function LoginPortal({ onLogin }) {
                   </button>
 
                   {infoTooltip && (
-                    <div className="absolute right-0 bottom-full mb-2 w-56 p-2.5 bg-slate-900 text-slate-200 text-[11px] rounded-xl shadow-xl z-30 leading-snug">
+                    <div className="absolute right-0 bottom-full mb-2 w-56 max-w-[calc(100vw-3rem)] p-2.5 bg-slate-900 text-slate-200 text-[11px] rounded-xl shadow-xl z-30 leading-snug">
                       Keeps your authentication token securely stored in localStorage for 30 days. Do not select on shared lab computers.
                     </div>
                   )}
@@ -221,7 +221,7 @@ export function LoginPortal({ onLogin }) {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-md shadow-blue-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 mt-2"
+                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-md shadow-blue-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 mt-1 sm:mt-2"
               >
                 {isSubmitting ? (
                   <>
@@ -250,7 +250,7 @@ export function LoginPortal({ onLogin }) {
                         email: 'dean.admin@jklu.edu.in'
                       })
                     }
-                    className="py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 text-xs font-bold cursor-pointer transition-colors"
+                    className="py-2.5 sm:py-2 px-2.5 sm:px-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 text-xs font-bold cursor-pointer transition-colors"
                   >
                     Dean / Admin
                   </button>
@@ -265,7 +265,7 @@ export function LoginPortal({ onLogin }) {
                         email: 'faculty@jklu.edu.in'
                       })
                     }
-                    className="py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer transition-colors"
+                    className="py-2.5 sm:py-2 px-2.5 sm:px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer transition-colors"
                   >
                     Faculty View
                   </button>
@@ -277,10 +277,10 @@ export function LoginPortal({ onLogin }) {
       </main>
 
       {/* Bottom Footer matching TCS iON layout */}
-      <footer className="relative z-10 w-full px-6 sm:px-12 py-4 bg-black/40 backdrop-blur-md border-t border-white/10 text-[11px] sm:text-xs text-slate-300">
-        <div className="max-w-7xl mx-auto flex items-center justify-end">
+      <footer className="relative z-10 w-full px-4 sm:px-12 py-3.5 sm:py-4 mt-4 lg:mt-0 bg-black/40 backdrop-blur-md border-t border-white/10 text-[11px] sm:text-xs text-slate-300">
+        <div className="max-w-7xl mx-auto flex items-center justify-center lg:justify-end">
           {/* Legal and Privacy Links */}
-          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-slate-400">
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-2.5 sm:gap-x-3 gap-y-1 text-slate-400">
             <button 
               type="button" 
               onClick={() => setModalNotice({

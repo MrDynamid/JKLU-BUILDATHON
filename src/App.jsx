@@ -1097,7 +1097,7 @@ export function App() {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-slate-950 font-sans">
+      <div className="h-full w-full overflow-y-auto overflow-x-hidden bg-slate-950 font-sans">
         <LoginPortal onLogin={handleLogin} />
         <ToastContainer toasts={toasts} onDismiss={removeToast} />
       </div>
