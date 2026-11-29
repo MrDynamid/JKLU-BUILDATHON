@@ -29,6 +29,7 @@ import { VenueFinderView } from './views/VenueFinderView';
 import { FacultyLeaveView } from './views/FacultyLeaveView';
 import { AdminGateView } from './views/AdminGateView';
 import { FacultyLoadView } from './views/FacultyLoadView';
+import { DashboardHomeView } from './views/DashboardHomeView';
 
 export function App() {
   // Authentication State
@@ -52,16 +53,8 @@ export function App() {
     } catch (e) { }
     return 'professor';
   }); // 'professor' | 'admin'
-  const [activeTab, setActiveTab] = useState(() => {
-    try {
-      const saved = localStorage.getItem('jklu_auth_user');
-      if (saved) {
-        const u = JSON.parse(saved);
-        if (u?.role === 'admin') return 'admin';
-      }
-    } catch (e) { }
-    return 'venues';
-  }); // 'venues' | 'leave' | 'admin'
+  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'venues' | 'leave' | 'timetable' | 'faculty-load' | 'admin'
+  const [adminSubTab, setAdminSubTab] = useState('queue'); // 'queue' | 'generator'
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   // Active Calendar Day & Time State
@@ -259,16 +252,22 @@ export function App() {
     } catch (e) { }
     if (userData.role === 'admin') {
       setActiveRole('admin');
-      setActiveTab('admin');
+      setAdminSubTab('generator');
     } else {
       setActiveRole('professor');
-      setActiveTab('venues');
     }
+    setActiveTab('home');
     addToast(
-      'Welcome to JKLU Portal',
+      'Welcome to JKLU VenueSense',
       `Signed in as ${userData.displayName} (${userData.roleLabel || userData.role}).`,
       'success'
     );
+  };
+
+  const handleOpenGenerator = () => {
+    setActiveRole('admin');
+    setAdminSubTab('generator');
+    setActiveTab('admin');
   };
 
   const handleLogout = () => {
@@ -917,16 +916,25 @@ export function App() {
     ]);
   };
 
-  const handleUpdateFacultyBlockedSlots = (facultyId, blockedSlots) => {
-    const target = facultyList.find((f) => f.id === facultyId);
+  const handleUpdateFacultyBlockedBatch = (draftByFaculty) => {
     setFacultyList((prev) =>
-      prev.map((f) => (f.id === facultyId ? { ...f, blockedSlots } : f))
+      prev.map((f) =>
+        draftByFaculty[f.id] ? { ...f, blockedSlots: draftByFaculty[f.id] } : f
+      )
     );
-    const totalBlocked = Object.values(blockedSlots || {}).reduce((acc, arr) => acc + (arr?.length || 0), 0);
+    let constrainedFaculty = 0;
+    let totalBlocked = 0;
+    Object.values(draftByFaculty || {}).forEach((facMap) => {
+      const c = Object.values(facMap || {}).reduce((acc, arr) => acc + (arr?.length || 0), 0);
+      if (c > 0) {
+        constrainedFaculty++;
+        totalBlocked += c;
+      }
+    });
     addToast(
-      'Faculty Availability Updated',
-      `${target?.name || 'Faculty'}: ${totalBlocked} unavailable slot(s) locked as hard solver constraints.`,
-      'info'
+      'Faculty Availability Saved',
+      `${constrainedFaculty} faculty member(s) have ${totalBlocked} blocked slot(s) enforced as hard constraints.`,
+      'success'
     );
     setTraces((prev) => [
       {
@@ -934,7 +942,7 @@ export function App() {
         step: prev.length + 1,
         tag: '[AVAILABILITY]',
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        message: `Updated blocked hours for ${target?.name || facultyId}: ${totalBlocked} slot(s) enforced as X[c,v,d,t] == 0.`
+        message: `Updated multi-faculty availability rules: ${constrainedFaculty} faculty, ${totalBlocked} hard-blocked slot(s) (X[c,v,d,t] == 0).`
       },
       ...prev
     ]);
@@ -1125,10 +1133,26 @@ export function App() {
           unlockedSlotsCount={unlockedSlotsCount}
           facultyCount={facultyList.length}
           onOpenTimetable={handleOpenTimetable}
+          onOpenGenerator={handleOpenGenerator}
         />
 
         {/* Center Main Workspace */}
         <main className="flex-1 flex flex-col overflow-hidden bg-slate-50/50 print:overflow-visible print:bg-white">
+          {activeTab === 'home' && (
+            <DashboardHomeView
+              currentUser={currentUser}
+              venues={VENUES}
+              facultyList={facultyList}
+              freeVenuesCount={freeVenuesCount}
+              unlockedSlotsCount={unlockedSlotsCount}
+              pendingBookingsCount={pendingBookingsCount}
+              selectedDay={selectedDay}
+              selectedTime={selectedTime}
+              onNavigateTab={handleTabChange}
+              onOpenGenerator={handleOpenGenerator}
+              onOpenSectionTimetable={(sec) => handleOpenTimetable(null, sec)}
+            />
+          )}
           {activeTab === 'venues' && (
             <VenueFinderView
               searchQuery={searchQuery}
@@ -1185,7 +1209,9 @@ export function App() {
               venues={VENUES}
               facultyList={facultyList}
               onCommitGeneratedTimetable={handleCommitGeneratedTimetable}
-              onUpdateFacultyBlockedSlots={handleUpdateFacultyBlockedSlots}
+              onUpdateFacultyBlockedBatch={handleUpdateFacultyBlockedBatch}
+              onNotify={addToast}
+              initialSubTab={adminSubTab}
             />
           )}
 

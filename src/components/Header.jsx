@@ -24,10 +24,15 @@ export function Header({
   const isAdminActive = activeTab === 'admin' || activeRole === 'admin';
 
   return (
-    <header className="no-print h-14 bg-white border-b border-zinc-200/90 px-4 sm:px-6 flex items-center justify-between z-20 shrink-0 select-none shadow-2xs font-sans">
+    <header className="no-print h-14 bg-white/95 backdrop-blur-md border-b border-zinc-200/90 px-4 sm:px-6 flex items-center justify-between z-30 shrink-0 select-none shadow-2xs font-sans">
       {/* Brand & Logo matching JKLU iON Login Portal */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center tracking-tight">
+        <button
+          type="button"
+          onClick={() => setActiveTab('home')}
+          className="flex items-center tracking-tight cursor-pointer hover:opacity-85 transition-opacity"
+          title="Go to Command Hub Overview"
+        >
           <span className="text-xl font-black text-slate-900 tracking-tighter">
             jklu
           </span>
@@ -47,15 +52,20 @@ export function Header({
             </span>
           </div>
           <span className="h-5 w-px bg-slate-300 mx-2.5 hidden sm:inline-block" />
-          <div className="hidden sm:flex flex-col">
-            <span className="text-xs font-bold text-slate-900 tracking-tight leading-none">
-              VenueSense
-            </span>
+          <div className="hidden sm:flex flex-col text-left">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-extrabold text-slate-900 tracking-tight leading-none">
+                VenueSense
+              </span>
+              <span className="px-1.5 py-0.2 rounded bg-indigo-50 border border-indigo-200 text-[9px] font-bold text-indigo-700 leading-tight">
+                VC Suite
+              </span>
+            </div>
             <span className="text-[9px] font-semibold text-slate-400 leading-none mt-0.5">
-              Smart Campus Discovery
+              Smart Campus &amp; Master Scheduler
             </span>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Controls & Role Switcher */}

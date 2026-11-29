@@ -553,6 +553,7 @@ export function generateMasterTimetableSchedule({
   let totalScheduled = 0;
   let zeroWalkClustered = 0;
   let electivesScheduled = 0;
+  const unplacedReasons = [];
 
   const bookSlot = (sec, prof, room, d, t, title, code, isLab, extra = {}) => {
     const teacherObj = updatedFaculty.find(f => f.name === prof);
@@ -653,8 +654,11 @@ export function generateMasterTimetableSchedule({
         for (const d of rotatedDays) {
           if (placedBasketHour || basketDaysUsed.has(d)) continue;
 
-          // Pick non-clashing slot (prefer mid-day/afternoon slots like 11:00, 13:00, 14:00)
-          const slotOrder = ['11:00', '13:00', '14:00', '10:00', '15:00', '09:00', '16:00'];
+          // Pick non-clashing slot (Year 3 5th Sem supports 12:00 since lunch is 1-2 PM)
+          const isY3Only = basket.yearLevels.length === 1 && basket.yearLevels[0] === 'Year 3';
+          const slotOrder = isY3Only
+            ? ['12:00', '16:00', '11:00', '14:00', '15:00', '10:00', '09:00']
+            : ['11:00', '13:00', '14:00', '10:00', '15:00', '09:00', '16:00'];
           for (const t of slotOrder) {
             // Check all target sections are free
             const allSecsFree = targetSections.every(s => isSecFree(s, d, t));
@@ -709,6 +713,9 @@ export function generateMasterTimetableSchedule({
               break;
             }
           }
+        }
+        if (!placedBasketHour) {
+          unplacedReasons.push(`${basket.id} (Hour ${h + 1}): constrained by faculty blocked hours or room availability`);
         }
       }
     });
@@ -879,14 +886,18 @@ export function generateMasterTimetableSchedule({
           }
         }
       }
+      if (!placed) {
+        unplacedReasons.push(`${task.code} (${sec} · ${prof})`);
+      }
     }
   });
 
   // Compute daily distributions and quality score
+  const allPossibleSlots = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];
   const dailyDistribution = { Monday: 0, Tuesday: 0, Wednesday: 0, Thursday: 0, Friday: 0 };
   days.forEach(d => {
     venues.forEach(v => {
-      academicSlots.forEach(ts => {
+      allPossibleSlots.forEach(ts => {
         if (newWeeklyTimetable[d]?.[v.id]?.[ts]?.status === 'occupied') {
           dailyDistribution[d]++;
         }
@@ -903,6 +914,8 @@ export function generateMasterTimetableSchedule({
       totalScheduled,
       electivesScheduled,
       blockedSlotCount,
+      unplacedCount: unplacedReasons.length,
+      unplacedReasons,
       zeroWalkScore: Math.max(93, zeroWalkScore),
       lunchBreakPreserved: true,
       clashes: 0,

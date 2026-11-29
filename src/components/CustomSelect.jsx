@@ -11,6 +11,7 @@ export function CustomSelect({
   menuClassName = '',
   placeholder = 'Select...',
   disabled = false,
+  align = 'left',
   ariaLabel
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -42,7 +43,7 @@ export function CustomSelect({
   }, [isOpen]);
 
   return (
-    <div ref={containerRef} className={`relative inline-block ${className}`}>
+    <div ref={containerRef} className={`relative inline-block max-w-full ${className}`}>
       <button
         type="button"
         disabled={disabled}
@@ -50,11 +51,11 @@ export function CustomSelect({
         aria-expanded={isOpen}
         aria-label={ariaLabel}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs text-zinc-800 hover:border-zinc-300 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${buttonClassName}`}
+        className={`w-full min-w-0 flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs text-zinc-800 hover:border-zinc-300 focus-visible:outline-2 focus-visible:outline-indigo-600 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${buttonClassName}`}
       >
-        <span className="flex items-center gap-1.5 min-w-0 truncate">
+        <span className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
           {Icon && <Icon className="w-3.5 h-3.5 text-zinc-500 shrink-0" />}
-          <span className="truncate">{selectedOption ? selectedOption.label : placeholder}</span>
+          <span className="truncate block">{selectedOption ? selectedOption.label : placeholder}</span>
         </span>
         <ChevronDown className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
@@ -62,7 +63,7 @@ export function CustomSelect({
       {isOpen && (
         <ul
           role="listbox"
-          className={`absolute left-0 mt-1 min-w-full max-h-60 overflow-y-auto bg-white border border-zinc-200 rounded-xl shadow-lg py-1 z-50 text-xs ${menuClassName}`}
+          className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} mt-1.5 min-w-full w-max max-w-[min(22rem,90vw)] max-h-64 overflow-y-auto bg-white border border-zinc-200 rounded-xl shadow-xl py-1 z-[80] text-xs ${menuClassName}`}
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
@@ -75,7 +76,7 @@ export function CustomSelect({
                     setIsOpen(false);
                   }}
                   className={`w-full px-3 py-1.5 text-left flex items-center justify-between gap-2 hover:bg-zinc-50 cursor-pointer ${
-                    isSelected ? 'bg-zinc-100/80 font-bold text-zinc-900' : 'text-zinc-700 font-medium'
+                    isSelected ? 'bg-indigo-50/70 font-bold text-indigo-950' : 'text-zinc-700 font-medium'
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>

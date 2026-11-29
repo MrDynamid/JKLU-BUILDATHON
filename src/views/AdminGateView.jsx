@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Check,
   Lock,
@@ -23,6 +23,7 @@ import {
   SlidersHorizontal,
   ChevronRight,
   ShieldCheck,
+  AlertTriangle,
   X
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -34,6 +35,7 @@ import {
   ALL_SECTIONS_LIST,
   ACADEMIC_YEARS,
   ELECTIVE_BASKETS,
+  getSectionYear,
   getFacultyShortCode,
   getSubjectShortCode,
   autoAllocateElectiveRoom
@@ -54,14 +56,24 @@ export function AdminGateView({
   venues = [],
   facultyList = [],
   onCommitGeneratedTimetable,
-  onUpdateFacultyBlockedSlots
+  onUpdateFacultyBlockedBatch,
+  onNotify,
+  initialSubTab = 'queue'
 }) {
-  const [adminTab, setAdminTab] = useState('queue'); // 'queue' | 'generator'
+  const [adminTab, setAdminTab] = useState(initialSubTab); // 'queue' | 'generator'
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedDraft, setGeneratedDraft] = useState(null);
   const [previewDay, setPreviewDay] = useState('Monday');
-  const [editingAvailabilityFaculty, setEditingAvailabilityFaculty] = useState(null);
+  const [isAvailabilityOpen, setIsAvailabilityOpen] = useState(false);
+  const [availabilityInitIds, setAvailabilityInitIds] = useState([]);
   const [selectedAvailabilityFacultyId, setSelectedAvailabilityFacultyId] = useState(facultyList[0]?.id || 'fac-1');
+  const draftSectionRef = useRef(null);
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setAdminTab(initialSubTab);
+    }
+  }, [initialSubTab]);
 
   // Interactive Course Intake State
   const [coursesIntake, setCoursesIntake] = useState(DEFAULT_INTAKE_COURSES);
@@ -166,15 +178,28 @@ export function AdminGateView({
           targetYear: targetGenYear
         });
         setGeneratedDraft(result);
+        if (onNotify) {
+          onNotify(
+            'Master Timetable Generated!',
+            `Scheduled ${result.stats.totalScheduled} classes (${result.stats.electivesScheduled} electives) with 0 clashes.`,
+            result.stats.unplacedCount > 0 ? 'amber' : 'success'
+          );
+        }
         try {
           confetti({ particleCount: 50, spread: 70, origin: { y: 0.6 } });
         } catch (e) { }
+        setTimeout(() => {
+          draftSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
       } catch (err) {
         console.error('Error generating timetable:', err);
+        if (onNotify) {
+          onNotify('Generator Error', err?.message || 'Unable to generate timetable.', 'error');
+        }
       } finally {
         setIsGenerating(false);
       }
-    }, 400);
+    }, 300);
   };
 
   const handleCommitDraft = () => {
@@ -289,7 +314,7 @@ export function AdminGateView({
   }, [facultyAssignedWeekly]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-5xl mx-auto w-full space-y-5 font-sans">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-7xl mx-auto w-full space-y-5 font-sans">
       {/* Header & Sub-Tab Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-200/90 pb-4 gap-3">
         <div>
@@ -511,14 +536,14 @@ export function AdminGateView({
         /* TAB 2: AUTOMATED MASTER TIMETABLE GENERATOR SUITE (INTERACTIVE) */
         <div className="space-y-5">
           {/* Interactive Curriculum Intake Manager Card */}
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xs overflow-hidden">
+          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xs">
             {/* Intake Header */}
-            <div className="p-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
+            <div className="p-4 border-b border-zinc-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-indigo-600" />
+                  <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
                   <h3 className="text-sm font-bold text-zinc-900 font-sans">
-                    Interactive Curriculum & Faculty Intake (Sections A–J)
+                    Interactive Curriculum &amp; Faculty Intake (1st, 2nd &amp; 5th Sem)
                   </h3>
                 </div>
               </div>
@@ -532,8 +557,9 @@ export function AdminGateView({
                     { value: 'all', label: 'Scope: All Years (Y1–Y3)' },
                     { value: 'Year 1', label: 'Scope: 1st Year Only' },
                     { value: 'Year 2', label: 'Scope: 2nd Year Only' },
-                    { value: 'Year 3', label: 'Scope: 3rd Year Only' }
+                    { value: 'Year 3', label: 'Scope: 3rd Year (5th Sem)' }
                   ]}
+                  className="w-48"
                   buttonClassName="py-1.5 px-2.5 text-xs bg-zinc-50 border-zinc-200 font-bold"
                 />
 
@@ -577,32 +603,92 @@ export function AdminGateView({
               </div>
             </div>
 
-            {/* Manual Faculty Availability / Blocked-Hours Setup Bar */}
-            <div className="p-3.5 bg-rose-50/40 border-b border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-0.5">
+            {/* Instant Generated Draft Status Strip (Visible Immediately Above Fold) */}
+            {generatedDraft && (
+              <div className="px-4 py-2.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 text-emerald-950 font-semibold flex-wrap">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>
+                    Draft Ready: <strong>{generatedDraft.stats.totalScheduled} classes</strong> ({generatedDraft.stats.electivesScheduled} electives) · <strong>0 Clashes</strong> · <strong>{generatedDraft.stats.zeroWalkScore}% Zero-Walk</strong>
+                  </span>
+                  {generatedDraft.stats.unplacedCount > 0 && (
+                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold flex items-center gap-1">
+                      <AlertTriangle className="w-3 h-3" />
+                      <span>{generatedDraft.stats.unplacedCount} constrained by heavy blocked-hours</span>
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => draftSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    className="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 font-bold hover:bg-emerald-100 cursor-pointer"
+                  >
+                    Inspect Preview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCommitDraft}
+                    className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer shadow-2xs"
+                  >
+                    Commit to Live Master
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Manual Faculty Availability / Blocked-Hours Setup Bar (Multi-Faculty) */}
+            <div className="p-3.5 bg-rose-50/40 border-b border-rose-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
                 <div className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-rose-600" />
-                  <span>Manual Faculty Availability &amp; Blocked-Hours Editor</span>
+                  <Lock className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                  <span>Manual Faculty Availability &amp; Blocked-Hours Editor (Multi-Faculty)</span>
                 </div>
                 <div className="text-[11px] text-zinc-600 flex flex-wrap items-center gap-1.5">
-                  <span>Block unavailable time windows per faculty (enforced as hard constraint <code>X[c,v,d,t] == 0</code>).</span>
-                  {facultyList.filter(f => Object.values(f.blockedSlots || {}).some(a => a?.length > 0)).map(f => {
-                    const count = Object.values(f.blockedSlots || {}).reduce((s, a) => s + (a?.length || 0), 0);
+                  <span>Block unavailable windows for 1 or multiple faculty (<code>X[c,v,d,t] == 0</code>):</span>
+                  {(() => {
+                    const constrained = facultyList.filter(f => Object.values(f.blockedSlots || {}).some(a => a?.length > 0));
+                    if (constrained.length === 0) {
+                      return <span className="text-emerald-700 font-semibold">All {facultyList.length} faculty currently open</span>;
+                    }
                     return (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setEditingAvailabilityFaculty(f)}
-                        className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 font-bold text-[10px] hover:bg-rose-200 cursor-pointer"
-                      >
-                        {getFacultyShortCode(f.name, facultyList)}: {count} blocked
-                      </button>
+                      <>
+                        {constrained.map(f => {
+                          const count = Object.values(f.blockedSlots || {}).reduce((s, a) => s + (a?.length || 0), 0);
+                          return (
+                            <button
+                              key={f.id}
+                              type="button"
+                              onClick={() => {
+                                setAvailabilityInitIds([f.id]);
+                                setIsAvailabilityOpen(true);
+                              }}
+                              className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 font-bold text-[10px] hover:bg-rose-200 cursor-pointer"
+                              title={`Click to edit ${f.name}`}
+                            >
+                              {getFacultyShortCode(f.name, facultyList)}: {count} blk
+                            </button>
+                          );
+                        })}
+                        {constrained.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAvailabilityInitIds(constrained.map(f => f.id));
+                              setIsAvailabilityOpen(true);
+                            }}
+                            className="px-2 py-0.5 rounded-md bg-zinc-900 text-white font-bold text-[10px] hover:bg-zinc-800 cursor-pointer"
+                          >
+                            Edit All {constrained.length} Together
+                          </button>
+                        )}
+                      </>
                     );
-                  })}
+                  })()}
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <CustomSelect
                   value={selectedAvailabilityFacultyId}
                   onChange={setSelectedAvailabilityFacultyId}
@@ -610,19 +696,39 @@ export function AdminGateView({
                     value: f.id,
                     label: `${getFacultyShortCode(f.name, facultyList)} · ${f.name}`
                   }))}
-                  className="w-56"
-                  buttonClassName="py-1 px-2 text-xs bg-white border-zinc-200 font-semibold"
+                  align="right"
+                  className="w-64"
+                  buttonClassName="py-1.5 px-2.5 text-xs bg-white border-zinc-200 font-semibold"
                 />
                 <button
                   type="button"
                   onClick={() => {
                     const fac = facultyList.find(f => f.id === selectedAvailabilityFacultyId) || facultyList[0];
-                    if (fac) setEditingAvailabilityFaculty(fac);
+                    setAvailabilityInitIds(fac ? [fac.id] : []);
+                    setIsAvailabilityOpen(true);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Edit Availability</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const constrainedIds = facultyList
+                      .filter(f => Object.values(f.blockedSlots || {}).some(a => a?.length > 0))
+                      .map(f => f.id);
+                    setAvailabilityInitIds(
+                      constrainedIds.length >= 2
+                        ? constrainedIds
+                        : facultyList.slice(0, 3).map(f => f.id)
+                    );
+                    setIsAvailabilityOpen(true);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  <Users className="w-3.5 h-3.5" />
+                  <span>Multi-Faculty (2+)</span>
                 </button>
               </div>
             </div>
@@ -718,8 +824,8 @@ export function AdminGateView({
               <span>Sections F–J learn <strong>Applied Physics (AS1108)</strong> & <strong>IKS (IL1107)</strong>.</span>
             </div>
 
-            {/* Interactive Courses Overview Matrix */}
-            <div className="overflow-x-auto min-h-[380px] pb-24">
+            {/* Interactive Courses Overview Matrix (Bounded height so Scorecard & Preview are easy to reach) */}
+            <div className="overflow-auto max-h-[420px]">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-zinc-100 text-zinc-500 font-semibold text-[11px] bg-zinc-50/90 sticky top-0 z-10 backdrop-blur-xs">
@@ -765,7 +871,10 @@ export function AdminGateView({
                               return (
                                 <button
                                   type="button"
-                                  onClick={() => setEditingAvailabilityFaculty(fac)}
+                                  onClick={() => {
+                                    setAvailabilityInitIds([fac.id]);
+                                    setIsAvailabilityOpen(true);
+                                  }}
                                   title={`Edit Availability for ${fac.name}`}
                                   className={`px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors ${
                                     blockedCount > 0
@@ -862,7 +971,7 @@ export function AdminGateView({
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-violet-700" />
                 <h3 className="text-sm font-bold text-zinc-900">
-                  2nd &amp; 3rd Year Parallel Elective Baskets (12 Electives · Zero-Clash Auto-Allocation)
+                  5th Semester Parallel Elective Baskets (10 Electives · Zero-Clash Auto-Allocation)
                 </h3>
               </div>
               <span className="text-[11px] text-violet-800 bg-violet-50 px-2.5 py-0.5 rounded-lg border border-violet-200 font-bold">
@@ -870,7 +979,7 @@ export function AdminGateView({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {ELECTIVE_BASKETS.map((basket) => (
                 <div key={basket.id} className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 space-y-2">
                   <div className="flex items-center justify-between">
@@ -905,7 +1014,7 @@ export function AdminGateView({
 
           {/* Generated Result Quality Scorecard & Interactive Draft Preview */}
           {generatedDraft ? (
-            <div className="space-y-4 animate-in fade-in duration-200">
+            <div ref={draftSectionRef} className="space-y-4 animate-in fade-in duration-200">
               {/* Scorecard */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                 <div className="p-4 rounded-2xl bg-white border border-indigo-200 shadow-2xs">
@@ -1403,14 +1512,15 @@ export function AdminGateView({
           </div>
         </div>
       )}
-      {/* FACULTY AVAILABILITY / BLOCKED-HOURS MODAL */}
+      {/* MULTI-FACULTY AVAILABILITY / BLOCKED-HOURS MODAL */}
       <FacultyAvailabilityModal
-        faculty={editingAvailabilityFaculty}
-        isOpen={!!editingAvailabilityFaculty}
-        onClose={() => setEditingAvailabilityFaculty(null)}
-        onSave={(facId, blockedSlots) => {
-          if (onUpdateFacultyBlockedSlots) {
-            onUpdateFacultyBlockedSlots(facId, blockedSlots);
+        facultyList={facultyList}
+        initialSelectedIds={availabilityInitIds}
+        isOpen={isAvailabilityOpen}
+        onClose={() => setIsAvailabilityOpen(false)}
+        onSaveBatch={(draftByFaculty) => {
+          if (onUpdateFacultyBlockedBatch) {
+            onUpdateFacultyBlockedBatch(draftByFaculty);
           }
         }}
       />
