@@ -76,9 +76,8 @@ export function FacultyLoadView({
       const dayRooms = weeklyTimetableState[day] || {};
       Object.entries(dayRooms).forEach(([roomId, roomSched]) => {
         TIME_SLOTS.forEach((ts) => {
-          if (ts.id === '12:00') return;
           const slot = roomSched?.[ts.id];
-          if (!slot || slot.status !== 'occupied') return;
+          if (!slot || slot.status !== 'occupied' || slot.isLunch) return;
 
           const matchedFac =
             facultyList.find((f) => f.id === slot.facultyId) ||
@@ -258,7 +257,7 @@ export function FacultyLoadView({
       </div>
 
       {/* Executive KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-2xs">
           <div className="text-xs text-zinc-500 font-medium">Active Teaching Faculty</div>
           <div className="text-2xl font-bold text-zinc-900 mt-1">

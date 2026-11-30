@@ -1235,7 +1235,16 @@ export function App() {
                 <ExcelIntakePanel
                   onNotify={addToast}
                   onApplyParsedIntake={({ courses, facultyOverrides = [], mode = 'replace', runGenerator = true, fileName }) => {
-                    const effectiveCourses = mode === 'replace' ? courses : [...courses, ...DEFAULT_INTAKE_COURSES];
+                    let effectiveCourses = courses;
+                    if (mode === 'append') {
+                      const incomingKeys = new Set(
+                        courses.map((c) => `${c.code.toUpperCase()}|${(c.sections || []).slice().sort().join(',')}`)
+                      );
+                      const preserved = DEFAULT_INTAKE_COURSES.filter(
+                        (existing) => !incomingKeys.has(`${existing.code.toUpperCase()}|${(existing.sections || []).slice().sort().join(',')}`)
+                      );
+                      effectiveCourses = [...courses, ...preserved];
+                    }
                     const overridesByLower = new Map(facultyOverrides.map((o) => [o.name.toLowerCase(), o]));
                     const mergedFaculty = facultyList.map((f) => {
                       const ov = overridesByLower.get(f.name.toLowerCase());

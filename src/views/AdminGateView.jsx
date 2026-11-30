@@ -167,7 +167,16 @@ export function AdminGateView({
   };
 
   const handleApplyExcelIntake = ({ courses, facultyOverrides = [], mode = 'replace', runGenerator = true, fileName }) => {
-    const nextIntake = mode === 'replace' ? courses : [...courses, ...coursesIntake];
+    let nextIntake = courses;
+    if (mode === 'append') {
+      const incomingKeys = new Set(
+        courses.map((c) => `${c.code.toUpperCase()}|${(c.sections || []).slice().sort().join(',')}`)
+      );
+      const preserved = coursesIntake.filter(
+        (existing) => !incomingKeys.has(`${existing.code.toUpperCase()}|${(existing.sections || []).slice().sort().join(',')}`)
+      );
+      nextIntake = [...courses, ...preserved];
+    }
     setCoursesIntake(nextIntake);
 
     // Build updated faculty roster merging Excel shortCode + unavailable slots
@@ -209,7 +218,7 @@ export function AdminGateView({
 
     if (!runGenerator) {
       if (onNotify) {
-        onNotify('Excel Intake Loaded', `Loaded ${courses.length} course blocks from ${fileName}.`, 'success');
+        onNotify('Excel Intake Loaded', `Loaded ${courses.length} course blocks from ${fileName}. Click Generate Master Timetable when ready.`, 'success');
       }
       return;
     }
@@ -225,19 +234,20 @@ export function AdminGateView({
           targetYear: 'all'
         });
         setGeneratedDraft(result);
+        // Auto-apply live so Campus Timetable and Faculty Load update immediately
+        if (onCommitGeneratedTimetable) {
+          onCommitGeneratedTimetable(result.weeklyTimetable, result.facultyList);
+        }
         if (onNotify) {
           onNotify(
-            'Timetable Prepared from Excel!',
-            `${result.stats.totalScheduled} classes scheduled from ${fileName} with 0 clashes.`,
+            'Live Timetable Updated from Excel!',
+            `${result.stats.totalScheduled} classes from ${fileName} applied directly to Campus Timetable & Faculty Load with 0 clashes.`,
             result.stats.unplacedCount > 0 ? 'amber' : 'success'
           );
         }
         try {
           confetti({ particleCount: 55, spread: 70, origin: { y: 0.6 } });
-        } catch (e) { }
-        setTimeout(() => {
-          draftSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 80);
+        } catch (_err) { }
       } catch (err) {
         console.error('Excel timetable generation failed:', err);
         if (onNotify) {
@@ -636,7 +646,7 @@ export function AdminGateView({
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <CustomSelect
                   value={targetGenYear}
                   onChange={setTargetGenYear}
@@ -646,7 +656,7 @@ export function AdminGateView({
                     { value: 'Year 2', label: 'Scope: 2nd Year Only' },
                     { value: 'Year 3', label: 'Scope: 3rd Year (5th Sem)' }
                   ]}
-                  className="w-48"
+                  className="w-full sm:w-48"
                   buttonClassName="py-1.5 px-2.5 text-xs bg-zinc-50 border-zinc-200 font-bold"
                 />
 
@@ -673,7 +683,7 @@ export function AdminGateView({
                   type="button"
                   disabled={isGenerating}
                   onClick={handleRunGenerator}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-sm transition-all"
+                  className="w-full sm:w-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm transition-all"
                 >
                   {isGenerating ? (
                     <>

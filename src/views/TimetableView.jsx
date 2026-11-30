@@ -63,6 +63,8 @@ export function TimetableView({
     'Basket B': 'all'
   });
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [mobileDay, setMobileDay] = useState('Monday');
+  const [mobileShowFullGrid, setMobileShowFullGrid] = useState(false);
 
   useEffect(() => {
     if (propFacultyId) {
@@ -151,7 +153,7 @@ export function TimetableView({
             const match =
               slotData.facultyId === selectedFaculty.id ||
               slotData.teacher?.toLowerCase() === selectedFaculty.name?.toLowerCase();
-            if (match && timeId !== lunchId) {
+            if (match) {
               const facShort = getFacultyShortCode(selectedFaculty.name, facultyList);
               const item = normalizeItem(
                 {
@@ -178,7 +180,7 @@ export function TimetableView({
       DAYS_OF_WEEK.forEach((day) => {
         const roomSched = weeklyTimetableState[day]?.[selectedRoomId] || {};
         Object.entries(roomSched).forEach(([timeId, slotData]) => {
-          if (slotData && slotData.status === 'occupied' && !slotData.isLunch && timeId !== lunchId) {
+          if (slotData && slotData.status === 'occupied' && !slotData.isLunch) {
             const facShort = getFacultyShortCode(slotData.teacher, facultyList);
             matrix[day][timeId] = normalizeItem({
               ...slotData,
@@ -664,12 +666,91 @@ export function TimetableView({
           </div>
         </div>
 
-        {/* Weekly Matrix Table (horizontal swipe on mobile, full-fit on desktop) */}
-        <div className="flex-1 min-h-0 my-1.5 overflow-x-auto flex flex-col">
+        {/* Mobile Day-by-Day Stacked Card View (< 768px unless Full Grid toggled) */}
+        {!mobileShowFullGrid && (
+          <div className="md:hidden no-print my-2 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="grid grid-cols-5 gap-1 flex-1 bg-zinc-100 p-1 rounded-xl border border-zinc-200">
+                {DAYS_OF_WEEK.map((day) => (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => setMobileDay(day)}
+                    className={`py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      mobileDay === day
+                        ? 'bg-blue-600 text-white shadow-2xs'
+                        : 'text-zinc-600 hover:text-zinc-900'
+                    }`}
+                  >
+                    {day.slice(0, 3)}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileShowFullGrid(true)}
+                className="px-2.5 py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-[11px] font-bold text-zinc-700 shrink-0 cursor-pointer"
+              >
+                Grid
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              {activeTimeSlots.map((slot) => {
+                if (slot.isLunch) {
+                  return (
+                    <div
+                      key={slot.id}
+                      className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs"
+                    >
+                      <span className="font-mono font-bold text-amber-900">{slot.range}</span>
+                      <span className="font-bold text-amber-950">Campus Lunch Break</span>
+                    </div>
+                  );
+                }
+
+                const cellVal = matrix[mobileDay]?.[slot.id];
+                return (
+                  <div
+                    key={slot.id}
+                    className="p-2.5 rounded-xl border border-zinc-200 bg-white flex items-start gap-2.5"
+                  >
+                    <div className="w-16 shrink-0 pt-0.5">
+                      <div className="font-mono font-bold text-xs text-zinc-800">{slot.label}</div>
+                      <div className="text-[10px] text-zinc-400">{slot.range.split('-')[0].trim()}</div>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      {cellVal ? (
+                        renderCellContent(cellVal)
+                      ) : (
+                        <div className="py-1.5 text-xs text-zinc-400 italic">Free slot</div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Weekly Matrix Table (always visible on md+/print, or toggled on mobile) */}
+        <div className={`${mobileShowFullGrid ? 'flex' : 'hidden md:flex print:flex'} flex-1 min-h-0 my-1.5 overflow-x-auto flex-col`}>
+          {mobileShowFullGrid && (
+            <div className="md:hidden no-print flex items-center justify-between mb-1.5 px-1">
+              <span className="text-[11px] text-zinc-500 font-medium">Swipe horizontally for full week</span>
+              <button
+                type="button"
+                onClick={() => setMobileShowFullGrid(false)}
+                className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold cursor-pointer"
+              >
+                Day Cards View
+              </button>
+            </div>
+          )}
           <table className="w-full min-w-[680px] lg:min-w-0 h-full table-fixed text-left border-collapse border border-slate-200 rounded-lg">
             <thead>
               <tr className="bg-zinc-100/90 text-zinc-700 font-bold text-[10.5px]">
-                <th className="w-20 py-1 px-1.5 text-center border border-zinc-200">Time</th>
+                <th className="w-20 py-1 px-1.5 text-center border border-zinc-200 sticky left-0 z-10 bg-zinc-100 print:static">Time</th>
                 {DAYS_OF_WEEK.map((day) => (
                   <th key={day} className="py-1 px-2 text-center border border-zinc-200">
                     {day}
@@ -682,7 +763,7 @@ export function TimetableView({
                 if (slot.isLunch) {
                   return (
                     <tr key={slot.id} className="bg-amber-50/80">
-                      <td className="py-0.5 px-1 text-center font-bold text-amber-900 bg-amber-100/70 border border-amber-200 font-mono text-[9.5px] leading-tight">
+                      <td className="py-0.5 px-1 text-center font-bold text-amber-900 bg-amber-100 border border-amber-200 font-mono text-[9.5px] leading-tight sticky left-0 z-10 print:static">
                         <div>{slot.label.replace(' (Lunch)', '')}</div>
                         <div className="text-[8px] font-semibold">{slot.range}</div>
                       </td>
@@ -695,7 +776,7 @@ export function TimetableView({
 
                 return (
                   <tr key={slot.id} className="hover:bg-zinc-50/40">
-                    <td className="py-0.5 px-1 text-center font-bold text-zinc-700 bg-zinc-50/70 border border-zinc-200 font-mono text-[10px] leading-tight align-middle">
+                    <td className="py-0.5 px-1 text-center font-bold text-zinc-700 bg-zinc-50 border border-zinc-200 font-mono text-[10px] leading-tight align-middle sticky left-0 z-10 print:static">
                       <div>{slot.label}</div>
                       <div className="text-[8px] text-zinc-400 font-normal">{slot.range.split(' ')[0]}</div>
                     </td>

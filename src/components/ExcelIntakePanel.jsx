@@ -99,7 +99,7 @@ export function ExcelIntakePanel({
       className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"
     >
       {/* Header Bar */}
-      <div className="px-4 py-3.5 sm:px-5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-3.5 sm:px-5 border-b border-slate-200 bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
             <FileSpreadsheet className="w-5 h-5 text-emerald-700" />
@@ -109,18 +109,18 @@ export function ExcelIntakePanel({
               Import Faculty &amp; Course Intake from Excel (.xlsx / .csv)
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Upload a faculty workload sheet with unavailable windows to auto-validate and prepare a clash-free timetable.
+              Upload a faculty workload sheet with unavailable windows to auto-validate and update your live timetable.
             </p>
           </div>
         </div>
 
         {/* Mode selector: Replace vs Append */}
-        <fieldset className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1">
+        <fieldset className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1 w-full md:w-auto">
           <legend className="sr-only">Import merge mode</legend>
           <button
             type="button"
             onClick={() => setImportMode('replace')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer text-center ${
               importMode === 'replace'
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 hover:bg-slate-100'
@@ -131,7 +131,7 @@ export function ExcelIntakePanel({
           <button
             type="button"
             onClick={() => setImportMode('append')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer text-center ${
               importMode === 'append'
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 hover:bg-slate-100'
@@ -254,12 +254,12 @@ export function ExcelIntakePanel({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   disabled={!parsedResult.intakeCourses.length}
                   onClick={() => handleApplyAndGenerate(false)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <PlusCircle className="w-3.5 h-3.5 text-slate-600" />
                   <span>Load Into Intake Table</span>
@@ -268,10 +268,10 @@ export function ExcelIntakePanel({
                   type="button"
                   disabled={!parsedResult.intakeCourses.length}
                   onClick={() => handleApplyAndGenerate(true)}
-                  className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   <Zap className="w-3.5 h-3.5 fill-current text-amber-300" />
-                  <span>Generate Clash-Free Timetable</span>
+                  <span>Generate &amp; Update Live Timetable</span>
                 </button>
               </div>
             </div>
@@ -282,11 +282,88 @@ export function ExcelIntakePanel({
               </div>
             )}
 
+            {/* Mobile Card List (< 640px) */}
+            <div className="sm:hidden divide-y divide-slate-200 max-h-96 overflow-y-auto">
+              {parsedResult.rows.map((row) => (
+                <div
+                  key={`m-${row.rowNumber}`}
+                  className={`p-3.5 space-y-2 text-xs ${
+                    row.status === 'error'
+                      ? 'bg-red-50/50'
+                      : row.status === 'warning'
+                        ? 'bg-amber-50/40'
+                        : 'bg-white'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-slate-900">{row.courseCode || '—'} · {row.courseName || '—'}</div>
+                      <div className="text-[11px] text-slate-600 mt-0.5">
+                        {row.facultyName || '—'} <span className="font-mono text-slate-400">({row.facultyCode})</span>
+                      </div>
+                    </div>
+                    {row.status === 'valid' && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
+                        <CheckCircle2 className="w-3 h-3" /> Valid
+                      </span>
+                    )}
+                    {row.status === 'warning' && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">
+                        <AlertTriangle className="w-3 h-3" /> Warning
+                      </span>
+                    )}
+                    {row.status === 'error' && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold shrink-0">
+                        <XCircle className="w-3 h-3" /> Error
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 font-semibold text-slate-800">
+                      {row.lectureHours}L + {row.labHours}P hrs
+                    </span>
+                    <span className={`px-2 py-0.5 rounded font-bold ${
+                      row.isSubSectionSplit ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-600'
+                    }`}>
+                      {row.isSubSectionSplit ? '2 Sub-Sec Split' : 'Merged'}
+                    </span>
+                    {row.sections.map((s) => (
+                      <span key={s} className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-700">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+
+                  {Object.keys(row.blockedSlots).length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {Object.entries(row.blockedSlots).map(([d, hrs]) => (
+                        <span key={d} className="px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-800 text-[10px] font-semibold">
+                          Blocked {d.slice(0, 3)}: {hrs.join(', ')}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {(row.errors.length > 0 || row.warnings.length > 0) && (
+                    <div className="space-y-0.5 text-[11px]">
+                      {row.errors.map((err, i) => (
+                        <div key={i} className="text-red-700 font-semibold">Row {row.rowNumber}: {err}</div>
+                      ))}
+                      {row.warnings.map((w, i) => (
+                        <div key={i} className="text-amber-800">{w}</div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
             <div
               tabIndex={0}
               role="region"
               aria-labelledby={tableCaptionId}
-              className="overflow-x-auto max-h-72 overflow-y-auto"
+              className="hidden sm:block overflow-x-auto max-h-72 overflow-y-auto"
             >
               <table className="w-full text-left border-collapse text-xs">
                 <caption id={tableCaptionId} className="sr-only">
