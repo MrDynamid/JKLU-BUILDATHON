@@ -1,4 +1,4 @@
-# JKLU VenueSense (Vice Chancellor Presentation Release)
+# JKLU VenueSense
 
 AI-assisted **Campus Venue Discovery, Multi-Year Master Timetable Optimization & Faculty Workload Governance** platform for JK Lakshmipat University (JKLU).
 
