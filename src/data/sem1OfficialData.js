@@ -21,8 +21,8 @@ export const SEM1_OFFICIAL_SLOTS = [
   { day: 'Wednesday', time: '11:00', roomId: 'EB1-101', title: 'Design Thinking with AI (AI0000) (Sec A)', courseCode: 'AI0000', teacher: 'Dr. Devisha Tiwari', facultyId: 'fac-13', batch: 'Sec A', type: 'Lecture' },
   { day: 'Wednesday', time: '14:00', roomId: 'EB1-101', title: 'Programming-1 (CS1139) (Sec A)', courseCode: 'CS1139', teacher: 'Dr. Amar Nath Patra', facultyId: 'fac-1', batch: 'Sec A', type: 'Lecture' },
   { day: 'Wednesday', time: '15:00', roomId: 'TB-108', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec A)', courseCode: 'EE1118-L', teacher: 'Dr. Rashmi Kushwaha', facultyId: 'fac-6', batch: 'Sec A', subSection: 'Sec A1', type: 'Lab' },
+  { day: 'Wednesday', time: '15:00', roomId: 'EB1-101', title: 'Calculus and Differential Equations (AS1109) (Sec A)', courseCode: 'AS1109', teacher: 'Dr. Anant Pratap Singh', facultyId: 'fac-11', batch: 'Sec A', subSection: 'Sec A2', type: 'Tutorial' },
   { day: 'Wednesday', time: '16:00', roomId: 'TB-108', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec A)', courseCode: 'EE1118-L', teacher: 'Dr. Rashmi Kushwaha', facultyId: 'fac-6', batch: 'Sec A', subSection: 'Sec A1', type: 'Lab' },
-  { day: 'Wednesday', time: '16:00', roomId: 'EB1-101', title: 'Calculus and Differential Equations (AS1109) (Sec A)', courseCode: 'AS1109', teacher: 'Dr. Anant Pratap Singh', facultyId: 'fac-11', batch: 'Sec A', subSection: 'Sec A2', type: 'Tutorial' },
 
   { day: 'Thursday', time: '10:00', roomId: 'EB1-101', title: 'Fundamentals of E. & E. Engineering (EE1118) (Sec A)', courseCode: 'EE1118', teacher: 'Dr. Rashmi Kushwaha', facultyId: 'fac-6', batch: 'Sec A', type: 'Lecture' },
   { day: 'Thursday', time: '11:00', roomId: 'EB1-101', title: 'Fundamentals of Prof. Communication (CC1110) (Sec A)', courseCode: 'CC1110', teacher: 'Mr. Vishwajeet Sehwag', facultyId: 'fac-10', batch: 'Sec A', type: 'Lecture' },
@@ -47,8 +47,8 @@ export const SEM1_OFFICIAL_SLOTS = [
   { day: 'Tuesday', time: '13:00', roomId: 'EB1-102', title: 'Fundamentals of Prof. Communication (CC1110) (Sec B)', courseCode: 'CC1110', teacher: 'Mr. Vishwajeet Sehwag', facultyId: 'fac-10', batch: 'Sec B', type: 'Lecture' },
   { day: 'Tuesday', time: '14:00', roomId: 'EB1-102', title: 'Environmental Sc. & Sustainability (ES1115) (Sec B)', courseCode: 'ES1115', teacher: 'Dr. Shahnawaz Khan', facultyId: 'fac-12', batch: 'Sec B', type: 'Lecture' },
   { day: 'Tuesday', time: '15:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec B)', courseCode: 'EE1118-L', teacher: 'Dr. Rajnish Kumar', facultyId: 'fac-8', batch: 'Sec B', subSection: 'Sec B1', type: 'Lab' },
+  { day: 'Tuesday', time: '15:00', roomId: 'EB1-102', title: 'Calculus and Differential Equations (AS1109) (Sec B)', courseCode: 'AS1109', teacher: 'Ms. Shobha Mangal', facultyId: 'fac-27', batch: 'Sec B', subSection: 'Sec B2', type: 'Tutorial' },
   { day: 'Tuesday', time: '16:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec B)', courseCode: 'EE1118-L', teacher: 'Dr. Rajnish Kumar', facultyId: 'fac-8', batch: 'Sec B', subSection: 'Sec B1', type: 'Lab' },
-  { day: 'Tuesday', time: '16:00', roomId: 'EB1-102', title: 'Calculus and Differential Equations (AS1109) (Sec B)', courseCode: 'AS1109', teacher: 'Ms. Shobha Mangal', facultyId: 'fac-27', batch: 'Sec B', subSection: 'Sec B2', type: 'Tutorial' },
 
   { day: 'Wednesday', time: '09:00', roomId: 'EB1-102', title: 'Programming-1 (CS1139) (Sec B)', courseCode: 'CS1139', teacher: 'Dr. Ankush Soni', facultyId: 'fac-2', batch: 'Sec B', type: 'Lecture' },
   { day: 'Wednesday', time: '10:00', roomId: 'EB1-102', title: 'Calculus and Differential Equations (AS1109) (Sec B)', courseCode: 'AS1109', teacher: 'Dr. Manushi Gupta', facultyId: 'fac-17', batch: 'Sec B', type: 'Lecture' },
@@ -67,7 +67,7 @@ export const SEM1_OFFICIAL_SLOTS = [
 
   { day: 'Friday', time: '09:00', roomId: 'EB1-102', title: 'Design Thinking with AI (AI0000) (Sec B)', courseCode: 'AI0000', teacher: 'DR. MANJU RANA', facultyId: 'fac-5', batch: 'Sec B', type: 'Lecture' },
   { day: 'Friday', time: '11:00', roomId: 'EB1-102', title: 'Fundamentals of Prof. Communication (CC1110) (Sec B)', courseCode: 'CC1110', teacher: 'Mr. Vishwajeet Sehwag', facultyId: 'fac-10', batch: 'Sec B', type: 'Lecture' },
-  { day: 'Friday', time: '13:00', roomId: 'EB1-102', title: 'Environmental Sc. & Sustainability (ES1115) (Sec B)', courseCode: 'ES1115', teacher: 'Dr. Shahnawaz Khan', facultyId: 'fac-12', batch: 'Sec B', type: 'Lecture' },
+  { day: 'Friday', time: '14:00', roomId: 'EB1-102', title: 'Environmental Sc. & Sustainability (ES1115) (Sec B)', courseCode: 'ES1115', teacher: 'Dr. Shahnawaz Khan', facultyId: 'fac-12', batch: 'Sec B', type: 'Lecture' },
 
   // ======================== SEC C (Home: EB1-103) ========================
   { day: 'Monday', time: '09:00', roomId: 'EB1-103', title: 'Design Thinking with AI (AI0000) (Sec C)', courseCode: 'AI0000', teacher: 'Dr. Devisha Tiwari', facultyId: 'fac-13', batch: 'Sec C', type: 'Lecture' },
@@ -75,8 +75,8 @@ export const SEM1_OFFICIAL_SLOTS = [
   { day: 'Monday', time: '11:00', roomId: 'EB1-103', title: 'Programming-1 (CS1139) (Sec C)', courseCode: 'CS1139', teacher: 'Dr. Amit Sinhal', facultyId: 'fac-26', batch: 'Sec C', type: 'Lecture' },
   { day: 'Monday', time: '14:00', roomId: 'EB1-103', title: 'Environmental Sc. & Sustainability (ES1115) (Sec C)', courseCode: 'ES1115', teacher: 'Dr. Shahnawaz Khan', facultyId: 'fac-12', batch: 'Sec C', type: 'Lecture' },
   { day: 'Monday', time: '15:00', roomId: 'TB-108', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec C)', courseCode: 'EE1118-L', teacher: 'Dr. Rashmi Kushwaha', facultyId: 'fac-6', batch: 'Sec C', subSection: 'Sec C1', type: 'Lab' },
+  { day: 'Monday', time: '15:00', roomId: 'EB1-103', title: 'Calculus and Differential Equations (AS1109) (Sec C)', courseCode: 'AS1109', teacher: 'Dr. Anshu Yadav', facultyId: 'fac-18', batch: 'Sec C', subSection: 'Sec C2', type: 'Tutorial' },
   { day: 'Monday', time: '16:00', roomId: 'TB-108', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec C)', courseCode: 'EE1118-L', teacher: 'Dr. Rashmi Kushwaha', facultyId: 'fac-6', batch: 'Sec C', subSection: 'Sec C1', type: 'Lab' },
-  { day: 'Monday', time: '16:00', roomId: 'EB1-103', title: 'Calculus and Differential Equations (AS1109) (Sec C)', courseCode: 'AS1109', teacher: 'Dr. Anshu Yadav', facultyId: 'fac-18', batch: 'Sec C', subSection: 'Sec C2', type: 'Tutorial' },
 
   { day: 'Tuesday', time: '09:00', roomId: 'EB1-103', title: 'Fundamentals of Prof. Communication (CC1110) (Sec C)', courseCode: 'CC1110', teacher: 'Mr. Vishwajeet Sehwag', facultyId: 'fac-10', batch: 'Sec C', type: 'Lecture' },
   { day: 'Tuesday', time: '11:00', roomId: 'EB1-103', title: 'Design Thinking with AI (AI0000) (Sec C)', courseCode: 'AI0000', teacher: 'Dr. Devisha Tiwari', facultyId: 'fac-13', batch: 'Sec C', type: 'Lecture' },
@@ -109,15 +109,15 @@ export const SEM1_OFFICIAL_SLOTS = [
   { day: 'Monday', time: '13:00', roomId: 'EB1-104', title: 'Fundamentals of Prof. Communication (CC1110) (Sec D)', courseCode: 'CC1110', teacher: 'Mr. Vishwajeet Sehwag', facultyId: 'fac-10', batch: 'Sec D', type: 'Lecture' },
   { day: 'Monday', time: '14:00', roomId: 'EB1-104', title: 'Design Thinking with AI (AI0000) (Sec D)', courseCode: 'AI0000', teacher: 'DR. MANJU RANA', facultyId: 'fac-5', batch: 'Sec D', type: 'Lecture' },
   { day: 'Monday', time: '15:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec D)', courseCode: 'EE1118-L', teacher: 'Dr. Megha Sahu', facultyId: 'fac-7', batch: 'Sec D', subSection: 'Sec D1', type: 'Lab' },
+  { day: 'Monday', time: '15:00', roomId: 'EB1-104', title: 'Calculus and Differential Equations (AS1109) (Sec D)', courseCode: 'AS1109', teacher: 'Dr. Sushant Pokhriyal', facultyId: 'fac-20', batch: 'Sec D', subSection: 'Sec D2', type: 'Tutorial' },
   { day: 'Monday', time: '16:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec D)', courseCode: 'EE1118-L', teacher: 'Dr. Megha Sahu', facultyId: 'fac-7', batch: 'Sec D', subSection: 'Sec D1', type: 'Lab' },
-  { day: 'Monday', time: '16:00', roomId: 'EB1-104', title: 'Calculus and Differential Equations (AS1109) (Sec D)', courseCode: 'AS1109', teacher: 'Dr. Sushant Pokhriyal', facultyId: 'fac-20', batch: 'Sec D', subSection: 'Sec D2', type: 'Tutorial' },
 
   { day: 'Tuesday', time: '09:00', roomId: 'EB1-104', title: 'Fundamentals of E. & E. Engineering (EE1118) (Sec D)', courseCode: 'EE1118', teacher: 'Dr. Megha Sahu', facultyId: 'fac-7', batch: 'Sec D', type: 'Lecture' },
   { day: 'Tuesday', time: '10:00', roomId: 'EB1-104', title: 'Calculus and Differential Equations (AS1109) (Sec D)', courseCode: 'AS1109', teacher: 'Dr. Rabia Kamra', facultyId: 'fac-19', batch: 'Sec D', type: 'Lecture' },
   { day: 'Tuesday', time: '11:00', roomId: 'EB1-104', title: 'Programming-1 (CS1139) (Sec D)', courseCode: 'CS1139', teacher: 'Dr. Ankush Soni', facultyId: 'fac-2', batch: 'Sec D', type: 'Lecture' },
   { day: 'Tuesday', time: '13:00', roomId: 'TB-108', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec D)', courseCode: 'EE1118-L', teacher: 'Dr. Megha Sahu', facultyId: 'fac-7', batch: 'Sec D', subSection: 'Sec D2', type: 'Lab' },
   { day: 'Tuesday', time: '14:00', roomId: 'TB-108', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec D)', courseCode: 'EE1118-L', teacher: 'Dr. Megha Sahu', facultyId: 'fac-7', batch: 'Sec D', subSection: 'Sec D2', type: 'Lab' },
-  { day: 'Tuesday', time: '15:00', roomId: 'EB1-104', title: 'Calculus and Differential Equations (AS1109) (Sec D)', courseCode: 'AS1109', teacher: 'Dr. Rabia Kamra', facultyId: 'fac-19', batch: 'Sec D', subSection: 'Sec D1', type: 'Tutorial' },
+  { day: 'Tuesday', time: '14:00', roomId: 'EB1-104', title: 'Calculus and Differential Equations (AS1109) (Sec D)', courseCode: 'AS1109', teacher: 'Dr. Rabia Kamra', facultyId: 'fac-19', batch: 'Sec D', subSection: 'Sec D1', type: 'Tutorial' },
   { day: 'Tuesday', time: '16:00', roomId: 'EB1-104', title: 'Environmental Sc. & Sustainability (ES1115) (Sec D)', courseCode: 'ES1115', teacher: 'Dr. Shahnawaz Khan', facultyId: 'fac-12', batch: 'Sec D', type: 'Lecture' },
 
   { day: 'Wednesday', time: '09:00', roomId: 'EB1-104', title: 'Design Thinking with AI (AI0000) (Sec D)', courseCode: 'AI0000', teacher: 'DR. MANJU RANA', facultyId: 'fac-5', batch: 'Sec D', type: 'Lecture' },
@@ -150,8 +150,8 @@ export const SEM1_OFFICIAL_SLOTS = [
   { day: 'Tuesday', time: '10:00', roomId: 'EB2-104', title: 'Fundamentals of E. & E. Engineering (EE1118) (Sec E)', courseCode: 'EE1118', teacher: 'Dr. H. P. Agrawal', facultyId: 'fac-9', batch: 'Sec E', type: 'Lecture' },
   { day: 'Tuesday', time: '11:00', roomId: 'EB2-104', title: 'Programming-1 (CS1139) (Sec E)', courseCode: 'CS1139', teacher: 'Mr. Mayank Kundalwal', facultyId: 'fac-15', batch: 'Sec E', type: 'Lecture' },
   { day: 'Tuesday', time: '13:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec E)', courseCode: 'EE1118-L', teacher: 'Dr. H. P. Agrawal', facultyId: 'fac-9', batch: 'Sec E', subSection: 'Sec E2', type: 'Lab' },
+  { day: 'Tuesday', time: '13:00', roomId: 'EB2-104', title: 'Calculus and Differential Equations (AS1109) (Sec E)', courseCode: 'AS1109', teacher: 'Dr. Sushant Pokhriyal', facultyId: 'fac-20', batch: 'Sec E', subSection: 'Sec E1', type: 'Tutorial' },
   { day: 'Tuesday', time: '14:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec E)', courseCode: 'EE1118-L', teacher: 'Dr. H. P. Agrawal', facultyId: 'fac-9', batch: 'Sec E', subSection: 'Sec E2', type: 'Lab' },
-  { day: 'Tuesday', time: '14:00', roomId: 'EB2-104', title: 'Calculus and Differential Equations (AS1109) (Sec E)', courseCode: 'AS1109', teacher: 'Dr. Sushant Pokhriyal', facultyId: 'fac-20', batch: 'Sec E', subSection: 'Sec E1', type: 'Tutorial' },
   { day: 'Tuesday', time: '15:00', roomId: 'EB2-104', title: 'Design Thinking with AI (AI0000) (Sec E)', courseCode: 'AI0000', teacher: 'DR. MANJU RANA', facultyId: 'fac-5', batch: 'Sec E', type: 'Lecture' },
 
   { day: 'Wednesday', time: '10:00', roomId: 'EB2-104', title: 'Fundamentals of Prof. Communication (CC1110) (Sec E)', courseCode: 'CC1110', teacher: 'Mr. Vishwajeet Sehwag', facultyId: 'fac-10', batch: 'Sec E', type: 'Lecture' },
@@ -161,7 +161,7 @@ export const SEM1_OFFICIAL_SLOTS = [
 
   { day: 'Thursday', time: '09:00', roomId: 'EB2-104', title: 'Fundamentals of E. & E. Engineering (EE1118) (Sec E)', courseCode: 'EE1118', teacher: 'Dr. H. P. Agrawal', facultyId: 'fac-9', batch: 'Sec E', type: 'Lecture' },
   { day: 'Thursday', time: '10:00', roomId: 'EB2-104', title: 'Design Thinking with AI (AI0000) (Sec E)', courseCode: 'AI0000', teacher: 'DR. MANJU RANA', facultyId: 'fac-5', batch: 'Sec E', type: 'Lecture' },
-  { day: 'Thursday', time: '11:00', roomId: 'EB2-104', title: 'Fundamentals of Prof. Communication (CC1110) (Sec E)', courseCode: 'CC1110', teacher: 'Mr. Vishwajeet Sehwag', facultyId: 'fac-10', batch: 'Sec E', type: 'Lecture' },
+  { day: 'Thursday', time: '13:00', roomId: 'EB2-104', title: 'Fundamentals of Prof. Communication (CC1110) (Sec E)', courseCode: 'CC1110', teacher: 'Mr. Vishwajeet Sehwag', facultyId: 'fac-10', batch: 'Sec E', type: 'Lecture' },
   { day: 'Thursday', time: '14:00', roomId: 'EB2-104', title: 'Fundamentals of Prof. Communication (CC1110) (Sec E)', courseCode: 'CC1110', teacher: 'Mr. Vishwajeet Sehwag', facultyId: 'fac-10', batch: 'Sec E', type: 'Lecture' },
   { day: 'Thursday', time: '15:00', roomId: 'EB2-104', title: 'Coding Hours (Sec E)', courseCode: 'CP1001', teacher: 'Faculty Mentor', facultyId: 'fac-coding-mentor', batch: 'Sec E', type: 'Lab' },
   { day: 'Thursday', time: '16:00', roomId: 'EB2-104', title: 'Coding Hours (Sec E)', courseCode: 'CP1001', teacher: 'Faculty Mentor', facultyId: 'fac-coding-mentor', batch: 'Sec E', type: 'Lab' },
@@ -195,8 +195,8 @@ export const SEM1_OFFICIAL_SLOTS = [
   { day: 'Thursday', time: '10:00', roomId: 'EB2-105', title: 'Fundamentals of E. & E. Engineering (EE1118) (Sec F)', courseCode: 'EE1118', teacher: 'Dr. Megha Sahu', facultyId: 'fac-7', batch: 'Sec F', type: 'Lecture' },
   { day: 'Thursday', time: '11:00', roomId: 'EB2-105', title: 'Applied Physics (AS1108) (Sec F)', courseCode: 'AS1108', teacher: 'Dr. Abhinav Kumar Khorwal', facultyId: 'fac-14', batch: 'Sec F', type: 'Lecture' },
   { day: 'Thursday', time: '13:00', roomId: 'TB-112', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec F)', courseCode: 'EE1118-L', teacher: 'Dr. Megha Sahu', facultyId: 'fac-7', batch: 'Sec F', subSection: 'Sec F1', type: 'Lab' },
+  { day: 'Thursday', time: '13:00', roomId: 'EB2-105', title: 'Calculus and Differential Equations (AS1109) (Sec F)', courseCode: 'AS1109', teacher: 'Ms. Shobha Mangal', facultyId: 'fac-27', batch: 'Sec F', subSection: 'Sec F2', type: 'Tutorial' },
   { day: 'Thursday', time: '14:00', roomId: 'TB-112', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec F)', courseCode: 'EE1118-L', teacher: 'Dr. Megha Sahu', facultyId: 'fac-7', batch: 'Sec F', subSection: 'Sec F1', type: 'Lab' },
-  { day: 'Thursday', time: '14:00', roomId: 'EB2-105', title: 'Calculus and Differential Equations (AS1109) (Sec F)', courseCode: 'AS1109', teacher: 'Ms. Shobha Mangal', facultyId: 'fac-27', batch: 'Sec F', subSection: 'Sec F2', type: 'Tutorial' },
   { day: 'Thursday', time: '15:00', roomId: 'EB2-105', title: 'Coding Hours (Sec F)', courseCode: 'CP1001', teacher: 'Faculty Mentor', facultyId: 'fac-coding-mentor', batch: 'Sec F', type: 'Lab' },
   { day: 'Thursday', time: '16:00', roomId: 'EB2-105', title: 'Coding Hours (Sec F)', courseCode: 'CP1001', teacher: 'Faculty Mentor', facultyId: 'fac-coding-mentor', batch: 'Sec F', type: 'Lab' },
 
@@ -246,7 +246,7 @@ export const SEM1_OFFICIAL_SLOTS = [
   { day: 'Monday', time: '13:00', roomId: 'EB2-205', title: 'Programming-1 (CS1139) (Sec H)', courseCode: 'CS1139', teacher: 'Dr. Surbhi Chhabra', facultyId: 'fac-4', batch: 'Sec H', type: 'Lecture' },
 
   { day: 'Tuesday', time: '10:00', roomId: 'EB2-205', title: 'Fundamentals of E. & E. Engineering (EE1118) (Sec H)', courseCode: 'EE1118', teacher: 'Dr. Gaurav Mani Khanal', facultyId: 'fac-22', batch: 'Sec H', type: 'Lecture' },
-  { day: 'Tuesday', time: '11:00', roomId: 'EB2-205', title: 'Calculus and Differential Equations (AS1109) (Sec H)', courseCode: 'AS1109', teacher: 'DR. SUPRITA TALNIKAR', facultyId: 'fac-23', batch: 'Sec H', type: 'Lecture' },
+  { day: 'Tuesday', time: '13:00', roomId: 'EB2-205', title: 'Calculus and Differential Equations (AS1109) (Sec H)', courseCode: 'AS1109', teacher: 'DR. SUPRITA TALNIKAR', facultyId: 'fac-23', batch: 'Sec H', type: 'Lecture' },
   { day: 'Tuesday', time: '14:00', roomId: 'EB2-205', title: 'Programming-1 (CS1139) (Sec H)', courseCode: 'CS1139', teacher: 'Dr. Surbhi Chhabra', facultyId: 'fac-4', batch: 'Sec H', type: 'Lecture' },
   { day: 'Tuesday', time: '15:00', roomId: 'EB2-205', title: 'Applied Physics (AS1108) (Sec H)', courseCode: 'AS1108', teacher: 'Dr. Krishna Chaitanya Solasa', facultyId: 'fac-25', batch: 'Sec H', type: 'Lecture' },
 
@@ -268,8 +268,8 @@ export const SEM1_OFFICIAL_SLOTS = [
 
   { day: 'Friday', time: '11:00', roomId: 'EB2-205', title: 'Programming-1 (CS1139) (Sec H)', courseCode: 'CS1139', teacher: 'Dr. Surbhi Chhabra', facultyId: 'fac-4', batch: 'Sec H', type: 'Lecture' },
   { day: 'Friday', time: '13:00', roomId: 'TB-112', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec H)', courseCode: 'EE1118-L', teacher: 'Dr. Rajnish Kumar', facultyId: 'fac-8', batch: 'Sec H', subSection: 'Sec H1', type: 'Lab' },
+  { day: 'Friday', time: '13:00', roomId: 'EB2-205', title: 'Calculus and Differential Equations (AS1109) (Sec H)', courseCode: 'AS1109', teacher: 'DR. SUPRITA TALNIKAR', facultyId: 'fac-23', batch: 'Sec H', subSection: 'Sec H2', type: 'Tutorial' },
   { day: 'Friday', time: '14:00', roomId: 'TB-112', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec H)', courseCode: 'EE1118-L', teacher: 'Dr. Rajnish Kumar', facultyId: 'fac-8', batch: 'Sec H', subSection: 'Sec H1', type: 'Lab' },
-  { day: 'Friday', time: '14:00', roomId: 'EB2-205', title: 'Calculus and Differential Equations (AS1109) (Sec H)', courseCode: 'AS1109', teacher: 'DR. SUPRITA TALNIKAR', facultyId: 'fac-23', batch: 'Sec H', subSection: 'Sec H2', type: 'Tutorial' },
   { day: 'Friday', time: '15:00', roomId: 'EB2-205', title: 'Fundamentals of Prof. Communication (CC1110) (Sec H)', courseCode: 'CC1110', teacher: 'DR. AKSHAY', facultyId: 'fac-16', batch: 'Sec H', type: 'Lecture' },
   { day: 'Friday', time: '16:00', roomId: 'EB2-205', title: 'Project Based Learning (PBL) (Sec H)', courseCode: 'PBL', teacher: 'Faculty Mentor', facultyId: 'fac-coding-mentor', batch: 'Sec H', type: 'Lab' },
 
@@ -338,6 +338,6 @@ export const SEM1_OFFICIAL_SLOTS = [
   { day: 'Friday', time: '11:00', roomId: 'EB2-202', title: 'Applied Physics (AS1108) (Sec J)', courseCode: 'AS1108', teacher: 'Dr. Abhinav Kumar Khorwal', facultyId: 'fac-14', batch: 'Sec J', type: 'Lecture' },
   { day: 'Friday', time: '13:00', roomId: 'EB2-202', title: 'Programming-1 (CS1139) (Sec J)', courseCode: 'CS1139', teacher: 'Dr. Surbhi Chhabra', facultyId: 'fac-4', batch: 'Sec J', type: 'Lecture' },
   { day: 'Friday', time: '15:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec J)', courseCode: 'EE1118-L', teacher: 'Dr. Devika Kataria', facultyId: 'fac-3', batch: 'Sec J', subSection: 'Sec J1', type: 'Lab' },
-  { day: 'Friday', time: '16:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec J)', courseCode: 'EE1118-L', teacher: 'Dr. Devika Kataria', facultyId: 'fac-3', batch: 'Sec J', subSection: 'Sec J1', type: 'Lab' },
-  { day: 'Friday', time: '16:00', roomId: 'EB2-202', title: 'Calculus and Differential Equations (AS1109) (Sec J)', courseCode: 'AS1109', teacher: 'DR. SUPRITA TALNIKAR', facultyId: 'fac-23', batch: 'Sec J', subSection: 'Sec J2', type: 'Tutorial' }
+  { day: 'Friday', time: '15:00', roomId: 'EB2-202', title: 'Calculus and Differential Equations (AS1109) (Sec J)', courseCode: 'AS1109', teacher: 'DR. SUPRITA TALNIKAR', facultyId: 'fac-23', batch: 'Sec J', subSection: 'Sec J2', type: 'Tutorial' },
+  { day: 'Friday', time: '16:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118) (Sec J)', courseCode: 'EE1118-L', teacher: 'Dr. Devika Kataria', facultyId: 'fac-3', batch: 'Sec J', subSection: 'Sec J1', type: 'Lab' }
 ];

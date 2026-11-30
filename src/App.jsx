@@ -71,7 +71,7 @@ export function App() {
   const [targetBatch, setTargetBatch] = useState('Sec J (EB2-202)');
 
   // Master Data State: Weekly Timetables (Monday through Friday)
-  const TIMETABLE_VERSION = 'v13_all_4_sems_verified';
+  const TIMETABLE_VERSION = 'v14_all_4_sems_pdf_bbox_verified';
 
   const [weeklyTimetableState, setWeeklyTimetableState] = useState(() => {
     try {
