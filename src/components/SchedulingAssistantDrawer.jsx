@@ -12,7 +12,7 @@ import {
   MessageSquare
 } from 'lucide-react';
 
-export function AiDrawer({
+export function SchedulingAssistantDrawer({
   isOpen,
   onClose,
   traces,

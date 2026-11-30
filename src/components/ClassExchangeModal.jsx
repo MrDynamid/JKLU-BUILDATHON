@@ -15,7 +15,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { TIME_SLOTS, DAYS_OF_WEEK } from '../data/campusData';
-import { findOptimalRescheduleOption, findTopRescheduleOptions } from '../utils/aiReasoning';
+import { findOptimalRescheduleOption, findTopRescheduleOptions } from '../utils/schedulingEngine';
 import { CustomSelect } from './CustomSelect';
 
 // Helper to extract clean section key (e.g., 'Sec A', 'Sec B')

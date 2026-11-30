@@ -19,11 +19,10 @@ import {
   parseNaturalLanguageQuery,
   findOptimalRescheduleOption,
   generateMasterTimetableSchedule
-} from './utils/aiReasoning';
+} from './utils/schedulingEngine';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { ExcelIntakePanel } from './components/ExcelIntakePanel';
-import { AiDrawer } from './components/AiDrawer';
 import { BookingModal } from './components/BookingModal';
 import { TimetableView } from './views/TimetableView';
 import { ClassExchangeModal } from './components/ClassExchangeModal';
@@ -72,7 +71,7 @@ export function App() {
   const [targetBatch, setTargetBatch] = useState('Sec J (EB2-202)');
 
   // Master Data State: Weekly Timetables (Monday through Friday)
-  const TIMETABLE_VERSION = 'v10_revised_2026_excel';
+  const TIMETABLE_VERSION = 'v11_revised_2026_y3_fixed';
 
   const [weeklyTimetableState, setWeeklyTimetableState] = useState(() => {
     try {

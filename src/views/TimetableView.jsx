@@ -64,10 +64,6 @@ export function TimetableView({
   });
   const [isExportOpen, setIsExportOpen] = useState(false);
 
-  const activeTimeSlots = useMemo(() => {
-    return viewMode === 'batch' && selectedYear === 'Year 3' ? YEAR3_TIME_SLOTS : TIME_SLOTS;
-  }, [viewMode, selectedYear]);
-
   useEffect(() => {
     if (propFacultyId) {
       setSelectedFacultyId(propFacultyId);
@@ -88,7 +84,6 @@ export function TimetableView({
     return ALL_SECTIONS_BY_YEAR[selectedYear] || ALL_SECTIONS_BY_YEAR['Year 1'];
   }, [selectedYear]);
 
-  // Keep selectedBatch valid when year changes
   useEffect(() => {
     if (!availableBatches.includes(selectedBatch)) {
       setSelectedBatch(availableBatches[0]);
@@ -104,6 +99,32 @@ export function TimetableView({
   const selectedVenue = useMemo(() => {
     return VENUES.find((v) => v.id === selectedRoomId) || VENUES[0];
   }, [selectedRoomId]);
+
+  const activeTimeSlots = useMemo(() => {
+    if (viewMode === 'batch') {
+      return selectedYear === 'Year 3' ? YEAR3_TIME_SLOTS : TIME_SLOTS;
+    }
+    if (viewMode === 'faculty' && selectedFaculty) {
+      const teachesAtNoon = DAYS_OF_WEEK.some((d) =>
+        Object.values(weeklyTimetableState[d] || {}).some((roomSched) => {
+          const s = roomSched?.['12:00'];
+          return (
+            s?.status === 'occupied' &&
+            (s.facultyId === selectedFaculty.id ||
+              s.teacher?.toLowerCase() === selectedFaculty.name?.toLowerCase())
+          );
+        })
+      );
+      if (teachesAtNoon) return YEAR3_TIME_SLOTS;
+    }
+    if (viewMode === 'room') {
+      const roomOccupiedAtNoon = DAYS_OF_WEEK.some(
+        (d) => weeklyTimetableState[d]?.[selectedRoomId]?.['12:00']?.status === 'occupied'
+      );
+      if (roomOccupiedAtNoon) return YEAR3_TIME_SLOTS;
+    }
+    return TIME_SLOTS;
+  }, [viewMode, selectedYear, selectedFaculty, selectedRoomId, weeklyTimetableState]);
 
   const activeBasketsForYear = useMemo(() => {
     return ELECTIVE_BASKETS.filter((b) => b.yearLevels.includes(selectedYear));

@@ -27,7 +27,7 @@ import {
   X
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { generateMasterTimetableSchedule } from '../utils/aiReasoning.js';
+import { generateMasterTimetableSchedule } from '../utils/schedulingEngine.js';
 import {
   TIME_SLOTS,
   DAYS_OF_WEEK,

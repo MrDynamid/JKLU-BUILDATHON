@@ -19,7 +19,7 @@ Designed for institutional-scale academic operations across **1st, 2nd, and 3rd 
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
 | **Frontend UI** | React 19, Vite 8, Tailwind CSS v4, Lucide Icons | Single-page executive workspace, interactive matrix, print engine |
-| **Client Heuristic Solver** | JavaScript (`src/utils/aiReasoning.js`) | Real-time 5-day multi-year generation, venue ranking, reschedule/swap engine |
+| **Client Heuristic Solver** | JavaScript (`src/utils/schedulingEngine.js`) | Real-time 5-day multi-year generation, venue ranking, reschedule/swap engine |
 | **Backend Mathematical Solver** | Python + Google OR-Tools CP-SAT (`backend/timetable_solver.py`) | Exact integer constraint optimization (`X[c, v, d, t]`) & JSON export |
 | **Campus Data Model** | Modular ES Datasets (`src/data/campusData.js`, `src/data/multiYearData.js`) | 23 venues, 35 faculty, 16 sections (Y1–Y3), 57 intake courses, 3 elective baskets |
 | **Print & PDF Engine** | CSS `@page` Landscape + Pop-Out Print Renderer (`src/index.css`, `TimetableView.jsx`) | Strict 1-page landscape export with `break-inside: avoid` |
@@ -66,7 +66,7 @@ Designed for institutional-scale academic operations across **1st, 2nd, and 3rd 
 - Integrated into the **Master Timetable Generator** panel (`AdminGateView.jsx`) via an **Edit Availability** button next to each faculty member and in the Availability Setup Bar.
 - Opens an accessible native `<dialog>` matrix (`FacultyAvailabilityModal.jsx`) with a 5-day × 7-slot interactive grid (`09:00`–`16:00`, excluding the protected `12:00` Lunch Break) plus one-click presets (e.g., **Block Mon 9–11 AM**, **Block All 9–11 AM**, **Block 3–5 PM**, **Clear All**).
 - **Hard Constraint Enforcement:** Blocked slots are persisted on `facultyList` and enforced as hard constraints in:
-  1. **Client Heuristic Scheduler (`aiReasoning.js`)** — `isTeacherFree()` and `findTopRescheduleOptions()` reject any slot present in `faculty.blockedSlots[day]`.
+  1. **Client Heuristic Scheduler (`schedulingEngine.js`)** — `isTeacherFree()` and `findTopRescheduleOptions()` reject any slot present in `faculty.blockedSlots[day]`.
   2. **Python OR-Tools CP-SAT Solver (`backend/timetable_solver.py`)** — explicitly enforces `model.Add(x[(i, v, d, s)] == 0)` for all tasks taught by the faculty during blocked `(day, slot)` windows.
 
 ### 3.5 Multi-Year Support (1st, 2nd & 3rd Year / 5th Semester) & Elective Basket Architecture
