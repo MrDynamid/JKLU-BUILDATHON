@@ -49,10 +49,11 @@ export function TimetableView({
   weeklyTimetableState = {},
   selectedFacultyId: propFacultyId,
   selectedBatch: propBatch,
+  navTrigger,
   onOpenExchangeModal
 }) {
   const [viewMode, setViewMode] = useState('batch'); // 'batch' | 'faculty' | 'room'
-  const [selectedYear, setSelectedYear] = useState('Year 1'); // 'Year 1' | 'Year 2' | 'Year 3'
+  const [selectedYear, setSelectedYear] = useState('Year 1'); // 'Year 1' | 'Year 2' | 'Year 3' | 'Year 4'
   const [selectedBatch, setSelectedBatch] = useState(propBatch || 'Sec J');
   const [selectedFacultyId, setSelectedFacultyId] = useState(propFacultyId || facultyList[0]?.id || 'fac-1');
   const [selectedRoomId, setSelectedRoomId] = useState('EB2-202');
@@ -61,27 +62,42 @@ export function TimetableView({
   const [selectedElectives, setSelectedElectives] = useState({
     'Basket A': 'all',
     'Basket B': 'all',
-    'Basket C': 'all'
+    'Basket C': 'all',
+    'Basket D': 'all'
   });
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [mobileDay, setMobileDay] = useState('Monday');
   const [mobileShowFullGrid, setMobileShowFullGrid] = useState(false);
 
   useEffect(() => {
+    if (navTrigger) {
+      if (navTrigger.facultyId) {
+        setSelectedFacultyId(navTrigger.facultyId);
+        setViewMode('faculty');
+      } else if (navTrigger.batch) {
+        const yr = getSectionYear(navTrigger.batch);
+        setSelectedYear(yr);
+        setSelectedBatch(navTrigger.batch);
+        setViewMode('batch');
+        if (navTrigger.electiveFilter?.basketId && navTrigger.electiveFilter?.courseCode) {
+          setSelectedElectives((prev) => ({
+            ...prev,
+            [navTrigger.electiveFilter.basketId]: navTrigger.electiveFilter.courseCode
+          }));
+        }
+      }
+      return;
+    }
     if (propFacultyId) {
       setSelectedFacultyId(propFacultyId);
       setViewMode('faculty');
-    }
-  }, [propFacultyId]);
-
-  useEffect(() => {
-    if (propBatch) {
+    } else if (propBatch) {
       const yr = getSectionYear(propBatch);
       setSelectedYear(yr);
       setSelectedBatch(propBatch);
       setViewMode('batch');
     }
-  }, [propBatch]);
+  }, [navTrigger, propFacultyId, propBatch]);
 
   const availableBatches = useMemo(() => {
     return ALL_SECTIONS_BY_YEAR[selectedYear] || ALL_SECTIONS_BY_YEAR['Year 1'];
@@ -221,9 +237,13 @@ export function TimetableView({
             return;
           }
 
-          // Elective combination filtering for 2nd/3rd year baskets
+          // Elective combination filtering for 5th/7th semester baskets
           if (slotData.basketId) {
-            const chosen = selectedElectives[slotData.basketId] || 'all';
+            const effectiveBasket =
+              selectedYear === 'Year 4' && slotData.altBasketId
+                ? slotData.altBasketId
+                : slotData.basketId;
+            const chosen = selectedElectives[effectiveBasket] || 'all';
             if (chosen !== 'all' && slotData.courseCode !== chosen) {
               return;
             }

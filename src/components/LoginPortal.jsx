@@ -111,7 +111,7 @@ export function LoginPortal({ onLogin }) {
   };
 
   return (
-    <div className="relative min-h-dvh w-full flex flex-col justify-between bg-slate-50 font-sans text-slate-900">
+    <div className="relative min-h-dvh w-full overflow-x-hidden flex flex-col justify-between bg-slate-50 font-sans text-slate-900">
       {/* Soft Light Institutional Backdrop */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <img
@@ -123,58 +123,59 @@ export function LoginPortal({ onLogin }) {
       </div>
 
       {/* Top Header Bar */}
-      <header className="relative z-10 w-full px-6 py-4 sm:px-12 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-sm shadow-xs">
+      <header className="relative z-10 w-full px-4 py-3 sm:px-12 sm:py-4 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-xs sm:text-sm shadow-xs shrink-0">
               VS
             </div>
-            <div>
-              <div className="text-base font-extrabold text-slate-900 tracking-tight leading-none">
+            <div className="min-w-0">
+              <div className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight leading-none truncate">
                 JKLU VenueSense
               </div>
-              <div className="text-[11px] font-medium text-slate-500 mt-0.5">
-                JK Lakshmipat University · Academic Scheduling Portal
+              <div className="text-[10px] sm:text-[11px] font-medium text-slate-500 mt-0.5 truncate">
+                JK Lakshmipat University · Scheduling Portal
               </div>
             </div>
           </div>
 
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Academic Session 2026–2027</span>
+          <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full shrink-0">
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500" />
+            <span className="hidden xs:inline sm:inline">Session 2026–27</span>
+            <span className="xs:hidden sm:hidden">2026–27</span>
           </span>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-12 flex-1 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16">
-        {/* Left Column: Clean Overview */}
-        <div className="flex-1 max-w-xl text-left space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-800">
+      {/* Main Content (Login card first on mobile, side-by-side on desktop) */}
+      <main className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-10 py-5 sm:py-10 flex-1 flex flex-col lg:flex-row items-stretch lg:items-center justify-center lg:justify-between gap-6 sm:gap-8 lg:gap-16">
+        {/* Overview Column */}
+        <div className="order-2 lg:order-1 flex-1 max-w-xl mx-auto lg:mx-0 w-full text-left space-y-3.5 sm:space-y-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[11px] sm:text-xs font-semibold text-blue-800">
             <span>Unified Campus Scheduling &amp; Venue Allocation</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.12] tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.14] tracking-tight text-slate-900">
             Timetable Governance &amp; Room Intelligence
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Sign in with your institutional JKLU account to view section timetables, check real-time classroom occupancy, monitor faculty load, or prepare clash-free schedules from Excel workbooks.
+          <p className="text-xs sm:text-base text-slate-600 leading-relaxed">
+            Sign in with your institutional JKLU account to view 1st, 3rd, 5th &amp; 7th semester timetables, check live room occupancy, monitor faculty load, or prepare clash-free schedules from Excel workbooks.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-0.5">
+            <div className="p-3 sm:p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
               <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                <GraduationCap className="w-4 h-4 text-blue-600" />
+                <GraduationCap className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>Faculty Portal Access</span>
               </div>
               <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
                 Upload personal Excel sheets (.xlsx/.csv), inspect J1/J2 split labs, and book open venues.
               </p>
             </div>
-            <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+            <div className="p-3 sm:p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
               <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Admin Control Access</span>
               </div>
               <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
@@ -184,19 +185,19 @@ export function LoginPortal({ onLogin }) {
           </div>
         </div>
 
-        {/* Right Column: Login Card */}
-        <div className="w-full max-w-[430px] shrink-0">
-          <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8 text-slate-800">
-            <div className="mb-5">
-              <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+        {/* Login Card (Renders above fold on mobile) */}
+        <div className="order-1 lg:order-2 w-full max-w-[430px] mx-auto lg:mx-0 shrink-0">
+          <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-8 text-slate-800">
+            <div className="mb-4 sm:mb-5">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
                 Institutional Sign In
               </h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Select your access portal and authenticate with your JKLU credentials.
+              <p className="text-xs text-slate-500 mt-0.5">
+                Select your portal view and authenticate with your JKLU credentials.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-3.5 sm:space-y-4">
               {/* Two Explicit Access Modes: Faculty View vs Admin View */}
               <fieldset aria-labelledby={accessGroupId} className="space-y-1.5">
                 <legend id={accessGroupId} className="block text-xs font-semibold text-slate-700">
@@ -204,7 +205,7 @@ export function LoginPortal({ onLogin }) {
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
                   <label
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+                    className={`min-h-[44px] flex items-center justify-center sm:justify-start gap-2 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
                       accessMode === 'faculty'
                         ? 'border-blue-600 bg-blue-50/80 text-blue-900'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -216,14 +217,14 @@ export function LoginPortal({ onLogin }) {
                       value="faculty"
                       checked={accessMode === 'faculty'}
                       onChange={() => setAccessMode('faculty')}
-                      className="accent-blue-600"
+                      className="accent-blue-600 shrink-0"
                     />
                     <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                     <span>Faculty View</span>
                   </label>
 
                   <label
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+                    className={`min-h-[44px] flex items-center justify-center sm:justify-start gap-2 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
                       accessMode === 'admin'
                         ? 'border-blue-600 bg-blue-50/80 text-blue-900'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -235,7 +236,7 @@ export function LoginPortal({ onLogin }) {
                       value="admin"
                       checked={accessMode === 'admin'}
                       onChange={() => setAccessMode('admin')}
-                      className="accent-blue-600"
+                      className="accent-blue-600 shrink-0"
                     />
                     <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                     <span>Admin View</span>

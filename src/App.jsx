@@ -71,7 +71,7 @@ export function App() {
   const [targetBatch, setTargetBatch] = useState('Sec J (EB2-202)');
 
   // Master Data State: Weekly Timetables (Monday through Friday)
-  const TIMETABLE_VERSION = 'v12_official_all_4_years';
+  const TIMETABLE_VERSION = 'v13_all_4_sems_verified';
 
   const [weeklyTimetableState, setWeeklyTimetableState] = useState(() => {
     try {
@@ -173,6 +173,7 @@ export function App() {
   const [bookingDefaultSlot, setBookingDefaultSlot] = useState('11:00');
   const [timetableInitialFacultyId, setTimetableInitialFacultyId] = useState(null);
   const [timetableInitialBatch, setTimetableInitialBatch] = useState(null);
+  const [timetableNavTrigger, setTimetableNavTrigger] = useState(null);
   const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
   const [exchangeModalInitialSlot, setExchangeModalInitialSlot] = useState(null);
   const [toasts, setToasts] = useState([]);
@@ -294,9 +295,20 @@ export function App() {
     addToast('Signed Out', 'You have been safely signed out to the login portal.', 'info');
   };
 
-  const handleOpenTimetable = (facultyId = null, batch = null) => {
-    if (facultyId) setTimetableInitialFacultyId(facultyId);
-    if (batch) setTimetableInitialBatch(batch);
+  const handleOpenTimetable = (facultyId = null, batch = null, electiveFilter = null) => {
+    if (facultyId) {
+      setTimetableInitialFacultyId(facultyId);
+      setTimetableInitialBatch(null);
+    } else if (batch) {
+      setTimetableInitialBatch(batch);
+      setTimetableInitialFacultyId(null);
+    }
+    setTimetableNavTrigger({
+      facultyId,
+      batch,
+      electiveFilter,
+      seq: Date.now() + Math.random()
+    });
     setActiveTab('timetable');
   };
 
@@ -1113,7 +1125,7 @@ export function App() {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-slate-950 font-sans">
+      <div className="min-h-screen bg-slate-50 font-sans">
         <LoginPortal onLogin={handleLogin} />
         <ToastContainer toasts={toasts} onDismiss={removeToast} />
       </div>
@@ -1164,7 +1176,7 @@ export function App() {
               selectedTime={selectedTime}
               onNavigateTab={handleTabChange}
               onOpenGenerator={handleOpenGenerator}
-              onOpenSectionTimetable={(sec) => handleOpenTimetable(null, sec)}
+              onOpenSectionTimetable={(sec, electiveFilter = null) => handleOpenTimetable(null, sec, electiveFilter)}
             />
           )}
           {activeTab === 'venues' && (
@@ -1287,6 +1299,13 @@ export function App() {
                     handleCommitGeneratedTimetable(result.weeklyTimetable, result.facultyList);
                     if (firstFac) {
                       setTimetableInitialFacultyId(firstFac.id);
+                      setTimetableInitialBatch(null);
+                      setTimetableNavTrigger({
+                        facultyId: firstFac.id,
+                        batch: null,
+                        electiveFilter: null,
+                        seq: Date.now() + Math.random()
+                      });
                     }
                     addToast(
                       'Timetable Prepared from Excel!',
@@ -1331,6 +1350,7 @@ export function App() {
               weeklyTimetableState={weeklyTimetableState}
               selectedFacultyId={timetableInitialFacultyId}
               selectedBatch={timetableInitialBatch}
+              navTrigger={timetableNavTrigger}
               onRescheduleSlot={handleRescheduleSlot}
               onOpenExchangeModal={handleOpenExchangeModal}
               onExchangeClasses={handleExchangeClasses}

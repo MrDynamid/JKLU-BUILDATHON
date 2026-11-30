@@ -74,7 +74,8 @@ export function Header({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Faculty View
+              <span className="sm:hidden">Faculty</span>
+              <span className="hidden sm:inline">Faculty View</span>
             </button>
             <button
               type="button"
@@ -88,7 +89,8 @@ export function Header({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Admin View
+              <span className="sm:hidden">Admin</span>
+              <span className="hidden sm:inline">Admin View</span>
             </button>
           </div>
         ) : (
