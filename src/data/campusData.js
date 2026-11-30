@@ -6,6 +6,7 @@ import {
   ACADEMIC_YEARS,
   ALL_SECTIONS_BY_YEAR,
   ALL_SECTIONS_LIST,
+  SENIOR_TIME_SLOTS,
   YEAR3_TIME_SLOTS,
   MULTI_YEAR_VENUES,
   COURSE_SHORT_CODES,
@@ -27,6 +28,7 @@ export {
   ACADEMIC_YEARS,
   ALL_SECTIONS_BY_YEAR,
   ALL_SECTIONS_LIST,
+  SENIOR_TIME_SLOTS,
   YEAR3_TIME_SLOTS,
   COURSE_SHORT_CODES,
   FACULTY_SHORT_CODES,
@@ -7791,13 +7793,19 @@ export const DEFAULT_INTAKE_COURSES = [
 VENUES.push(...MULTI_YEAR_VENUES);
 
 FIRST_SEM_BATCHES.push(
-  'Y2-CS-A (EB1-201)',
-  'Y2-CS-B (EB1-202)',
-  'Y2-ECE-A (EB1-203)',
+  'Y2-Sec A (CSE) (EB2-004)',
+  'Y2-Sec B (CSE) (EB2-206)',
+  'Y2-Sec C (CSDS) (TB-104)',
+  'Y2-Sec D (CSAI) (TB-107)',
+  'Y2-Sec E (CSAI) (TB-109)',
+  'Y2-Sec F (EC) (EB1-002)',
   'Y3-Sec A (CSE) (EB2-206)',
   'Y3-Sec B (CSE) (EB2-202)',
   'Y3-Sec C (CSAI) (EB2-105)',
-  'Y3-Sec D (CSAI) (EB1-104)'
+  'Y3-Sec D (CSAI) (EB1-104)',
+  'Y4-Sec A (CSE) (EB2-106)',
+  'Y4-Sec B (CSAI) (EB2-104)',
+  'Y4-Sec A (EC) (EB1-002)'
 );
 
 INITIAL_FACULTY.forEach((f) => {
@@ -7925,39 +7933,54 @@ if (shobhaFac?.assignedSlots?.Wednesday) {
 }
 
 // Merge Multi-Year & Elective Basket seed slots into INITIAL_WEEKLY_TIMETABLES and INITIAL_FACULTY
+// Uses preferred PDF room when free; routes to open matching-type room if an earlier semester already holds it
+const _CLASSROOM_FALLBACKS = [
+  'EB2-207', 'EB1-201', 'EB1-202', 'EB1-203', 'EB1-204', 'EB2-301', 'EB2-302', 'EB2-303',
+  'EB2-004', 'EB2-101', 'TB-104', 'TB-107', 'TB-110', 'EB2-206', 'EB1-002'
+];
+const _LAB_FALLBACKS = ['TB-108', 'LRC002', 'LRC007', 'TB-204', 'TB-206', 'BYOD', 'TB-105', 'TB-106'];
+
 MULTI_YEAR_SEED_SLOTS.forEach((item) => {
   const dayObj = INITIAL_WEEKLY_TIMETABLES[item.day];
-  if (!dayObj || !dayObj[item.roomId]) return;
-  const existing = dayObj[item.roomId][item.time];
-  if (!existing || existing.status === 'free') {
-    dayObj[item.roomId][item.time] = {
-      status: 'occupied',
-      title: item.title,
-      courseCode: item.courseCode,
-      teacher: item.teacher,
-      facultyId: item.facultyId,
-      batch: item.batch,
-      subSection: item.subSection || null,
-      basketId: item.basketId || null,
-      enrollmentCount: item.enrollmentCount || null,
-      type: item.type || 'Lecture'
-    };
+  if (!dayObj) return;
 
-    const fac = INITIAL_FACULTY.find((f) => f.id === item.facultyId || f.name === item.teacher);
-    if (fac) {
-      if (!fac.assignedSlots) fac.assignedSlots = { Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [] };
-      if (!fac.assignedSlots[item.day]) fac.assignedSlots[item.day] = [];
-      const already = fac.assignedSlots[item.day].some((s) => s.time === item.time && s.roomId === item.roomId);
-      if (!already) {
-        fac.assignedSlots[item.day].push({
-          roomId: item.roomId,
-          time: item.time,
-          course: `${item.title} (${item.batch})`,
-          batch: item.batch,
-          subSection: item.subSection || null,
-          basketId: item.basketId || null
-        });
-      }
+  let targetRoom = item.roomId;
+  let existing = dayObj[targetRoom]?.[item.time];
+  if (!dayObj[targetRoom] || (existing && existing.status !== 'free')) {
+    const isLab = item.type === 'Lab' || (item.title || '').toLowerCase().includes('lab');
+    const pool = isLab ? _LAB_FALLBACKS : _CLASSROOM_FALLBACKS;
+    const alt = pool.find((rid) => dayObj[rid] && (!dayObj[rid][item.time] || dayObj[rid][item.time].status === 'free'));
+    if (!alt) return;
+    targetRoom = alt;
+  }
+
+  dayObj[targetRoom][item.time] = {
+    status: 'occupied',
+    title: item.title,
+    courseCode: item.courseCode,
+    teacher: item.teacher,
+    facultyId: item.facultyId,
+    batch: item.batch,
+    subSection: item.subSection || null,
+    basketId: item.basketId || null,
+    enrollmentCount: item.enrollmentCount || null,
+    type: item.type || 'Lecture'
+  };
+
+  const fac = INITIAL_FACULTY.find((f) => f.id === item.facultyId || f.name === item.teacher);
+  if (fac) {
+    if (!fac.assignedSlots) fac.assignedSlots = { Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [] };
+    if (!fac.assignedSlots[item.day]) fac.assignedSlots[item.day] = [];
+    const already = fac.assignedSlots[item.day].some((s) => s.time === item.time && s.roomId === targetRoom);
+    if (!already) {
+      fac.assignedSlots[item.day].push({
+        roomId: targetRoom,
+        time: item.time,
+        course: `${item.title} (${item.batch})`,
+        batch: item.batch,
+        subSection: item.subSection || null,
+        basketId: item.basketId || null
+      });
     }
   }
 });

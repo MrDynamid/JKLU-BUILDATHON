@@ -32,7 +32,7 @@ export function VenueFinderView({
       {/* Top Section — Hybrid Search & Filter Bar */}
       <div className="space-y-3 bg-white p-4 rounded-2xl border border-zinc-200/90 shadow-2xs">
         {/* Natural Language Smart Search Bar */}
-        <form onSubmit={onSearchSubmit} className="relative flex items-center gap-2">
+        <form onSubmit={onSearchSubmit} className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
             <input
@@ -46,7 +46,7 @@ export function VenueFinderView({
           <button
             type="submit"
             disabled={isProcessing}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center gap-2 shrink-0 cursor-pointer shadow-2xs"
+            className="min-h-[40px] px-4 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 shrink-0 cursor-pointer shadow-2xs"
           >
             <Search className="w-3.5 h-3.5 text-blue-100" />
             <span>Search</span>

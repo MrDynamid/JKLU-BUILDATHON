@@ -25,13 +25,13 @@ function getInitials(name = '') {
 }
 
 const DEPT_CATEGORIES = [
-  { id: 'all', label: 'All Faculty', count: 28 },
-  { id: 'cse', label: 'Computer Science', match: 'Computer Science', count: 5 },
-  { id: 'ee', label: 'Electrical Eng', match: 'Electrical', count: 7 },
-  { id: 'math', label: 'Mathematics', match: 'Math', count: 7 },
-  { id: 'physics', label: 'Physics', match: 'Physics', count: 2 },
-  { id: 'comm', label: 'Communication & IKS', match: 'Communication', count: 4 },
-  { id: 'design', label: 'Design & EVS', match: 'Design|Environmental', count: 3 }
+  { id: 'all', label: 'All Faculty' },
+  { id: 'cse', label: 'Computer Science', match: 'Computer Science|AI & Data Science' },
+  { id: 'ee', label: 'Electrical Eng', match: 'Electrical' },
+  { id: 'math', label: 'Mathematics', match: 'Math' },
+  { id: 'physics', label: 'Physics', match: 'Physics' },
+  { id: 'comm', label: 'Communication & Mgmt', match: 'Communication|Management|Humanities' },
+  { id: 'design', label: 'Design & EVS', match: 'Design|Environmental' }
 ];
 
 export function FacultyLeaveView({

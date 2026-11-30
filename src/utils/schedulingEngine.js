@@ -507,7 +507,7 @@ export function generateMasterTimetableSchedule({
     }
   });
 
-  // Section home base rooms for Zero Walking Delay (1st, 2nd, 3rd Year):
+  // Section home base rooms for Zero Walking Delay (1st, 2nd, 3rd, 4th Year):
   const SECTION_HOME_ROOMS = {
     'Sec A': 'EB1-101',
     'Sec B': 'EB1-102',
@@ -519,13 +519,19 @@ export function generateMasterTimetableSchedule({
     'Sec H': 'EB2-205',
     'Sec I': 'EB2-204',
     'Sec J': 'EB2-202',
-    'Y2-CS-A': 'EB1-201',
-    'Y2-CS-B': 'EB1-202',
-    'Y2-ECE-A': 'EB1-203',
+    'Y2-Sec A (CSE)': 'EB2-004',
+    'Y2-Sec B (CSE)': 'EB2-206',
+    'Y2-Sec C (CSDS)': 'TB-104',
+    'Y2-Sec D (CSAI)': 'TB-107',
+    'Y2-Sec E (CSAI)': 'TB-109',
+    'Y2-Sec F (EC)': 'EB1-002',
     'Y3-Sec A (CSE)': 'EB2-206',
     'Y3-Sec B (CSE)': 'EB2-202',
     'Y3-Sec C (CSAI)': 'EB2-105',
-    'Y3-Sec D (CSAI)': 'EB1-104'
+    'Y3-Sec D (CSAI)': 'EB1-104',
+    'Y4-Sec A (CSE)': 'EB2-106',
+    'Y4-Sec B (CSAI)': 'EB2-104',
+    'Y4-Sec A (EC)': 'EB1-002'
   };
 
   const allRoomIds = venues.map(v => v.id);
@@ -542,7 +548,7 @@ export function generateMasterTimetableSchedule({
     sectionCourseDays[s] = {};
     sectionSlots[s] = { Monday: {}, Tuesday: {}, Wednesday: {}, Thursday: {}, Friday: {} };
     getSubSections(s).forEach(sub => {
-      subSectionSlots[sub] = { Monday: {}, Tuesday: {}, Wednesday: {}, Thursday: {}, Friday: {} };
+      subSectionSlots[`${s}::${sub}`] = { Monday: {}, Tuesday: {}, Wednesday: {}, Thursday: {}, Friday: {} };
     });
   });
 
@@ -551,9 +557,9 @@ export function generateMasterTimetableSchedule({
     if (sectionSlots[s]?.[d]?.[t]) return false;
     const subs = getSubSections(s);
     if (subSec) {
-      return !subSectionSlots[subSec]?.[d]?.[t];
+      return !subSectionSlots[`${s}::${subSec}`]?.[d]?.[t];
     }
-    return subs.every(sub => !subSectionSlots[sub]?.[d]?.[t]);
+    return subs.every(sub => !subSectionSlots[`${s}::${sub}`]?.[d]?.[t]);
   };
 
   // Hard constraint: faculty cannot teach if already busy OR during manually blocked hours
@@ -596,15 +602,17 @@ export function generateMasterTimetableSchedule({
       if (!sectionSlots[targetSec][d]) sectionSlots[targetSec][d] = {};
 
       if (subSec) {
-        if (!subSectionSlots[subSec]) subSectionSlots[subSec] = { Monday: {}, Tuesday: {}, Wednesday: {}, Thursday: {}, Friday: {} };
-        if (!subSectionSlots[subSec][d]) subSectionSlots[subSec][d] = {};
-        subSectionSlots[subSec][d][t] = true;
+        const subKey = `${targetSec}::${subSec}`;
+        if (!subSectionSlots[subKey]) subSectionSlots[subKey] = { Monday: {}, Tuesday: {}, Wednesday: {}, Thursday: {}, Friday: {} };
+        if (!subSectionSlots[subKey][d]) subSectionSlots[subKey][d] = {};
+        subSectionSlots[subKey][d][t] = true;
       } else {
         sectionSlots[targetSec][d][t] = true;
         getSubSections(targetSec).forEach(sub => {
-          if (!subSectionSlots[sub]) subSectionSlots[sub] = { Monday: {}, Tuesday: {}, Wednesday: {}, Thursday: {}, Friday: {} };
-          if (!subSectionSlots[sub][d]) subSectionSlots[sub][d] = {};
-          subSectionSlots[sub][d][t] = true;
+          const subKey = `${targetSec}::${sub}`;
+          if (!subSectionSlots[subKey]) subSectionSlots[subKey] = { Monday: {}, Tuesday: {}, Wednesday: {}, Thursday: {}, Friday: {} };
+          if (!subSectionSlots[subKey][d]) subSectionSlots[subKey][d] = {};
+          subSectionSlots[subKey][d][t] = true;
         });
       }
       sectionDayHours[targetSec][d] = (sectionDayHours[targetSec][d] || 0) + (subSec ? 0.5 : 1);
@@ -654,7 +662,157 @@ export function generateMasterTimetableSchedule({
     });
   });
 
-  // 0B. Schedule Parallel Elective Baskets (Zero Clash + Enrollment-Based Room Auto-Allocation)
+  // 0B. Schedule Multi-Section Joint Cohorts FIRST (LS1108 6-sec, CS3102 4-sec, AI3102 3-sec, CS-LLM 2-sec)
+  const seniorSlots = ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00'];
+  const classroomRoomIds = venues
+    .filter((v) => !v.type.toLowerCase().includes('lab') && v.id !== 'BYOD' && v.id !== 'IET-AMP')
+    .map((v) => v.id);
+  const Y1_LAB_PAIRS = [['09:00', '10:00'], ['13:00', '14:00'], ['15:00', '16:00']];
+  const SENIOR_LAB_PAIRS = [['09:00', '10:00'], ['11:00', '12:00'], ['14:00', '15:00'], ['15:00', '16:00']];
+
+  const scheduleTheoryUnit = (task) => {
+    const sec = task.section;
+    const tSecs = task.targetSections || [sec];
+    const prof = task.teacher;
+    const homeRoom = task.preferredVenue || SECTION_HOME_ROOMS[sec] || 'EB1-101';
+    const slotsForYear = task.isSenior ? seniorSlots : academicSlots;
+
+    if (!sectionCourseDays[sec]) sectionCourseDays[sec] = {};
+    if (!sectionCourseDays[sec][task.code]) sectionCourseDays[sec][task.code] = new Set();
+    const assignedDays = sectionCourseDays[sec][task.code];
+
+    for (let h = 0; h < task.hours; h++) {
+      let placed = false;
+      const candidateDays = [...days]
+        .filter(d => !assignedDays.has(d))
+        .sort((a, b) => (sectionDayHours[sec][a] || 0) - (sectionDayHours[sec][b] || 0));
+
+      const secIdx = SECTIONS.indexOf(sec);
+      const offset = (Math.max(0, secIdx) * 2 + h * 3) % slotsForYear.length;
+      const staggeredSlots = [...slotsForYear.slice(offset), ...slotsForYear.slice(0, offset)];
+
+      for (const d of candidateDays) {
+        if (placed) break;
+        if (tSecs.some((s) => (sectionDayHours[s]?.[d] || 0) >= 6.5)) continue;
+
+        for (const t of staggeredSlots) {
+          if (tSecs.every((s) => isSecFree(s, d, t)) && isTeacherFree(prof, d, t) && isRoomFree(homeRoom, d, t)) {
+            bookSlot(sec, prof, homeRoom, d, t, task.title, task.code, false, { targetSections: tSecs, batchOverride: task.batchOverride });
+            assignedDays.add(d);
+            placed = true;
+            break;
+          }
+        }
+
+        if (!placed) {
+          for (const r of classroomRoomIds) {
+            if (placed) break;
+            for (const t of staggeredSlots) {
+              if (tSecs.every((s) => isSecFree(s, d, t)) && isTeacherFree(prof, d, t) && isRoomFree(r, d, t)) {
+                bookSlot(sec, prof, r, d, t, task.title, task.code, false, { targetSections: tSecs, batchOverride: task.batchOverride });
+                assignedDays.add(d);
+                placed = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      if (!placed) {
+        for (const d of days) {
+          if (placed) break;
+          for (const r of [homeRoom, ...classroomRoomIds]) {
+            if (placed) break;
+            for (const t of slotsForYear) {
+              if (tSecs.every((s) => isSecFree(s, d, t)) && isTeacherFree(prof, d, t) && isRoomFree(r, d, t)) {
+                bookSlot(sec, prof, r, d, t, task.title, task.code, false, { targetSections: tSecs, batchOverride: task.batchOverride });
+                assignedDays.add(d);
+                placed = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+      if (!placed) {
+        unplacedReasons.push(`${task.code} (${task.batchOverride || sec} · ${prof})`);
+      }
+    }
+  };
+
+  const scheduleLabUnit = (lab, idx) => {
+    let placed = false;
+    const rotatedDays = [...days.slice(idx % 5), ...days.slice(0, idx % 5)];
+    const candidateVenues = [
+      lab.preferredVenue, 'LRC007', 'LRC002', 'TB-105', 'TB-106', 'TB-108', 'TB-114',
+      'BYOD', 'TB-204', 'TB-206', 'TB-112', 'TB-102', 'IET-AMP'
+    ].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i);
+    const labPairs = lab.isSenior ? SENIOR_LAB_PAIRS : Y1_LAB_PAIRS;
+    const tSecs = lab.targetSections || [lab.section];
+
+    for (const d of rotatedDays) {
+      if (placed) break;
+      if (tSecs.some((s) => (sectionDayHours[s]?.[d] || 0) + 2 > 7)) continue;
+
+      for (const v of candidateVenues) {
+        if (placed) break;
+        for (const [t1, t2] of labPairs) {
+          const allSecsFree = tSecs.every((s) => isSecFree(s, d, t1, lab.subSection) && isSecFree(s, d, t2, lab.subSection));
+          if (allSecsFree && isTeacherFree(lab.teacher, d, t1) && isTeacherFree(lab.teacher, d, t2) &&
+              isRoomFree(v, d, t1) && isRoomFree(v, d, t2)) {
+            bookSlot(lab.section, lab.teacher, v, d, t1, lab.title, lab.code, true, { subSection: lab.subSection, targetSections: tSecs, batchOverride: lab.batchOverride });
+            bookSlot(lab.section, lab.teacher, v, d, t2, lab.title, lab.code, true, { subSection: lab.subSection, targetSections: tSecs, batchOverride: lab.batchOverride });
+            placed = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!placed) {
+      for (const d of days) {
+        if (placed) break;
+        for (const v of candidateVenues) {
+          if (placed) break;
+          for (const [t1, t2] of labPairs) {
+            const allSecsFree = tSecs.every((s) => isSecFree(s, d, t1, lab.subSection) && isSecFree(s, d, t2, lab.subSection));
+            if (allSecsFree && isTeacherFree(lab.teacher, d, t1) && isTeacherFree(lab.teacher, d, t2) &&
+                isRoomFree(v, d, t1) && isRoomFree(v, d, t2)) {
+              bookSlot(lab.section, lab.teacher, v, d, t1, lab.title, lab.code, true, { subSection: lab.subSection, targetSections: tSecs, batchOverride: lab.batchOverride });
+              bookSlot(lab.section, lab.teacher, v, d, t2, lab.title, lab.code, true, { subSection: lab.subSection, targetSections: tSecs, batchOverride: lab.batchOverride });
+              placed = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+    if (!placed) {
+      unplacedReasons.push(`${lab.code} (${lab.batchOverride || lab.section} · ${lab.teacher})`);
+    }
+  };
+
+  normalCourses.filter(c => c.isJointCohort && (c.sections || []).filter(s => SECTIONS.includes(s)).length > 1).forEach((courseItem, idx) => {
+    const isLab = courseItem.type === 'lab' || courseItem.title.toLowerCase().includes('lab');
+    const activeSecs = courseItem.sections.filter(s => SECTIONS.includes(s));
+    const unit = {
+      code: courseItem.code,
+      title: courseItem.title,
+      teacher: courseItem.teacher,
+      section: activeSecs[0],
+      targetSections: activeSecs,
+      batchOverride: activeSecs.join(', '),
+      subSection: null,
+      hours: courseItem.hoursPerWeek,
+      isSenior: ['Year 2', 'Year 3', 'Year 4'].includes(courseItem.year || getSectionYear(activeSecs[0])),
+      preferredVenue: courseItem.venue || (isLab ? 'TB-114' : 'IET-AMP')
+    };
+    if (isLab) scheduleLabUnit(unit, idx);
+    else scheduleTheoryUnit(unit);
+  });
+
+  // 0C. Schedule Parallel Elective Baskets (Zero Clash + Enrollment-Based Room Auto-Allocation)
   if (Array.isArray(electiveBaskets) && electiveBaskets.length > 0) {
     electiveBaskets.forEach((basket, bIdx) => {
       const targetSections = SECTIONS.filter(s => basket.yearLevels.includes(getSectionYear(s)));
@@ -670,9 +828,9 @@ export function generateMasterTimetableSchedule({
         for (const d of rotatedDays) {
           if (placedBasketHour || basketDaysUsed.has(d)) continue;
 
-          // Pick non-clashing slot (Year 3 5th Sem supports 12:00 since lunch is 1-2 PM)
-          const isY3Only = basket.yearLevels.length === 1 && basket.yearLevels[0] === 'Year 3';
-          const slotOrder = isY3Only
+          // Pick non-clashing slot (Senior semesters Y2/Y3/Y4 support 12:00 since lunch is 1-2 PM)
+          const isSeniorBasket = basket.yearLevels.every((y) => ['Year 2', 'Year 3', 'Year 4'].includes(y));
+          const slotOrder = isSeniorBasket
             ? ['12:00', '16:00', '11:00', '14:00', '15:00', '10:00', '09:00']
             : ['11:00', '13:00', '14:00', '10:00', '15:00', '09:00', '16:00'];
           for (const t of slotOrder) {
@@ -737,17 +895,20 @@ export function generateMasterTimetableSchedule({
     });
   }
 
-  // Split normal intake into Labs (2-hr blocks, with Sub-Section split support) and Theory
+  // 1. Schedule Remaining Individual Labs & Theory Courses
   const labTasks = [];
   const theoryTasks = [];
+  const remainingCourses = normalCourses.filter(c => !(c.isJointCohort && (c.sections || []).filter(s => SECTIONS.includes(s)).length > 1));
 
-  normalCourses.forEach(courseItem => {
+  remainingCourses.forEach(courseItem => {
     const isLab = courseItem.type === 'lab' || courseItem.title.toLowerCase().includes('lab');
     const activeSecs = (courseItem.sections || []).filter(s => SECTIONS.includes(s));
+    if (activeSecs.length === 0) return;
 
     if (isLab) {
       activeSecs.forEach(sec => {
         const subs = getSubSections(sec);
+        const isSenior = ['Year 2', 'Year 3', 'Year 4'].includes(courseItem.year || getSectionYear(sec));
         if (courseItem.isSubSectionSplit) {
           subs.forEach((subSec) => {
             labTasks.push({
@@ -755,8 +916,10 @@ export function generateMasterTimetableSchedule({
               title: courseItem.title,
               teacher: courseItem.teacher,
               section: sec,
+              targetSections: [sec],
               subSection: subSec,
               hours: courseItem.hoursPerWeek,
+              isSenior,
               preferredVenue: courseItem.venue || (courseItem.code.includes('EE') ? 'TB-112' : courseItem.code.includes('AS') ? 'TB-102' : 'TB-106')
             });
           });
@@ -766,8 +929,10 @@ export function generateMasterTimetableSchedule({
             title: courseItem.title,
             teacher: courseItem.teacher,
             section: sec,
+            targetSections: [sec],
             subSection: null,
             hours: courseItem.hoursPerWeek,
+            isSenior,
             preferredVenue: courseItem.venue || (courseItem.code.includes('EE') ? 'TB-112' : courseItem.code.includes('AS') ? 'TB-102' : 'TB-106')
           });
         }
@@ -779,134 +944,17 @@ export function generateMasterTimetableSchedule({
           title: courseItem.title,
           teacher: courseItem.teacher,
           section: sec,
+          targetSections: [sec],
           hours: courseItem.hoursPerWeek,
-          preferredVenue: SECTION_HOME_ROOMS[sec] || 'EB1-101'
+          isSenior: ['Year 2', 'Year 3', 'Year 4'].includes(courseItem.year || getSectionYear(sec)),
+          preferredVenue: courseItem.venue || SECTION_HOME_ROOMS[sec] || 'EB1-101'
         });
       });
     }
   });
 
-  // 1. Schedule Labs (2 contiguous hours, spread round-robin Mon-Fri)
-  const LAB_PAIRS = [['09:00', '10:00'], ['13:00', '14:00'], ['15:00', '16:00']];
-
-  labTasks.forEach((lab, idx) => {
-    let placed = false;
-    const rotatedDays = [...days.slice(idx % 5), ...days.slice(0, idx % 5)];
-    const candidateVenues = [lab.preferredVenue, 'TB-204', 'TB-206', 'TB-106', 'TB-112', 'TB-102', 'IET-AMP']
-      .filter(Boolean)
-      .filter((v, i, a) => a.indexOf(v) === i);
-
-    for (const d of rotatedDays) {
-      if (placed) break;
-      if ((sectionDayHours[lab.section]?.[d] || 0) + 2 > 5.5) continue;
-
-      for (const v of candidateVenues) {
-        if (placed) break;
-        for (const [t1, t2] of LAB_PAIRS) {
-          if (isSecFree(lab.section, d, t1, lab.subSection) && isSecFree(lab.section, d, t2, lab.subSection) &&
-              isTeacherFree(lab.teacher, d, t1) && isTeacherFree(lab.teacher, d, t2) &&
-              isRoomFree(v, d, t1) && isRoomFree(v, d, t2)) {
-            bookSlot(lab.section, lab.teacher, v, d, t1, lab.title, lab.code, true, { subSection: lab.subSection });
-            bookSlot(lab.section, lab.teacher, v, d, t2, lab.title, lab.code, true, { subSection: lab.subSection });
-            placed = true;
-            break;
-          }
-        }
-      }
-    }
-
-    if (!placed) {
-      for (const d of days) {
-        if (placed) break;
-        for (const v of candidateVenues) {
-          if (placed) break;
-          for (const [t1, t2] of LAB_PAIRS) {
-            if (isSecFree(lab.section, d, t1, lab.subSection) && isSecFree(lab.section, d, t2, lab.subSection) &&
-                isTeacherFree(lab.teacher, d, t1) && isTeacherFree(lab.teacher, d, t2) &&
-                isRoomFree(v, d, t1) && isRoomFree(v, d, t2)) {
-              bookSlot(lab.section, lab.teacher, v, d, t1, lab.title, lab.code, true, { subSection: lab.subSection });
-              bookSlot(lab.section, lab.teacher, v, d, t2, lab.title, lab.code, true, { subSection: lab.subSection });
-              placed = true;
-              break;
-            }
-          }
-        }
-      }
-    }
-  });
-
-  // 2. Schedule Theory Courses (distinct days, home room first)
-  theoryTasks.forEach(task => {
-    const sec = task.section;
-    const prof = task.teacher;
-    const homeRoom = SECTION_HOME_ROOMS[sec] || 'EB1-101';
-
-    if (!sectionCourseDays[sec]) sectionCourseDays[sec] = {};
-    if (!sectionCourseDays[sec][task.code]) sectionCourseDays[sec][task.code] = new Set();
-    const assignedDays = sectionCourseDays[sec][task.code];
-
-    for (let h = 0; h < task.hours; h++) {
-      let placed = false;
-      const candidateDays = [...days]
-        .filter(d => !assignedDays.has(d))
-        .sort((a, b) => (sectionDayHours[sec][a] || 0) - (sectionDayHours[sec][b] || 0));
-
-      const secIdx = SECTIONS.indexOf(sec);
-      const offset = (Math.max(0, secIdx) * 2 + h * 3) % academicSlots.length;
-      const staggeredSlots = [...academicSlots.slice(offset), ...academicSlots.slice(0, offset)];
-
-      for (const d of candidateDays) {
-        if (placed) break;
-        if ((sectionDayHours[sec][d] || 0) >= 5.5) continue;
-
-        for (const t of staggeredSlots) {
-          if (isSecFree(sec, d, t) && isTeacherFree(prof, d, t) && isRoomFree(homeRoom, d, t)) {
-            bookSlot(sec, prof, homeRoom, d, t, task.title, task.code, false);
-            assignedDays.add(d);
-            placed = true;
-            break;
-          }
-        }
-
-        if (!placed) {
-          const candidateClassrooms = allRoomIds.filter(r => !r.includes('TB-') && r !== 'IET-AMP');
-          for (const r of candidateClassrooms) {
-            if (placed) break;
-            for (const t of staggeredSlots) {
-              if (isSecFree(sec, d, t) && isTeacherFree(prof, d, t) && isRoomFree(r, d, t)) {
-                bookSlot(sec, prof, r, d, t, task.title, task.code, false);
-                assignedDays.add(d);
-                placed = true;
-                break;
-              }
-            }
-          }
-        }
-      }
-
-      if (!placed) {
-        for (const d of days) {
-          if (placed) break;
-          if (assignedDays.has(d)) continue;
-          const candidateClassrooms = allRoomIds.filter(r => !r.includes('TB-'));
-          for (const r of candidateClassrooms) {
-            if (placed) break;
-            for (const t of academicSlots) {
-              if (isSecFree(sec, d, t) && isTeacherFree(prof, d, t) && isRoomFree(r, d, t)) {
-                bookSlot(sec, prof, r, d, t, task.title, task.code, false);
-                assignedDays.add(d);
-                placed = true;
-                break;
-              }
-            }
-          }
-        }
-      }
-      if (!placed) {
-        unplacedReasons.push(`${task.code} (${sec} · ${prof})`);
-      }
-    }
-  });
+  labTasks.forEach((lab, idx) => scheduleLabUnit(lab, idx));
+  theoryTasks.forEach(scheduleTheoryUnit);
 
   // Compute daily distributions and quality score
   const allPossibleSlots = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];

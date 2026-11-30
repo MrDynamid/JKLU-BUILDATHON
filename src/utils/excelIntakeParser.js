@@ -166,7 +166,9 @@ function inferYearFromSections(sections = [], explicitYear = '') {
   if (/^(Year\s*)?1$/i.test(yr) || /1st|first/i.test(yr)) return 'Year 1';
   if (/^(Year\s*)?2$/i.test(yr) || /2nd|second|3rd\s*sem/i.test(yr)) return 'Year 2';
   if (/^(Year\s*)?3$/i.test(yr) || /3rd|third|5th\s*sem/i.test(yr)) return 'Year 3';
+  if (/^(Year\s*)?4$/i.test(yr) || /4th|fourth|7th\s*sem/i.test(yr)) return 'Year 4';
 
+  if (sections.some((s) => /^Y4-/i.test(s))) return 'Year 4';
   if (sections.some((s) => /^Y3-/i.test(s))) return 'Year 3';
   if (sections.some((s) => /^Y2-/i.test(s))) return 'Year 2';
   return 'Year 1';

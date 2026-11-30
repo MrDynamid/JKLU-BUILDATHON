@@ -311,6 +311,7 @@ export function AdminGateView({
       if (curriculumTab === 'year1' && courseYear !== 'Year 1') return false;
       if (curriculumTab === 'year2' && courseYear !== 'Year 2') return false;
       if (curriculumTab === 'year3' && courseYear !== 'Year 3') return false;
+      if (curriculumTab === 'year4' && courseYear !== 'Year 4') return false;
       if (curriculumTab === 'group1') {
         const matchesGroup = course.group === 'Group 1' || course.sections.every(s => ['Sec A', 'Sec B', 'Sec C', 'Sec D', 'Sec E'].includes(s));
         if (!matchesGroup) return false;
@@ -640,7 +641,7 @@ export function AdminGateView({
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
                   <h3 className="text-sm font-bold text-zinc-900 font-sans">
-                    Interactive Curriculum &amp; Faculty Intake (1st, 2nd &amp; 5th Sem)
+                    Interactive Curriculum &amp; Faculty Intake (1st, 3rd, 5th &amp; 7th Sem)
                   </h3>
                 </div>
               </div>
@@ -651,10 +652,11 @@ export function AdminGateView({
                   value={targetGenYear}
                   onChange={setTargetGenYear}
                   options={[
-                    { value: 'all', label: 'Scope: All Years (Y1–Y3)' },
-                    { value: 'Year 1', label: 'Scope: 1st Year Only' },
-                    { value: 'Year 2', label: 'Scope: 2nd Year Only' },
-                    { value: 'Year 3', label: 'Scope: 3rd Year (5th Sem)' }
+                    { value: 'all', label: 'Scope: All Years (Y1–Y4)' },
+                    { value: 'Year 1', label: 'Scope: 1st Year (Sem 1)' },
+                    { value: 'Year 2', label: 'Scope: 2nd Year (Sem 3)' },
+                    { value: 'Year 3', label: 'Scope: 3rd Year (Sem 5)' },
+                    { value: 'Year 4', label: 'Scope: 4th Year (Sem 7)' }
                   ]}
                   className="w-full sm:w-48"
                   buttonClassName="py-1.5 px-2.5 text-xs bg-zinc-50 border-zinc-200 font-bold"
@@ -875,6 +877,17 @@ export function AdminGateView({
                     }`}
                 >
                   3rd Year
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCurriculumTab('year4')}
+                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${curriculumTab === 'year4'
+                    ? 'bg-amber-700 text-white shadow-2xs'
+                    : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
+                    }`}
+                >
+                  4th Year
                 </button>
 
                 <button

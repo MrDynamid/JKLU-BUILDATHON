@@ -60,7 +60,8 @@ export function TimetableView({
   const [activeSubTab, setActiveSubTab] = useState(0); // 0 -> sub1, 1 -> sub2, 'both' -> 2 stacked/print pages
   const [selectedElectives, setSelectedElectives] = useState({
     'Basket A': 'all',
-    'Basket B': 'all'
+    'Basket B': 'all',
+    'Basket C': 'all'
   });
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [mobileDay, setMobileDay] = useState('Monday');
@@ -104,7 +105,7 @@ export function TimetableView({
 
   const activeTimeSlots = useMemo(() => {
     if (viewMode === 'batch') {
-      return selectedYear === 'Year 3' ? YEAR3_TIME_SLOTS : TIME_SLOTS;
+      return ['Year 2', 'Year 3', 'Year 4'].includes(selectedYear) ? YEAR3_TIME_SLOTS : TIME_SLOTS;
     }
     if (viewMode === 'faculty' && selectedFaculty) {
       const teachesAtNoon = DAYS_OF_WEEK.some((d) =>
@@ -201,7 +202,7 @@ export function TimetableView({
       const dayRooms = weeklyTimetableState[day] || {};
       Object.entries(dayRooms).forEach(([roomId, roomSched]) => {
         Object.entries(roomSched).forEach(([timeId, slotData]) => {
-          if (!slotData || slotData.status !== 'occupied' || slotData.isLunch || timeId === lunchId) return;
+          if (!slotData || slotData.status !== 'occupied' || slotData.isLunch) return;
 
           const batchTokens = (slotData.batch || '')
             .split(',')
@@ -697,7 +698,8 @@ export function TimetableView({
 
             <div className="space-y-1.5">
               {activeTimeSlots.map((slot) => {
-                if (slot.isLunch) {
+                const cellVal = matrix[mobileDay]?.[slot.id];
+                if (slot.isLunch && !cellVal) {
                   return (
                     <div
                       key={slot.id}
@@ -709,11 +711,12 @@ export function TimetableView({
                   );
                 }
 
-                const cellVal = matrix[mobileDay]?.[slot.id];
                 return (
                   <div
                     key={slot.id}
-                    className="p-2.5 rounded-xl border border-zinc-200 bg-white flex items-start gap-2.5"
+                    className={`p-2.5 rounded-xl border flex items-start gap-2.5 ${
+                      slot.isLunch ? 'border-amber-200 bg-amber-50/40' : 'border-zinc-200 bg-white'
+                    }`}
                   >
                     <div className="w-16 shrink-0 pt-0.5">
                       <div className="font-mono font-bold text-xs text-zinc-800">{slot.label}</div>
@@ -760,7 +763,8 @@ export function TimetableView({
             </thead>
             <tbody className="font-sans">
               {activeTimeSlots.map((slot) => {
-                if (slot.isLunch) {
+                const anyOccupiedInSlot = DAYS_OF_WEEK.some((d) => Boolean(matrix[d]?.[slot.id]));
+                if (slot.isLunch && !anyOccupiedInSlot) {
                   return (
                     <tr key={slot.id} className="bg-amber-50/80">
                       <td className="py-0.5 px-1 text-center font-bold text-amber-900 bg-amber-100 border border-amber-200 font-mono text-[9.5px] leading-tight sticky left-0 z-10 print:static">
@@ -775,14 +779,20 @@ export function TimetableView({
                 }
 
                 return (
-                  <tr key={slot.id} className="hover:bg-zinc-50/40">
-                    <td className="py-0.5 px-1 text-center font-bold text-zinc-700 bg-zinc-50 border border-zinc-200 font-mono text-[10px] leading-tight align-middle sticky left-0 z-10 print:static">
-                      <div>{slot.label}</div>
+                  <tr key={slot.id} className={slot.isLunch ? 'bg-amber-50/35' : 'hover:bg-zinc-50/40'}>
+                    <td className={`py-0.5 px-1 text-center font-bold border font-mono text-[10px] leading-tight align-middle sticky left-0 z-10 print:static ${
+                      slot.isLunch ? 'text-amber-900 bg-amber-100 border-amber-200' : 'text-zinc-700 bg-zinc-50 border-zinc-200'
+                    }`}>
+                      <div>{slot.label.replace(' (Lunch)', '')}</div>
                       <div className="text-[8px] text-zinc-400 font-normal">{slot.range.split(' ')[0]}</div>
                     </td>
                     {DAYS_OF_WEEK.map((day) => (
                       <td key={day} className="p-1 border border-zinc-200 align-top">
-                        {renderCellContent(matrix[day]?.[slot.id])}
+                        {matrix[day]?.[slot.id]
+                          ? renderCellContent(matrix[day][slot.id])
+                          : slot.isLunch
+                            ? <span className="text-amber-700/80 font-semibold text-[9.5px] block text-center">Lunch Break</span>
+                            : renderCellContent(null)}
                       </td>
                     ))}
                   </tr>
