@@ -6,12 +6,14 @@ import {
   ShieldCheck,
   Calendar,
   BarChart3,
+  FileSpreadsheet,
   X
 } from 'lucide-react';
 
 export function Sidebar({
   activeTab,
   setActiveTab,
+  userRole = 'professor',
   facultyOnLeaveCount,
   pendingBookingsCount,
   freeVenuesCount,
@@ -26,6 +28,7 @@ export function Sidebar({
       items: [
         { id: 'home', label: 'Overview', icon: LayoutDashboard },
         { id: 'timetable', label: 'Campus Timetable', icon: Calendar },
+        { id: 'excel-intake', label: 'Excel Schedule', icon: FileSpreadsheet },
         { id: 'venues', label: 'Find Venues', icon: Search },
         { id: 'faculty-load', label: 'Faculty Load', icon: BarChart3 },
         {
@@ -36,17 +39,21 @@ export function Sidebar({
         }
       ]
     },
-    {
-      label: 'Administration',
-      items: [
-        {
-          id: 'admin',
-          label: 'Admin & Generator',
-          icon: ShieldCheck,
-          dotCount: pendingBookingsCount
-        }
-      ]
-    }
+    ...(userRole === 'admin'
+      ? [
+          {
+            label: 'Administration',
+            items: [
+              {
+                id: 'admin',
+                label: 'Admin & Generator',
+                icon: ShieldCheck,
+                dotCount: pendingBookingsCount
+              }
+            ]
+          }
+        ]
+      : [])
   ];
 
   useEffect(() => {

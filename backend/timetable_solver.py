@@ -12,7 +12,11 @@ Solves 1st, 2nd, and 3rd Year university semester timetabling with:
 - Floor-affinity optimization for Zero Walking Delay
 """
 
+import argparse
+import csv
 import json
+import os
+import re
 from ortools.sat.python import cp_model
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
@@ -477,5 +481,140 @@ def solve_timetable(
         return {"status": "infeasible"}
 
 
+def _parse_unavailable_slots(raw_str):
+    blocked = {}
+    if not raw_str:
+        return blocked
+    day_map = {
+        "mon": "Monday", "monday": "Monday",
+        "tue": "Tuesday", "tues": "Tuesday", "tuesday": "Tuesday",
+        "wed": "Wednesday", "wednesday": "Wednesday",
+        "thu": "Thursday", "thur": "Thursday", "thurs": "Thursday", "thursday": "Thursday",
+        "fri": "Friday", "friday": "Friday",
+    }
+    current_day = None
+    for seg in re.split(r"[;\n,]+", str(raw_str)):
+        seg = seg.strip()
+        if not seg:
+            continue
+        parts = seg.split()
+        rest = seg
+        if len(parts) >= 2:
+            key = re.sub(r"[^a-z]", "", parts[0].lower())
+            if key in day_map:
+                current_day = day_map[key]
+                rest = " ".join(parts[1:])
+        if not current_day:
+            continue
+        m_range = re.search(r"(\d{1,2})(?::\d{2})?\s*[-–to]+\s*(\d{1,2})(?::\d{2})?", rest, re.I)
+        if m_range:
+            h1, h2 = int(m_range.group(1)), int(m_range.group(2))
+            for h in range(h1, h2):
+                slot_id = f"{h:02d}:00"
+                if slot_id in TIME_SLOTS:
+                    blocked.setdefault(current_day, [])
+                    if slot_id not in blocked[current_day]:
+                        blocked[current_day].append(slot_id)
+            continue
+        m_single = re.search(r"(\d{1,2})(?::\d{2})?", rest)
+        if m_single:
+            slot_id = f"{int(m_single.group(1)):02d}:00"
+            if slot_id in TIME_SLOTS:
+                blocked.setdefault(current_day, [])
+                if slot_id not in blocked[current_day]:
+                    blocked[current_day].append(slot_id)
+    return blocked
+
+
+def load_intake_from_file(path):
+    """Load structured course intake and faculty blocked hours from JSON, CSV, or XLSX."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".json":
+        with open(path, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        if isinstance(payload, list):
+            return payload, {}, []
+        return (
+            payload.get("intake", DEFAULT_INTAKE),
+            payload.get("faculty_blocked_slots", {}),
+            payload.get("elective_baskets", []),
+        )
+
+    rows = []
+    if ext == ".csv":
+        with open(path, "r", encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+    elif ext in (".xlsx", ".xls"):
+        try:
+            import openpyxl
+        except ImportError as exc:
+            raise RuntimeError("openpyxl is required to read .xlsx files in Python CLI.") from exc
+        wb = openpyxl.load_workbook(path, data_only=True)
+        ws = wb.active
+        headers = [str(cell.value or "").strip() for cell in next(ws.iter_rows(min_row=1, max_row=1))]
+        for r in ws.iter_rows(min_row=2, values_only=True):
+            if any(r):
+                rows.append({headers[i]: (r[i] if i < len(r) else "") for i in range(len(headers))})
+    else:
+        raise ValueError(f"Unsupported intake extension '{ext}'. Expected .json, .csv, or .xlsx.")
+
+    intake = []
+    blocked_slots = {}
+    for row in rows:
+        norm = {re.sub(r"[^a-z0-9]", "", str(k).lower()): v for k, v in row.items()}
+        teacher = str(norm.get("facultyname") or norm.get("faculty") or "").strip()
+        course_name = str(norm.get("coursename") or norm.get("subject") or "").strip()
+        course_code = str(norm.get("coursecode") or norm.get("code") or "").strip().upper()
+        sections = [s.strip() for s in re.split(r"[,;|]+", str(norm.get("assignedsections") or norm.get("sections") or "")) if s.strip()]
+        lec_hrs = int(float(norm.get("lecturehours") or norm.get("lectures") or 0))
+        lab_hrs = int(float(norm.get("labhours") or norm.get("labs") or 0))
+        split_val = str(norm.get("subsectionsplit") or norm.get("split") or "1").strip().lower()
+        split_subs = split_val in ("2", "yes", "true", "split")
+
+        if not (teacher and course_name and course_code and sections):
+            continue
+        if lec_hrs > 0:
+            intake.append({
+                "code": course_code,
+                "short": course_code,
+                "title": course_name,
+                "type": "theory",
+                "teacher": teacher,
+                "sections": sections,
+                "hours": lec_hrs,
+            })
+        if lab_hrs > 0:
+            lab_code = course_code if course_code.endswith("-L") else f"{course_code}-L"
+            intake.append({
+                "code": lab_code,
+                "short": lab_code,
+                "title": course_name if "lab" in course_name.lower() else f"{course_name} Lab",
+                "type": "lab",
+                "teacher": teacher,
+                "sections": sections,
+                "hours": lab_hrs,
+                "split_subsections": split_subs,
+            })
+        fac_block = _parse_unavailable_slots(norm.get("unavailableslots") or norm.get("unavailable") or "")
+        for d, slots in fac_block.items():
+            blocked_slots.setdefault(teacher, {}).setdefault(d, [])
+            for s in slots:
+                if s not in blocked_slots[teacher][d]:
+                    blocked_slots[teacher][d].append(s)
+
+    return intake, blocked_slots, []
+
+
 if __name__ == "__main__":
-    solve_timetable()
+    parser = argparse.ArgumentParser(description="JKLU VenueSense Multi-Year OR-Tools CP-SAT Solver")
+    parser.add_argument("--intake", help="Optional path to .json, .csv, or .xlsx intake sheet", default=None)
+    args = parser.parse_args()
+    if args.intake:
+        loaded_intake, loaded_blocks, loaded_baskets = load_intake_from_file(args.intake)
+        solve_timetable(
+            intake=loaded_intake,
+            faculty_blocked_slots=loaded_blocks,
+            elective_baskets=loaded_baskets,
+        )
+    else:
+        solve_timetable()

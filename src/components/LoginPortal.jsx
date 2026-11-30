@@ -1,342 +1,440 @@
-import React, { useState } from 'react';
-import { 
-  Eye, 
-  EyeOff, 
-  Info, 
-  X 
-} from 'lucide-react';
+import React, { useState, useId } from 'react';
+import { Eye, EyeOff, Info, X, ShieldCheck, GraduationCap, AlertCircle } from 'lucide-react';
 import campusBg from '../assets/jklu-campus.webp';
+import { INITIAL_FACULTY } from '../data/campusData';
+
+function resolveProfileFromEmail(email, accessMode) {
+  const cleanEmail = email.trim().toLowerCase();
+  const localPart = cleanEmail.split('@')[0] || '';
+  const tokens = localPart.split(/[._-]+/).filter(Boolean);
+
+  if (accessMode === 'admin') {
+    const formatted = tokens.length
+      ? tokens.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+      : 'Campus Administrator';
+    return {
+      username: cleanEmail,
+      role: 'admin',
+      displayName: tokens.length >= 2 ? formatted : `${formatted} (Admin)`,
+      roleLabel: 'Academic Administration',
+      email: cleanEmail
+    };
+  }
+
+  // Try matching real JKLU faculty directory entry by name tokens
+  const matchedFaculty = INITIAL_FACULTY.find((f) => {
+    const facLower = f.name.toLowerCase();
+    return tokens.length > 0 && tokens.every((t) => t.length >= 2 && facLower.includes(t));
+  });
+
+  if (matchedFaculty) {
+    return {
+      username: cleanEmail,
+      facultyId: matchedFaculty.id,
+      role: 'professor',
+      displayName: matchedFaculty.name,
+      roleLabel: matchedFaculty.department || 'Department Faculty',
+      email: cleanEmail
+    };
+  }
+
+  const formattedName = tokens.length
+    ? tokens.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+    : 'Faculty Member';
+
+  return {
+    username: cleanEmail,
+    role: 'professor',
+    displayName: formattedName.startsWith('Dr') || formattedName.startsWith('Prof') ? formattedName : `Prof. ${formattedName}`,
+    roleLabel: 'Department Faculty',
+    email: cleanEmail
+  };
+}
 
 export function LoginPortal({ onLogin }) {
-  const [username, setUsername] = useState('faculty@jklu.edu.in');
-  const [password, setPassword] = useState('••••••••••••');
+  const emailId = useId();
+  const emailHintId = useId();
+  const emailErrorId = useId();
+  const passwordId = useId();
+  const passwordHintId = useId();
+  const passwordErrorId = useId();
+  const accessGroupId = useId();
+
+  const [accessMode, setAccessMode] = useState('faculty'); // 'faculty' | 'admin'
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [infoTooltip, setInfoTooltip] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [modalNotice, setModalNotice] = useState(null); // { title, message }
+  const [touched, setTouched] = useState({ email: false, password: false });
+  const [attemptedSubmit, setAttemptedSubmit] = useState(false);
+  const [modalNotice, setModalNotice] = useState(null);
+
+  const validateEmail = (val) => {
+    const v = val.trim().toLowerCase();
+    if (!v) return 'Enter your institutional email address (e.g., name@jklu.edu.in).';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter a valid email address in the format you@jklu.edu.in.';
+    if (!v.endsWith('@jklu.edu.in')) return 'Use your official @jklu.edu.in university email address.';
+    return '';
+  };
+
+  const validatePassword = (val) => {
+    if (!val) return 'Enter your institutional portal password.';
+    if (val.length < 6) return 'Password must be at least 6 characters long.';
+    return '';
+  };
+
+  const emailError = (touched.email || attemptedSubmit) ? validateEmail(email) : '';
+  const passwordError = (touched.password || attemptedSubmit) ? validatePassword(password) : '';
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    setAttemptedSubmit(true);
 
+    const eErr = validateEmail(email);
+    const pErr = validatePassword(password);
+    if (eErr || pErr) {
+      if (eErr) {
+        document.getElementById(emailId)?.focus();
+      } else {
+        document.getElementById(passwordId)?.focus();
+      }
+      return;
+    }
+
+    setIsSubmitting(true);
     setTimeout(() => {
       setIsSubmitting(false);
-      const isDeanOrAdmin = 
-        username.toLowerCase().includes('admin') || 
-        username.toLowerCase().includes('dean');
-
-      onLogin({
-        username: username || 'faculty@jklu.edu.in',
-        role: isDeanOrAdmin ? 'admin' : 'professor',
-        displayName: isDeanOrAdmin ? 'Dr. Pushpendra Singh (Dean)' : 'Prof. Anurag Sharma',
-        roleLabel: isDeanOrAdmin ? 'Campus Administrator' : 'Department Faculty',
-        email: username || 'faculty@jklu.edu.in'
-      });
-    }, 600);
-  };
-
-  const handleSocialLogin = (provider) => {
-    onLogin({
-      username: `${provider.toLowerCase()}.user@jklu.edu.in`,
-      role: 'professor',
-      displayName: `${provider} SSO User`,
-      roleLabel: 'SSO Authenticated',
-      email: `${provider.toLowerCase()}@jklu.edu.in`
-    });
+      onLogin(resolveProfileFromEmail(email, accessMode));
+    }, 350);
   };
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden font-sans text-white select-none">
-      {/* Background Image with Cinematic Gradient Overlays */}
-      <div className="fixed inset-0 z-0">
+    <div className="relative min-h-dvh w-full flex flex-col justify-between bg-slate-50 font-sans text-slate-900">
+      {/* Soft Light Institutional Backdrop */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
         <img
           src={campusBg}
-          alt="JKLU Campus Panoramic View"
-          className="w-full h-full object-cover object-center scale-105 transform motion-safe:transition-transform duration-1000"
+          alt=""
+          className="w-full h-full object-cover object-center opacity-15"
         />
-        {/* Dark Vignette Overlay matching TCS iON aesthetic for text legibility */}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/60 to-slate-950/40" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-slate-950/50" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/95 via-slate-50/90 to-blue-50/85" />
       </div>
 
       {/* Top Header Bar */}
-      <header className="relative z-10 w-full px-6 py-5 sm:px-12 flex items-center justify-between">
-        {/* Logo matching TCS iON logo placement */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center tracking-tight">
-            <span className="text-2xl sm:text-3xl font-black text-white tracking-tighter">
-              jklu
-            </span>
-            <div className="relative flex items-center ml-1">
-              <span className="text-2xl sm:text-3xl font-extrabold text-blue-400">
-                i
-              </span>
-              <div className="relative mx-0.5 flex items-center justify-center">
-                <span className="text-2xl sm:text-3xl font-black text-white">
-                  O
-                </span>
-                {/* Power notch indicator inside O */}
-                <div className="absolute top-1.5 w-1 h-2 bg-rose-500 rounded-full" />
+      <header className="relative z-10 w-full px-6 py-4 sm:px-12 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-sm shadow-xs">
+              VS
+            </div>
+            <div>
+              <div className="text-base font-extrabold text-slate-900 tracking-tight leading-none">
+                JKLU VenueSense
               </div>
-              <span className="text-2xl sm:text-3xl font-black text-white">
-                N
-              </span>
+              <div className="text-[11px] font-medium text-slate-500 mt-0.5">
+                JK Lakshmipat University · Academic Scheduling Portal
+              </div>
             </div>
           </div>
-          <span className="hidden sm:inline-block h-6 w-px bg-white/20 mx-1" />
-          <span className="hidden sm:inline-block text-xs font-semibold text-slate-300 uppercase tracking-widest">
-            Enterprise Campus Portal
+
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>Academic Session 2026–2027</span>
           </span>
         </div>
       </header>
 
-      {/* Main Center Content: Left Hero + Right Floating Card */}
-      <main className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-12 py-4 sm:py-8 flex-1 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16">
-        
-        {/* Left Column: Big Bold Headline + Executive Feature Chips */}
-        <div className="flex-1 max-w-2xl text-left space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-blue-200">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>JKLU VenueSense · Vice Chancellor Executive Release</span>
+      {/* Main Content */}
+      <main className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-12 flex-1 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16">
+        {/* Left Column: Clean Overview */}
+        <div className="flex-1 max-w-xl text-left space-y-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-800">
+            <span>Unified Campus Scheduling &amp; Venue Allocation</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.15] tracking-tight text-white drop-shadow-md">
-            Intelligent Campus Timetabling &amp; Venue Discovery
+
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.12] tracking-tight text-slate-900">
+            Timetable Governance &amp; Room Intelligence
           </h1>
-          <p className="text-sm sm:text-base text-slate-200/90 max-w-xl leading-relaxed">
-            Zero-clash multi-year master scheduling powered by Google OR-Tools CP-SAT, 1-page executive PDF exports, parallel elective baskets, and live faculty availability governance.
+
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            Sign in with your institutional JKLU account to view section timetables, check real-time classroom occupancy, monitor faculty load, or prepare clash-free schedules from Excel workbooks.
           </p>
-          <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-slate-200">
-            <span className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">1st, 2nd &amp; 5th Sem Ready</span>
-            <span className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">1-Page Landscape PDF</span>
-            <span className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">Zero Walking Delay</span>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-blue-600" />
+                <span>Faculty Portal Access</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                Upload personal Excel sheets (.xlsx/.csv), inspect J1/J2 split labs, and book open venues.
+              </p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <span>Admin Control Access</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                Manage room release queues, faculty unavailability locks, and multi-year master generation.
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Right Column: Floating Enterprise Login Card */}
+        {/* Right Column: Login Card */}
         <div className="w-full max-w-[430px] shrink-0">
-          <div className="bg-white rounded-3xl shadow-2xl p-7 sm:p-9 text-slate-800 border border-slate-100">
-            {/* Form Title */}
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-                Enterprise Login
+          <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8 text-slate-800">
+            <div className="mb-5">
+              <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                Institutional Sign In
               </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Select your access portal and authenticate with your JKLU credentials.
+              </p>
             </div>
 
-            {/* Login Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Username Field (No Forgot Username) */}
-              <div className="space-y-1.5">
-                <label htmlFor="username" className="block text-xs font-semibold text-slate-700">
-                  Username
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    id="username"
-                    name="username"
-                    autoComplete="username"
-                    spellCheck="false"
-                    autoCapitalize="none"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Enter your username"
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-hidden text-slate-900 bg-slate-50/50 hover:bg-white focus:bg-white transition-all font-sans"
-                  />
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              {/* Two Explicit Access Modes: Faculty View vs Admin View */}
+              <fieldset aria-labelledby={accessGroupId} className="space-y-1.5">
+                <legend id={accessGroupId} className="block text-xs font-semibold text-slate-700">
+                  Portal Access Level
+                </legend>
+                <div className="grid grid-cols-2 gap-2">
+                  <label
+                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+                      accessMode === 'faculty'
+                        ? 'border-blue-600 bg-blue-50/80 text-blue-900'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="accessMode"
+                      value="faculty"
+                      checked={accessMode === 'faculty'}
+                      onChange={() => setAccessMode('faculty')}
+                      className="accent-blue-600"
+                    />
+                    <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+                    <span>Faculty View</span>
+                  </label>
+
+                  <label
+                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+                      accessMode === 'admin'
+                        ? 'border-blue-600 bg-blue-50/80 text-blue-900'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="accessMode"
+                      value="admin"
+                      checked={accessMode === 'admin'}
+                      onChange={() => setAccessMode('admin')}
+                      className="accent-blue-600"
+                    />
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span>Admin View</span>
+                  </label>
                 </div>
+              </fieldset>
+
+              {/* Institutional Email */}
+              <div className="space-y-1">
+                <label htmlFor={emailId} className="block text-xs font-semibold text-slate-700">
+                  JKLU Email Address <span aria-hidden="true" className="text-red-600">*</span>
+                </label>
+                <span id={emailHintId} className="block text-[11px] text-slate-500">
+                  Format: {accessMode === 'admin' ? 'coordinator@jklu.edu.in' : 'yourname@jklu.edu.in'}
+                </span>
+                <input
+                  type="email"
+                  id={emailId}
+                  name="email"
+                  autoComplete="username"
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  enterKeyHint="next"
+                  required
+                  aria-invalid={emailError ? 'true' : 'false'}
+                  aria-describedby={emailError ? `${emailHintId} ${emailErrorId}` : emailHintId}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
+                  placeholder={accessMode === 'admin' ? 'registrar@jklu.edu.in' : 'devika.kataria@jklu.edu.in'}
+                  className={`w-full px-3.5 py-2.5 text-sm rounded-xl border focus:ring-2 focus:outline-hidden text-slate-900 bg-white transition-colors ${
+                    emailError
+                      ? 'border-red-500 bg-red-50/30 focus:border-red-600 focus:ring-red-100'
+                      : 'border-slate-300 focus:border-blue-600 focus:ring-blue-100'
+                  }`}
+                />
+                {emailError && (
+                  <div id={emailErrorId} role="status" className="flex items-start gap-1.5 text-[11px] text-red-700 font-medium pt-0.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>Error: {emailError}</span>
+                  </div>
+                )}
               </div>
 
-              {/* Password Field */}
-              <div className="space-y-1.5">
+              {/* Password */}
+              <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <label htmlFor="password" className="font-semibold text-slate-700">
-                    Password
+                  <label htmlFor={passwordId} className="font-semibold text-slate-700">
+                    Password <span aria-hidden="true" className="text-red-600">*</span>
                   </label>
                   <button
                     type="button"
-                    onClick={() => setModalNotice({
-                      title: 'Reset Password',
-                      message: 'Password reset links are dispatched to your registered recovery mobile number and JKLU Google Workspace email.'
-                    })}
-                    className="text-blue-600 hover:text-blue-700 hover:underline text-[11px] font-medium cursor-pointer"
+                    onClick={() =>
+                      setModalNotice({
+                        title: 'Password Recovery',
+                        message:
+                          'Contact JKLU IT Services or use Google Workspace SSO recovery for your @jklu.edu.in account.'
+                      })
+                    }
+                    className="text-blue-600 hover:text-blue-700 hover:underline text-[11px] font-semibold cursor-pointer"
                   >
                     Forgot Password?
                   </button>
                 </div>
+                <span id={passwordHintId} className="block text-[11px] text-slate-500">
+                  Minimum 6 characters required
+                </span>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    id="password"
+                    id={passwordId}
                     name="password"
                     autoComplete="current-password"
+                    minLength={6}
+                    enterKeyHint="done"
                     required
+                    aria-invalid={passwordError ? 'true' : 'false'}
+                    aria-describedby={passwordError ? `${passwordHintId} ${passwordErrorId}` : passwordHintId}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
                     placeholder="Enter your password"
-                    className="w-full pl-3.5 pr-10 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-hidden text-slate-900 bg-slate-50/50 hover:bg-white focus:bg-white transition-all font-sans"
+                    className={`w-full pl-3.5 pr-10 py-2.5 text-sm rounded-xl border focus:ring-2 focus:outline-hidden text-slate-900 bg-white transition-colors ${
+                      passwordError
+                        ? 'border-red-500 bg-red-50/30 focus:border-red-600 focus:ring-red-100'
+                        : 'border-slate-300 focus:border-blue-600 focus:ring-blue-100'
+                    }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-pressed={showPassword}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 cursor-pointer p-1"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {passwordError && (
+                  <div id={passwordErrorId} role="status" className="flex items-start gap-1.5 text-[11px] text-red-700 font-medium pt-0.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>Error: {passwordError}</span>
+                  </div>
+                )}
               </div>
 
-              {/* Keep Me Signed In & Tooltip */}
-              <div className="flex items-center justify-between pt-1">
+              {/* Keep Me Signed In */}
+              <div className="flex items-center justify-between pt-0.5">
                 <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-600">
                   <input
                     type="checkbox"
                     checked={keepSignedIn}
                     onChange={(e) => setKeepSignedIn(e.target.checked)}
-                    className="w-4 h-4 rounded-md border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    className="w-4 h-4 rounded border-slate-300 accent-blue-600 cursor-pointer"
                   />
-                  <span>Keep me signed in.</span>
+                  <span>Keep me signed in</span>
                 </label>
 
                 <div className="relative">
                   <button
                     type="button"
                     onClick={() => setInfoTooltip(!infoTooltip)}
-                    className="text-slate-400 hover:text-slate-600 cursor-pointer p-0.5"
-                    title="Click for sign-in policy information"
+                    aria-label="Sign-in session information"
+                    className="text-slate-400 hover:text-slate-600 cursor-pointer p-1"
                   >
                     <Info className="w-3.5 h-3.5" />
                   </button>
-
                   {infoTooltip && (
-                    <div className="absolute right-0 bottom-full mb-2 w-56 p-2.5 bg-slate-900 text-slate-200 text-[11px] rounded-xl shadow-xl z-30 leading-snug">
-                      Keeps your authentication token securely stored in localStorage for 30 days. Do not select on shared lab computers.
+                    <div className="absolute right-0 bottom-full mb-2 w-56 p-2.5 bg-white border border-slate-200 text-slate-700 text-[11px] rounded-xl shadow-lg z-30 leading-snug">
+                      Retains session state on this browser. Leave unchecked on shared lab terminals.
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Login Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-md shadow-blue-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 mt-2"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
               >
                 {isSubmitting ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Authenticating...</span>
+                    <span>Signing in...</span>
                   </>
                 ) : (
-                  <span>Sign In to Command Hub</span>
+                  <span>Sign In to {accessMode === 'admin' ? 'Admin View' : 'Faculty View'}</span>
                 )}
               </button>
-
-              {/* Quick Executive Demo Access */}
-              <div className="pt-3 border-t border-slate-100">
-                <div className="text-[11px] font-semibold text-slate-400 text-center mb-2">
-                  Quick Executive Demo Access
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onLogin({
-                        username: 'dean.admin@jklu.edu.in',
-                        role: 'admin',
-                        displayName: 'Dr. Pushpendra Singh (Dean)',
-                        roleLabel: 'Campus Administrator',
-                        email: 'dean.admin@jklu.edu.in'
-                      })
-                    }
-                    className="py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 text-xs font-bold cursor-pointer transition-colors"
-                  >
-                    Dean / Admin
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onLogin({
-                        username: 'faculty@jklu.edu.in',
-                        role: 'professor',
-                        displayName: 'Prof. Anurag Sharma',
-                        roleLabel: 'Department Faculty',
-                        email: 'faculty@jklu.edu.in'
-                      })
-                    }
-                    className="py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer transition-colors"
-                  >
-                    Faculty View
-                  </button>
-                </div>
-              </div>
             </form>
           </div>
         </div>
       </main>
 
-      {/* Bottom Footer matching TCS iON layout */}
-      <footer className="relative z-10 w-full px-6 sm:px-12 py-4 bg-black/40 backdrop-blur-md border-t border-white/10 text-[11px] sm:text-xs text-slate-300">
-        <div className="max-w-7xl mx-auto flex items-center justify-end">
-          {/* Legal and Privacy Links */}
-          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-slate-400">
-            <button 
-              type="button" 
-              onClick={() => setModalNotice({
-                title: 'Terms of Use',
-                message: 'All campus resources, software licenses, and physical venues are governed by the JKLU IT & Academic Governance Charter 2026.'
-              })}
-              className="hover:text-white cursor-pointer"
+      {/* Light Institutional Footer */}
+      <footer className="relative z-10 w-full px-6 sm:px-12 py-3.5 bg-white/85 backdrop-blur-md border-t border-slate-200 text-[11px] sm:text-xs text-slate-500">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <span>JK Lakshmipat University · VenueSense Academic Platform</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <button
+              type="button"
+              onClick={() =>
+                setModalNotice({
+                  title: 'Terms of Use',
+                  message:
+                    'Campus scheduling and room allocations follow the JKLU Academic Governance Policy 2026–2027.'
+                })
+              }
+              className="hover:text-slate-900 cursor-pointer"
             >
               Terms of Use
             </button>
             <span>|</span>
-            <button 
-              type="button" 
-              onClick={() => setModalNotice({
-                title: 'Privacy Notice',
-                message: 'User authentication credentials and attendance data are encrypted end-to-end and strictly retained according to university compliance policies.'
-              })}
-              className="hover:text-white cursor-pointer"
+            <button
+              type="button"
+              onClick={() =>
+                setModalNotice({
+                  title: 'Privacy Notice',
+                  message:
+                    'Authentication tokens stay scoped to your university session in browser storage.'
+                })
+              }
+              className="hover:text-slate-900 cursor-pointer"
             >
               Privacy Notice
-            </button>
-            <span>|</span>
-            <button 
-              type="button" 
-              onClick={() => setModalNotice({
-                title: 'Cookie Policy',
-                message: 'Essential cookies and local storage tokens are utilized solely to keep users securely signed in.'
-              })}
-              className="hover:text-white cursor-pointer"
-            >
-              Cookie Policy
-            </button>
-            <span>|</span>
-            <button 
-              type="button" 
-              onClick={() => setModalNotice({
-                title: 'Customize Cookies',
-                message: 'Preferences updated: Functional, Analytical, and Security cookies enabled.'
-              })}
-              className="hover:text-white cursor-pointer"
-            >
-              Customize Cookies
             </button>
           </div>
         </div>
       </footer>
 
-      {/* Generic Notice Modal */}
       {modalNotice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md bg-white rounded-2xl p-6 text-slate-800 shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 text-slate-800 shadow-xl space-y-3">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h4 className="font-bold text-base text-slate-900">{modalNotice.title}</h4>
               <button
                 type="button"
                 onClick={() => setModalNotice(null)}
+                aria-label="Close modal"
                 className="text-slate-400 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-4 h-4" />

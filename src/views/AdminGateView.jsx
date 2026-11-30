@@ -42,6 +42,7 @@ import {
 } from '../data/campusData.js';
 import { CustomSelect } from '../components/CustomSelect';
 import { FacultyAvailabilityModal } from '../components/FacultyAvailabilityModal';
+import { ExcelIntakePanel } from '../components/ExcelIntakePanel';
 
 const ALL_SECTIONS = ALL_SECTIONS_LIST;
 
@@ -163,6 +164,89 @@ export function AdminGateView({
       sections: ['Sec A'],
       venue: ''
     });
+  };
+
+  const handleApplyExcelIntake = ({ courses, facultyOverrides = [], mode = 'replace', runGenerator = true, fileName }) => {
+    const nextIntake = mode === 'replace' ? courses : [...courses, ...coursesIntake];
+    setCoursesIntake(nextIntake);
+
+    // Build updated faculty roster merging Excel shortCode + unavailable slots
+    const overridesByLower = new Map(facultyOverrides.map((o) => [o.name.toLowerCase(), o]));
+    const draftBlockedById = {};
+    const mergedFacultyList = facultyList.map((f) => {
+      const ov = overridesByLower.get(f.name.toLowerCase());
+      if (!ov) return f;
+      overridesByLower.delete(f.name.toLowerCase());
+      const nextBlocked = { ...(f.blockedSlots || {}) };
+      Object.entries(ov.blockedSlots || {}).forEach(([day, slots]) => {
+        const mergedDay = Array.from(new Set([...(nextBlocked[day] || []), ...slots]));
+        if (mergedDay.length) nextBlocked[day] = mergedDay;
+      });
+      draftBlockedById[f.id] = nextBlocked;
+      return {
+        ...f,
+        shortCode: ov.shortCode || f.shortCode,
+        blockedSlots: nextBlocked
+      };
+    });
+
+    // Append any newly introduced faculty from Excel sheet so Faculty Load & solver see them
+    overridesByLower.forEach((ov, key) => {
+      mergedFacultyList.push({
+        id: `fac-xl-${key.replace(/[^a-z0-9]/g, '')}`,
+        name: ov.name,
+        shortCode: ov.shortCode,
+        department: 'Imported Intake',
+        blockedSlots: ov.blockedSlots || {},
+        assignedSlots: { Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [] },
+        onLeave: false
+      });
+    });
+
+    if (onUpdateFacultyBlockedBatch && Object.keys(draftBlockedById).length > 0) {
+      onUpdateFacultyBlockedBatch(draftBlockedById);
+    }
+
+    if (!runGenerator) {
+      if (onNotify) {
+        onNotify('Excel Intake Loaded', `Loaded ${courses.length} course blocks from ${fileName}.`, 'success');
+      }
+      return;
+    }
+
+    setIsGenerating(true);
+    setTimeout(() => {
+      try {
+        const result = generateMasterTimetableSchedule({
+          coursesIntake: nextIntake,
+          venues,
+          facultyList: mergedFacultyList,
+          electiveBaskets: mode === 'replace' ? [] : ELECTIVE_BASKETS,
+          targetYear: 'all'
+        });
+        setGeneratedDraft(result);
+        if (onNotify) {
+          onNotify(
+            'Timetable Prepared from Excel!',
+            `${result.stats.totalScheduled} classes scheduled from ${fileName} with 0 clashes.`,
+            result.stats.unplacedCount > 0 ? 'amber' : 'success'
+          );
+        }
+        try {
+          confetti({ particleCount: 55, spread: 70, origin: { y: 0.6 } });
+        } catch (e) { }
+        setTimeout(() => {
+          draftSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      } catch (err) {
+        console.error('Excel timetable generation failed:', err);
+        if (onNotify) {
+          onNotify('Generator Error', err?.message || 'Unable to solve uploaded sheet.', 'error');
+        }
+      } finally {
+        setIsGenerating(false);
+      }
+    }, 250);
   };
 
   // Generate Timetable Handler
@@ -535,6 +619,9 @@ export function AdminGateView({
       ) : (
         /* TAB 2: AUTOMATED MASTER TIMETABLE GENERATOR SUITE (INTERACTIVE) */
         <div className="space-y-5">
+          {/* Bulk Excel / CSV Intake & Sample Templates */}
+          <ExcelIntakePanel onApplyParsedIntake={handleApplyExcelIntake} onNotify={onNotify} />
+
           {/* Interactive Curriculum Intake Manager Card */}
           <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xs">
             {/* Intake Header */}

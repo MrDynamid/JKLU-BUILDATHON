@@ -58,38 +58,44 @@ export function Header({
 
       {/* Right: Clean Role Switcher + User Profile */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        <div className="flex items-center p-0.5 bg-slate-100 rounded-lg text-[11px] sm:text-xs font-medium border border-slate-200/80">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveRole('professor');
-              if (activeTab === 'admin') {
-                setActiveTab('home');
-              }
-            }}
-            className={`px-2 sm:px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-              !isAdminActive
-                ? 'bg-white text-blue-700 font-semibold shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Faculty
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveRole('admin');
-              setActiveTab('admin');
-            }}
-            className={`px-2 sm:px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-              isAdminActive
-                ? 'bg-white text-blue-700 font-semibold shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Admin
-          </button>
-        </div>
+        {currentUser?.role === 'admin' ? (
+          <div className="flex items-center p-0.5 bg-slate-100 rounded-lg text-[11px] sm:text-xs font-medium border border-slate-200/80">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveRole('professor');
+                if (activeTab === 'admin') {
+                  setActiveTab('home');
+                }
+              }}
+              className={`px-2 sm:px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                !isAdminActive
+                  ? 'bg-white text-blue-700 font-semibold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Faculty View
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveRole('admin');
+                setActiveTab('admin');
+              }}
+              className={`px-2 sm:px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                isAdminActive
+                  ? 'bg-white text-blue-700 font-semibold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Admin View
+            </button>
+          </div>
+        ) : (
+          <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold">
+            Faculty View
+          </span>
+        )}
 
         {currentUser && (
           <div className="flex items-center gap-2 pl-2 border-l border-slate-200">

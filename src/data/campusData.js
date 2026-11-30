@@ -3995,14 +3995,15 @@ export const INITIAL_WEEKLY_TIMETABLES = {
     },
     "EB2-202": {
       "09:00": {
-        "status": "free"
-      },
-      "10:00": {
         "status": "occupied",
         "title": "Calculus and Differential Equations (AS1109) (Sec J)",
         "teacher": "Ms. Shobha Mangal",
         "facultyId": "fac-27",
-        "batch": "Sec J"
+        "batch": "Sec J",
+        "subSection": "Sec J1"
+      },
+      "10:00": {
+        "status": "free"
       },
       "11:00": {
         "status": "occupied",
@@ -7533,21 +7534,24 @@ export const WEEKLY_BATCH_SCHEDULES = {
         "roomId": "TB-102",
         "title": "Fundamentals of E. & E. Engineering Lab (EE1118)",
         "teacher": "Dr. Devika Kataria",
-        "facultyId": "fac-3"
+        "facultyId": "fac-3",
+        "subSection": "Sec J2"
+      },
+      {
+        "time": "09:00",
+        "roomId": "EB2-202",
+        "title": "Calculus and Differential Equations (AS1109)",
+        "teacher": "Ms. Shobha Mangal",
+        "facultyId": "fac-27",
+        "subSection": "Sec J1"
       },
       {
         "time": "10:00",
         "roomId": "TB-102",
         "title": "Fundamentals of E. & E. Engineering Lab (EE1118)",
         "teacher": "Dr. Devika Kataria",
-        "facultyId": "fac-3"
-      },
-      {
-        "time": "10:00",
-        "roomId": "EB2-202",
-        "title": "Calculus and Differential Equations (AS1109)",
-        "teacher": "Ms. Shobha Mangal",
-        "facultyId": "fac-27"
+        "facultyId": "fac-3",
+        "subSection": "Sec J2"
       },
       {
         "time": "11:00",
@@ -7817,16 +7821,78 @@ DAYS_OF_WEEK.forEach((day) => {
   });
 });
 
-// Tag concurrent Sec J / Sec A split lab/tutorial slots if present in base seed
+// Apply exact official 1st-Sem Sub-Section Split tags (both 2-hour FEEE lab hours + Calc tutorials)
+const EXACT_SUBSECTION_SPLITS = {
+  'Tuesday|TB-102|09:00|Sec A': 'Sec A2',
+  'Tuesday|TB-102|10:00|Sec A': 'Sec A2',
+  'Tuesday|EB1-101|10:00|Sec A': 'Sec A1',
+
+  'Tuesday|TB-102|15:00|Sec B': 'Sec B1',
+  'Tuesday|TB-102|16:00|Sec B': 'Sec B1',
+  'Tuesday|EB1-102|16:00|Sec B': 'Sec B2',
+  'Wednesday|TB-112|13:00|Sec B': 'Sec B2',
+  'Wednesday|TB-112|14:00|Sec B': 'Sec B2',
+  'Wednesday|EB1-102|14:00|Sec B': 'Sec B1',
+
+  'Monday|TB-102|15:00|Sec D': 'Sec D1',
+  'Monday|TB-102|16:00|Sec D': 'Sec D1',
+  'Monday|EB1-104|16:00|Sec D': 'Sec D2',
+  'Tuesday|TB-102|14:00|Sec D': 'Sec D2',
+  'Tuesday|TB-102|15:00|Sec D': 'Sec D2',
+  'Tuesday|EB1-104|15:00|Sec D': 'Sec D1',
+
+  'Tuesday|TB-102|13:00|Sec E': 'Sec E2',
+  'Tuesday|TB-102|14:00|Sec E': 'Sec E2',
+  'Tuesday|EB2-104|14:00|Sec E': 'Sec E1',
+
+  'Wednesday|TB-102|13:00|Sec F': 'Sec F2',
+  'Wednesday|TB-102|14:00|Sec F': 'Sec F2',
+  'Thursday|TB-112|13:00|Sec F': 'Sec F1',
+  'Thursday|TB-112|14:00|Sec F': 'Sec F1',
+  'Thursday|EB2-105|14:00|Sec F': 'Sec F2',
+
+  'Monday|TB-102|09:00|Sec G': 'Sec G1',
+  'Monday|TB-102|10:00|Sec G': 'Sec G1',
+  'Monday|EB2-106|10:00|Sec G': 'Sec G2',
+  'Friday|TB-112|13:00|Sec G': 'Sec G2',
+  'Friday|TB-112|14:00|Sec G': 'Sec G2',
+  'Friday|EB2-106|14:00|Sec G': 'Sec G1',
+
+  'Wednesday|TB-102|15:00|Sec H': 'Sec H2',
+  'Wednesday|TB-102|16:00|Sec H': 'Sec H2',
+  'Wednesday|EB2-205|16:00|Sec H': 'Sec H1',
+  'Friday|TB-112|10:00|Sec H': 'Sec H1',
+  'Friday|TB-112|11:00|Sec H': 'Sec H1',
+  'Friday|EB2-205|11:00|Sec H': 'Sec H2',
+
+  'Monday|TB-112|13:00|Sec I': 'Sec I1',
+  'Monday|TB-112|14:00|Sec I': 'Sec I1',
+  'Monday|EB2-204|14:00|Sec I': 'Sec I2',
+  'Thursday|TB-102|09:00|Sec I': 'Sec I2',
+  'Thursday|TB-102|10:00|Sec I': 'Sec I2',
+  'Thursday|EB2-204|10:00|Sec I': 'Sec I1',
+
+  'Wednesday|TB-102|09:00|Sec J': 'Sec J2',
+  'Wednesday|TB-102|10:00|Sec J': 'Sec J2',
+  'Wednesday|EB2-202|09:00|Sec J': 'Sec J1',
+  'Friday|TB-102|15:00|Sec J': 'Sec J1',
+  'Friday|TB-102|16:00|Sec J': 'Sec J1',
+  'Friday|EB2-202|16:00|Sec J': 'Sec J2'
+};
+
 DAYS_OF_WEEK.forEach((day) => {
   const dayRooms = INITIAL_WEEKLY_TIMETABLES[day] || {};
   TIME_SLOTS.forEach((ts) => {
     if (ts.id === '12:00') return;
-    // Detect multiple concurrent entries for the same Sec X
     const bySec = {};
     Object.entries(dayRooms).forEach(([roomId, sched]) => {
       const slot = sched?.[ts.id];
       if (slot && slot.status === 'occupied' && slot.batch) {
+        const key = `${day}|${roomId}|${ts.id}|${slot.batch}`;
+        if (EXACT_SUBSECTION_SPLITS[key]) {
+          slot.subSection = EXACT_SUBSECTION_SPLITS[key];
+          return;
+        }
         const m = slot.batch.match(/^Sec\s+([A-J])$/i);
         if (m) {
           const sec = `Sec ${m[1].toUpperCase()}`;
@@ -7847,6 +7913,16 @@ DAYS_OF_WEEK.forEach((day) => {
     });
   });
 });
+
+// Align Shobha Mangal's Wednesday Sec J tutorial time to 09:00 (eliminating 10:00 Sec F/Sec J overlap)
+const shobhaFac = INITIAL_FACULTY.find((f) => f.id === 'fac-27');
+if (shobhaFac?.assignedSlots?.Wednesday) {
+  shobhaFac.assignedSlots.Wednesday = shobhaFac.assignedSlots.Wednesday.map((s) =>
+    s.roomId === 'EB2-202' && s.time === '10:00' && s.batch === 'Sec J'
+      ? { ...s, time: '09:00', subSection: 'Sec J1' }
+      : s
+  );
+}
 
 // Merge Multi-Year & Elective Basket seed slots into INITIAL_WEEKLY_TIMETABLES and INITIAL_FACULTY
 MULTI_YEAR_SEED_SLOTS.forEach((item) => {

@@ -491,6 +491,22 @@ export function generateMasterTimetableSchedule({
     ? rawIntake
     : rawIntake.filter(c => (c.year || 'Year 1') === targetYear);
 
+  // Ensure any faculty introduced solely via Excel/custom intake exists in updatedFaculty
+  intakeList.forEach(c => {
+    if (c.teacher && !updatedFaculty.some(f => f.name.toLowerCase() === c.teacher.toLowerCase())) {
+      updatedFaculty.push({
+        id: `fac-custom-${c.teacher.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+        name: c.teacher,
+        shortCode: c.teacher.replace(/^(Dr\.|Prof\.|Mr\.|Ms\.)\s+/i, '').slice(0, 3).toUpperCase(),
+        department: 'Imported Intake',
+        onLeave: false,
+        blockedSlots: {},
+        assignedSlots: { Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [] }
+      });
+      facultyBlockedMap[c.teacher] = {};
+    }
+  });
+
   // Section home base rooms for Zero Walking Delay (1st, 2nd, 3rd Year):
   const SECTION_HOME_ROOMS = {
     'Sec A': 'EB1-101',

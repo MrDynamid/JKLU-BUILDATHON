@@ -371,11 +371,7 @@ const Y3_ABD = ['Y3-Sec A (CSE)', 'Y3-Sec B (CSE)', 'Y3-Sec D (CSAI)'].join(', '
 
 // Exact Seeded Multi-Year Slots (including 100% faithful transcription of the 4-Page 5th Semester PDF!)
 export const MULTI_YEAR_SEED_SLOTS = [
-  // --- Year 1 Sub-Section Lab Split Demo for Sec J ---
-  { day: 'Wednesday', time: '15:00', roomId: 'TB-106', title: 'Programming-1 Lab (CS1139)', courseCode: 'CS1139-L', teacher: 'Dr. Surbhi Chhabra', facultyId: 'fac-4', batch: 'Sec J', subSection: 'Sec J1', type: 'Lab' },
-  { day: 'Wednesday', time: '15:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118)', courseCode: 'EE1118-L', teacher: 'Dr. Devika Kataria', facultyId: 'fac-3', batch: 'Sec J', subSection: 'Sec J2', type: 'Lab' },
-  { day: 'Wednesday', time: '16:00', roomId: 'TB-106', title: 'Programming-1 Lab (CS1139)', courseCode: 'CS1139-L', teacher: 'Dr. Surbhi Chhabra', facultyId: 'fac-4', batch: 'Sec J', subSection: 'Sec J1', type: 'Lab' },
-  { day: 'Wednesday', time: '16:00', roomId: 'TB-102', title: 'Fundamentals of E. & E. Engineering Lab (EE1118)', courseCode: 'EE1118-L', teacher: 'Dr. Devika Kataria', facultyId: 'fac-3', batch: 'Sec J', subSection: 'Sec J2', type: 'Lab' },
+  // --- Year 1 Sec J uses official Wed 09-10 P-J2 + T-J1 & Fri 15-16 P-J1 + T-J2 splits in base seed ---
 
   // --- Year 2 Core Sample ---
   { day: 'Monday', time: '09:00', roomId: 'EB1-201', title: 'Operating Systems (CS2101)', courseCode: 'CS2101', teacher: 'Dr. Ritu Sharma', facultyId: 'fac-29', batch: 'Y2-CS-A', type: 'Lecture' },

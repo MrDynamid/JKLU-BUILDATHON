@@ -8,17 +8,21 @@ import {
   WEEKLY_BATCH_SCHEDULES,
   BATCH_SCHEDULES,
   TIME_SLOTS,
-  DAYS_OF_WEEK
+  DAYS_OF_WEEK,
+  DEFAULT_INTAKE_COURSES,
+  ELECTIVE_BASKETS
 } from './data/campusData';
 import {
   calculateContinuousFreeHours,
   calculateWalkingDelay,
   checkUnlockedViaLeave,
   parseNaturalLanguageQuery,
-  findOptimalRescheduleOption
+  findOptimalRescheduleOption,
+  generateMasterTimetableSchedule
 } from './utils/aiReasoning';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
+import { ExcelIntakePanel } from './components/ExcelIntakePanel';
 import { AiDrawer } from './components/AiDrawer';
 import { BookingModal } from './components/BookingModal';
 import { TimetableView } from './views/TimetableView';
@@ -68,7 +72,7 @@ export function App() {
   const [targetBatch, setTargetBatch] = useState('Sec J (EB2-202)');
 
   // Master Data State: Weekly Timetables (Monday through Friday)
-  const TIMETABLE_VERSION = 'v9_jklu_5th_sem_official';
+  const TIMETABLE_VERSION = 'v10_revised_2026_excel';
 
   const [weeklyTimetableState, setWeeklyTimetableState] = useState(() => {
     try {
@@ -224,25 +228,32 @@ export function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  // Sync tab switch with active role
+  // Sync tab switch with active role (enforcing strict Admin vs Faculty access)
   const handleTabChange = (tabId) => {
+    if (tabId === 'admin' && currentUser?.role !== 'admin') {
+      setActiveTab('excel-intake');
+      setActiveRole('professor');
+      return;
+    }
     setActiveTab(tabId);
     if (tabId === 'admin') {
       setActiveRole('admin');
-    } else {
+    } else if (currentUser?.role !== 'admin') {
       setActiveRole('professor');
     }
   };
 
   // Sync role switch with appropriate view
   const handleRoleChange = (role) => {
+    if (role === 'admin' && currentUser?.role !== 'admin') {
+      setActiveRole('professor');
+      return;
+    }
     setActiveRole(role);
     if (role === 'admin') {
       setActiveTab('admin');
-    } else {
-      if (activeTab === 'admin') {
-        setActiveTab('venues');
-      }
+    } else if (activeTab === 'admin') {
+      setActiveTab('home');
     }
   };
 
@@ -266,9 +277,14 @@ export function App() {
   };
 
   const handleOpenGenerator = () => {
-    setActiveRole('admin');
-    setAdminSubTab('generator');
-    setActiveTab('admin');
+    if (currentUser?.role === 'admin') {
+      setActiveRole('admin');
+      setAdminSubTab('generator');
+      setActiveTab('admin');
+    } else {
+      setActiveRole('professor');
+      setActiveTab('excel-intake');
+    }
   };
 
   const handleLogout = () => {
@@ -541,8 +557,7 @@ export function App() {
   // Calculate batch prior location to compute Zero Walking Delay for selectedDay
   const batchPriorLocation = useMemo(() => {
     if (!targetBatch || targetBatch === 'General' || targetBatch === 'None / General Workshop') return null;
-    const daySchedules = WEEKLY_BATCH_SCHEDULES[selectedDay] || WEEKLY_BATCH_SCHEDULES['Monday'];
-    const schedule = daySchedules?.[targetBatch];
+    const schedule = WEEKLY_BATCH_SCHEDULES[targetBatch]?.[selectedDay] || [];
     if (!schedule) return null;
 
     // Determine the hour prior to selectedTime
@@ -550,7 +565,9 @@ export function App() {
     const priorHourNum = hourNum - 1;
     const priorSlotId = `${priorHourNum.toString().padStart(2, '0')}:00`;
 
-    const priorSlot = schedule[priorSlotId];
+    const priorSlot = Array.isArray(schedule)
+      ? schedule.find((s) => s.time === priorSlotId)
+      : schedule?.[priorSlotId];
     if (priorSlot) {
       return {
         ...priorSlot,
@@ -1124,6 +1141,7 @@ export function App() {
         <Sidebar
           activeTab={activeTab}
           setActiveTab={handleTabChange}
+          userRole={currentUser?.role || 'professor'}
           facultyOnLeaveCount={facultyOnLeaveCount}
           pendingBookingsCount={pendingBookingsCount}
           freeVenuesCount={freeVenuesCount}
@@ -1194,7 +1212,86 @@ export function App() {
             />
           )}
 
-          {activeTab === 'admin' && (
+          {activeTab === 'excel-intake' && (
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/70">
+              <div className="max-w-6xl mx-auto space-y-5">
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">
+                      Excel Schedule Upload &amp; Personal Timetable Builder
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Download a template or upload your Excel/CSV workload sheet with unavailable hours to prepare a clash-free timetable.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleResetSchedule}
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+                  >
+                    Restore Official Timetable
+                  </button>
+                </div>
+
+                <ExcelIntakePanel
+                  onNotify={addToast}
+                  onApplyParsedIntake={({ courses, facultyOverrides = [], mode = 'replace', runGenerator = true, fileName }) => {
+                    const effectiveCourses = mode === 'replace' ? courses : [...courses, ...DEFAULT_INTAKE_COURSES];
+                    const overridesByLower = new Map(facultyOverrides.map((o) => [o.name.toLowerCase(), o]));
+                    const mergedFaculty = facultyList.map((f) => {
+                      const ov = overridesByLower.get(f.name.toLowerCase());
+                      if (!ov) return f;
+                      overridesByLower.delete(f.name.toLowerCase());
+                      const nextBlocked = { ...(f.blockedSlots || {}) };
+                      Object.entries(ov.blockedSlots || {}).forEach(([day, slots]) => {
+                        const uniq = Array.from(new Set([...(nextBlocked[day] || []), ...slots]));
+                        if (uniq.length) nextBlocked[day] = uniq;
+                      });
+                      return { ...f, shortCode: ov.shortCode || f.shortCode, blockedSlots: nextBlocked };
+                    });
+                    overridesByLower.forEach((ov, key) => {
+                      mergedFaculty.push({
+                        id: `fac-xl-${key.replace(/[^a-z0-9]/g, '')}`,
+                        name: ov.name,
+                        shortCode: ov.shortCode,
+                        department: 'Imported Intake',
+                        blockedSlots: ov.blockedSlots || {},
+                        assignedSlots: { Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [] },
+                        onLeave: false
+                      });
+                    });
+
+                    if (!runGenerator) {
+                      setFacultyList(mergedFaculty);
+                      addToast('Excel Intake Ready', `${courses.length} course blocks validated from ${fileName}. Click Generate to build schedule.`, 'success');
+                      return;
+                    }
+
+                    const result = generateMasterTimetableSchedule({
+                      coursesIntake: effectiveCourses,
+                      venues: VENUES,
+                      facultyList: mergedFaculty,
+                      electiveBaskets: mode === 'replace' ? [] : ELECTIVE_BASKETS,
+                      targetYear: 'all'
+                    });
+                    const firstFacName = facultyOverrides[0]?.name;
+                    const firstFac = result.facultyList.find((f) => firstFacName && f.name.toLowerCase() === firstFacName.toLowerCase());
+                    handleCommitGeneratedTimetable(result.weeklyTimetable, result.facultyList);
+                    if (firstFac) {
+                      setTimetableInitialFacultyId(firstFac.id);
+                    }
+                    addToast(
+                      'Timetable Prepared from Excel!',
+                      `${result.stats.totalScheduled} classes scheduled from ${fileName} with 0 clashes.`,
+                      'success'
+                    );
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'admin' && currentUser?.role === 'admin' && (
             <AdminGateView
               bookings={bookings}
               onApproveBooking={handleApproveBooking}

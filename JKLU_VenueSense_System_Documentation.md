@@ -82,7 +82,17 @@ Designed for institutional-scale academic operations across **1st, 2nd, and 3rd 
 - **Enrollment-Based Room Auto-Allocation:** `autoAllocateElectiveRoom()` and CP-SAT capacity constraints (`venue["capacity"] >= task["enrollment"]`) automatically route high-enrollment courses (e.g., 165-student `IDS` / `AI`) to the 200-seat `IET Amphitheatre` and smaller cohorts to 30–60-seat classrooms.
 - **Dual View Support:** In `TimetableView`, Year 3 schedules display the **Master Basket Mapping** (`Basket A: ASTAT [EB1-101] / MC [EB1-102]...`) by default, while the **Elective Combination Filter** allows filtering down to any individual student's specific elective choices.
 
-### 3.6 Venue Discovery, Leave Reallocation & Governance
+### 3.6 Excel / CSV Bulk Intake Parser & Sample Templates (`src/utils/excelIntakeParser.js`, `src/components/ExcelIntakePanel.jsx`)
+- **File Upload & SheetJS Parsing:** Supports `.xlsx`, `.xls`, and `.csv` uploads directly from both **Admin View** (`Admin & Generator`) and **Faculty View** (`Excel Schedule`).
+- **Expected Columns:** Tolerant header mapping for `Faculty Name`, `Faculty Code`, `Course Name`, `Course Code`, `Lecture Hours`, `Lab Hours`, `Assigned Sections`, `Sub-Section Split` (`1`/`2` or `Yes`/`No`), and `Unavailable Slots` (e.g., `Mon 09:00-11:00; Thu 15:00`).
+- **Validation & 3 Sample `.xlsx` Templates:** Row-level `Valid`, `Warning`, and `Error` badges validate missing fields, invalid hour values, and blocked windows before scheduling. Includes 3 ready-to-download `.xlsx` workbooks in `public/templates/` (`1st_Year_BTech_Faculty_Intake.xlsx`, `5th_Sem_CSE_CSAI_Intake.xlsx`, `Single_Faculty_Custom_Timetable.xlsx`).
+
+### 3.7 Role-Gated Authentication (`src/components/LoginPortal.jsx`, `src/components/Header.jsx`, `src/components/Sidebar.jsx`)
+- Replaces static demo buttons with realistic institutional `@jklu.edu.in` login validation (`type="email"`, deferred post-interaction error states) across two access levels:
+  - **Faculty View:** Workspace Overview, Campus Timetable (merged + `J1`/`J2` split toggle), **Excel Schedule** personal uploader, Find Venues, Faculty Load, and Faculty on Leave.
+  - **Admin View:** Unlocks `Admin & Generator` for approval queues, multi-faculty unavailable-slot blocking, and master timetable generation.
+
+### 3.8 Venue Discovery, Leave Reallocation & Governance
 - **Smart Venue Finder:** Natural language query parsing (capacity, display tech, power sockets, day, time, section across Y1–Y3) + continuous free hours + Zero Walking Delay ranking.
 - **Faculty on Leave & Class Exchange:** Marking a faculty member on leave immediately unlocks their classrooms for ad-hoc bookings; mutual section class exchange & AI optimal reschedule suggestions prevent student conflicts.
 - **Admin Gate:** Governance queue for approving single-day or permanent master timetable bookings.
@@ -115,6 +125,7 @@ npm run dev
 npm run build
 npm run lint
 
-# Run Python OR-Tools CP-SAT Master Solver
+# Run Python OR-Tools CP-SAT Master Solver (default or with uploaded sheet)
 python backend/timetable_solver.py
+python backend/timetable_solver.py --intake public/templates/1st_Year_BTech_Faculty_Intake.xlsx
 ```

@@ -78,7 +78,7 @@ export function DashboardHomeView({
             className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors shadow-2xs"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>Master Timetable Generator</span>
+            <span>{currentUser?.role === 'admin' ? 'Master Timetable Generator' : 'Upload Excel Schedule'}</span>
           </button>
 
           <button
@@ -166,18 +166,18 @@ export function DashboardHomeView({
 
         <button
           type="button"
-          onClick={() => onNavigateTab('admin')}
+          onClick={() => onNavigateTab(currentUser?.role === 'admin' ? 'admin' : 'excel-intake')}
           className="text-left p-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-300 shadow-2xs transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Pending Booking Approvals</span>
+            <span>{currentUser?.role === 'admin' ? 'Pending Booking Approvals' : 'Personal Excel Schedule'}</span>
             <ShieldCheck className="w-4 h-4 text-blue-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-1.5">
-            {pendingBookingsCount} Pending
+            {currentUser?.role === 'admin' ? `${pendingBookingsCount} Pending` : '3 Templates'}
           </div>
           <div className="text-[11px] text-blue-600 font-medium mt-1.5 flex items-center gap-1 group-hover:underline">
-            <span>Open Admin Gate</span>
+            <span>{currentUser?.role === 'admin' ? 'Open Admin Gate' : 'Upload Excel Sheet'}</span>
             <ArrowRight className="w-3 h-3" />
           </div>
         </button>
@@ -236,7 +236,7 @@ export function DashboardHomeView({
             onClick={onOpenGenerator}
             className="text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-1 self-start sm:self-auto"
           >
-            <span>Configure in Generator</span>
+            <span>{currentUser?.role === 'admin' ? 'Configure in Generator' : 'Upload Unavailable Hours via Excel'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
