@@ -133,13 +133,14 @@ export function TimetableView({
       return ['Year 2', 'Year 3', 'Year 4'].includes(selectedYear) ? YEAR3_TIME_SLOTS : TIME_SLOTS;
     }
     if (viewMode === 'faculty' && selectedFaculty) {
+      const targetName = selectedFaculty.name?.toLowerCase();
       const teachesAtNoon = DAYS_OF_WEEK.some((d) =>
         Object.values(weeklyTimetableState[d] || {}).some((roomSched) => {
           const s = roomSched?.['12:00'];
+          const names = (s?.teacher || '').toLowerCase().split('&').map((t) => t.trim());
           return (
             s?.status === 'occupied' &&
-            (s.facultyId === selectedFaculty.id ||
-              s.teacher?.toLowerCase() === selectedFaculty.name?.toLowerCase())
+            (s.facultyId === selectedFaculty.id || (targetName && names.includes(targetName)))
           );
         })
       );
@@ -171,23 +172,25 @@ export function TimetableView({
 
     if (viewMode === 'faculty') {
       if (!selectedFaculty) return matrix;
+      const targetName = selectedFaculty.name?.toLowerCase();
       DAYS_OF_WEEK.forEach((day) => {
         const dayRooms = weeklyTimetableState[day] || {};
         Object.entries(dayRooms).forEach(([roomId, roomSched]) => {
           Object.entries(roomSched).forEach(([timeId, slotData]) => {
             if (!slotData || slotData.status !== 'occupied' || slotData.isLunch) return;
+            const teacherNames = (slotData.teacher || '').toLowerCase().split('&').map((t) => t.trim());
             const match =
               slotData.facultyId === selectedFaculty.id ||
-              slotData.teacher?.toLowerCase() === selectedFaculty.name?.toLowerCase();
+              (targetName && teacherNames.includes(targetName));
             if (match) {
-              const facShort = getFacultyShortCode(selectedFaculty.name, facultyList);
+              const facShort = getFacultyShortCode(slotData.teacher || selectedFaculty.name, facultyList);
               const item = normalizeItem(
                 {
                   ...slotData,
                   roomId,
                   time: timeId,
                   day,
-                  teacher: selectedFaculty.name,
+                  teacher: slotData.teacher || selectedFaculty.name,
                   facultyId: selectedFaculty.id,
                   facultyShort: facShort,
                   onLeave: selectedFaculty.onLeave,

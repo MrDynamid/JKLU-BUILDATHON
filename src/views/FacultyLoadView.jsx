@@ -83,45 +83,59 @@ export function FacultyLoadView({
           const slot = roomSched?.[ts.id];
           if (!slot || slot.status !== 'occupied' || slot.isLunch) return;
 
-          const matchedFac =
-            facultyList.find((f) => f.id === slot.facultyId) ||
-            facultyList.find((f) => f.name?.toLowerCase() === (slot.teacher || '').toLowerCase());
-          if (!matchedFac) return;
+          const lowerTeacher = (slot.teacher || '').toLowerCase();
+          const teacherNames = lowerTeacher && !lowerTeacher.includes('coding mentor')
+            ? lowerTeacher.split('&').map((t) => t.trim()).filter(Boolean)
+            : [];
 
-          const rec = loadMap.get(matchedFac.id);
-          if (!rec) return;
+          const matchedFacultyList = [];
+          if (slot.facultyId) {
+            const byId = facultyList.find((f) => f.id === slot.facultyId);
+            if (byId) matchedFacultyList.push(byId);
+          }
+          teacherNames.forEach((tName) => {
+            const byName = facultyList.find((f) => f.name?.toLowerCase() === tName);
+            if (byName && !matchedFacultyList.some((x) => x.id === byName.id)) {
+              matchedFacultyList.push(byName);
+            }
+          });
+          if (matchedFacultyList.length === 0) return;
 
-          const dedupKey = `${day}|${ts.id}|${roomId}`;
-          if (rec.seenKeys.has(dedupKey)) return;
-          rec.seenKeys.add(dedupKey);
-
-          rec.totalHours += 1;
-          rec.dailySlotsMap[day].add(ts.id);
           const lowerTitle = (slot.title || '').toLowerCase();
           const isLab = slot.type === 'Lab' || lowerTitle.includes('lab') || lowerTitle.includes('coding hours');
           const isElective = slot.type === 'Elective' || Boolean(slot.basketId);
-
-          if (isLab) {
-            rec.labHours += 1;
-          } else {
-            rec.lectureHours += 1;
-          }
-          if (isElective) {
-            rec.electiveHours += 1;
-          }
-
-          if (slot.subSection) {
-            rec.sectionsSet.add(slot.subSection);
-          } else if (slot.batch) {
-            slot.batch.split(',').forEach((b) => {
-              const clean = b.trim();
-              if (clean && clean !== 'General') rec.sectionsSet.add(clean);
-            });
-          }
-
           const short = getSubjectShortCode(slot.title, slot.courseCode);
           const full = getFullCourseName(slot.title, slot.courseCode);
-          if (short) rec.coursesMap.set(short, full);
+          const dedupKey = `${day}|${ts.id}|${roomId}`;
+
+          matchedFacultyList.forEach((matchedFac) => {
+            const rec = loadMap.get(matchedFac.id);
+            if (!rec || rec.seenKeys.has(dedupKey)) return;
+            rec.seenKeys.add(dedupKey);
+
+            rec.totalHours += 1;
+            rec.dailySlotsMap[day].add(ts.id);
+
+            if (isLab) {
+              rec.labHours += 1;
+            } else {
+              rec.lectureHours += 1;
+            }
+            if (isElective) {
+              rec.electiveHours += 1;
+            }
+
+            if (slot.subSection) {
+              rec.sectionsSet.add(slot.subSection);
+            } else if (slot.batch) {
+              slot.batch.split(',').forEach((b) => {
+                const clean = b.trim();
+                if (clean && clean !== 'General') rec.sectionsSet.add(clean);
+              });
+            }
+
+            if (short) rec.coursesMap.set(short, full);
+          });
         });
       });
     });
