@@ -111,19 +111,19 @@ export function LoginPortal({ onLogin }) {
   };
 
   return (
-    <div className="relative min-h-dvh w-full overflow-x-hidden flex flex-col justify-between bg-slate-50 font-sans text-slate-900">
-      {/* Soft Light Institutional Backdrop */}
+    <div className="relative min-h-dvh w-full overflow-x-hidden flex flex-col justify-between bg-slate-100 font-sans text-slate-900">
+      {/* JKLU Campus Background Image with Light Translucent Wash */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <img
           src={campusBg}
           alt=""
-          className="w-full h-full object-cover object-center opacity-15"
+          className="w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-white/95 via-slate-50/90 to-blue-50/85" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/45 to-slate-100/65" />
       </div>
 
       {/* Top Header Bar */}
-      <header className="relative z-10 w-full px-4 py-3 sm:px-12 sm:py-4 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+      <header className="relative z-10 w-full px-4 py-3 sm:px-12 sm:py-4 border-b border-white/70 bg-white/85 backdrop-blur-md">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-xs sm:text-sm shadow-xs shrink-0">
@@ -150,7 +150,7 @@ export function LoginPortal({ onLogin }) {
       {/* Main Content (Login card first on mobile, side-by-side on desktop) */}
       <main className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-10 py-5 sm:py-10 flex-1 flex flex-col lg:flex-row items-stretch lg:items-center justify-center lg:justify-between gap-6 sm:gap-8 lg:gap-16">
         {/* Overview Column */}
-        <div className="order-2 lg:order-1 flex-1 max-w-xl mx-auto lg:mx-0 w-full text-left space-y-3.5 sm:space-y-5">
+        <div className="order-2 lg:order-1 flex-1 max-w-xl mx-auto lg:mx-0 w-full text-left space-y-3.5 sm:space-y-5 bg-white/85 backdrop-blur-md rounded-2xl border border-white/90 p-5 sm:p-7 shadow-lg">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[11px] sm:text-xs font-semibold text-blue-800">
             <span>Unified Campus Scheduling &amp; Venue Allocation</span>
           </div>
@@ -187,7 +187,7 @@ export function LoginPortal({ onLogin }) {
 
         {/* Login Card (Renders above fold on mobile) */}
         <div className="order-1 lg:order-2 w-full max-w-[430px] mx-auto lg:mx-0 shrink-0">
-          <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-8 text-slate-800">
+          <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-white/90 p-5 sm:p-8 text-slate-800">
             <div className="mb-4 sm:mb-5">
               <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
                 Institutional Sign In
