@@ -1097,6 +1097,15 @@ export function generateMasterTimetableSchedule({
 
   const zeroWalkScore = totalScheduled > 0 ? Math.round((zeroWalkClustered / totalScheduled) * 100) : 100;
 
+  // Sort every faculty member's daily slots strictly chronologically (09:00 -> 16:00)
+  updatedFaculty.forEach((f) => {
+    days.forEach((d) => {
+      if (Array.isArray(f.assignedSlots?.[d])) {
+        f.assignedSlots[d].sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+      }
+    });
+  });
+
   // Audit fatigue metrics across all faculty (max daily load & max consecutive streak)
   let maxDailyFacultyHours = 0;
   let maxConsecutiveFacultyHours = 0;

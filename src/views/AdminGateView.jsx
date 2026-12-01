@@ -30,6 +30,7 @@ import confetti from 'canvas-confetti';
 import { generateMasterTimetableSchedule } from '../utils/schedulingEngine.js';
 import {
   TIME_SLOTS,
+  YEAR3_TIME_SLOTS,
   DAYS_OF_WEEK,
   DEFAULT_INTAKE_COURSES,
   ALL_SECTIONS_LIST,
@@ -338,13 +339,15 @@ export function AdminGateView({
   // Section Timetable Helper for Draft Preview (supports multi-year, sub-sections, & elective baskets)
   const getSectionSchedule = (day, section) => {
     if (!generatedDraft?.weeklyTimetable?.[day]) return [];
-    return TIME_SLOTS.map(ts => {
-      if (ts.id === '12:00') {
+    const isSeniorSection = /^Y[234]-/i.test(section || '');
+    const slotList = isSeniorSection ? YEAR3_TIME_SLOTS : TIME_SLOTS;
+    return slotList.map(ts => {
+      if (ts.isLunch) {
         return {
           timeSlot: ts.id,
           timeLabel: ts.label,
           type: 'lunch',
-          title: 'Lunch Break (12:00 – 1:00 PM)',
+          title: isSeniorSection ? 'Lunch Break (1:00 – 2:00 PM)' : 'Lunch Break (12:00 – 1:00 PM)',
           room: 'Campus Wide',
           teacher: ''
         };
@@ -1391,15 +1394,15 @@ export function AdminGateView({
                                 <div className="text-[10px] text-zinc-400 font-normal">{v.building} · {v.capacity}s</div>
                               </td>
                               {TIME_SLOTS.map(ts => {
-                                if (ts.id === '12:00') {
+                                const slot = generatedDraft.weeklyTimetable[previewDay]?.[v.id]?.[ts.id];
+                                const isOccupied = slot && slot.status === 'occupied';
+                                if (ts.id === '12:00' && !isOccupied) {
                                   return (
                                     <td key={ts.id} className="py-1 px-1 text-center bg-amber-50/30 border-r border-zinc-100 text-[10px] font-bold text-amber-800">
                                       Lunch
                                     </td>
                                   );
                                 }
-                                const slot = generatedDraft.weeklyTimetable[previewDay]?.[v.id]?.[ts.id];
-                                const isOccupied = slot && slot.status === 'occupied';
 
                                 return (
                                   <td key={ts.id} className="py-1.5 px-2 border-r border-zinc-100 last:border-r-0 text-[10px]">
@@ -1447,7 +1450,9 @@ export function AdminGateView({
                     {/* Faculty Weekly Slots */}
                     <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
                       {DAYS_OF_WEEK.map(day => {
-                        const daySlots = facultyAssignedWeekly[day] || [];
+                        const daySlots = [...(facultyAssignedWeekly[day] || [])].sort((a, b) =>
+                          String(a.time || '').localeCompare(String(b.time || ''))
+                        );
                         return (
                           <div key={day} className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-2.5 space-y-2">
                             <div className="flex items-center justify-between border-b border-zinc-200 pb-1.5">

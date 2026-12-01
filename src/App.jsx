@@ -411,6 +411,7 @@ export function App() {
             isRescheduled: true,
             isPermanentMasterChange: isPermanent
           });
+          assigned[targetDay].sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
           return { ...f, assignedSlots: assigned };
         }
         return f;

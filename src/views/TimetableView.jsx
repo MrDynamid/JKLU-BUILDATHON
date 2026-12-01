@@ -52,19 +52,26 @@ export function TimetableView({
   navTrigger,
   onOpenExchangeModal
 }) {
-  const [viewMode, setViewMode] = useState('batch'); // 'batch' | 'faculty' | 'room'
-  const [selectedYear, setSelectedYear] = useState('Year 1'); // 'Year 1' | 'Year 2' | 'Year 3' | 'Year 4'
-  const [selectedBatch, setSelectedBatch] = useState(propBatch || 'Sec J');
-  const [selectedFacultyId, setSelectedFacultyId] = useState(propFacultyId || facultyList[0]?.id || 'fac-1');
+  const initialBatch = navTrigger?.batch || propBatch || 'Sec J';
+  const initialFaculty = navTrigger?.facultyId || propFacultyId || facultyList[0]?.id || 'fac-1';
+  const [viewMode, setViewMode] = useState(() =>
+    (navTrigger?.facultyId || (!navTrigger?.batch && !propBatch && propFacultyId)) ? 'faculty' : 'batch'
+  ); // 'batch' | 'faculty' | 'room'
+  const [selectedYear, setSelectedYear] = useState(() => getSectionYear(initialBatch)); // 'Year 1' | 'Year 2' | 'Year 3' | 'Year 4'
+  const [selectedBatch, setSelectedBatch] = useState(initialBatch);
+  const [selectedFacultyId, setSelectedFacultyId] = useState(initialFaculty);
   const [selectedRoomId, setSelectedRoomId] = useState('EB2-202');
   const [subSectionMode, setSubSectionMode] = useState('merged'); // 'merged' | 'split'
   const [activeSubTab, setActiveSubTab] = useState(0); // 0 -> sub1, 1 -> sub2, 'both' -> 2 stacked/print pages
-  const [selectedElectives, setSelectedElectives] = useState({
+  const [selectedElectives, setSelectedElectives] = useState(() => ({
     'Basket A': 'all',
     'Basket B': 'all',
     'Basket C': 'all',
-    'Basket D': 'all'
-  });
+    'Basket D': 'all',
+    ...(navTrigger?.electiveFilter?.basketId && navTrigger?.electiveFilter?.courseCode
+      ? { [navTrigger.electiveFilter.basketId]: navTrigger.electiveFilter.courseCode }
+      : {})
+  }));
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [mobileDay, setMobileDay] = useState('Monday');
   const [mobileShowFullGrid, setMobileShowFullGrid] = useState(false);
@@ -103,11 +110,13 @@ export function TimetableView({
     return ALL_SECTIONS_BY_YEAR[selectedYear] || ALL_SECTIONS_BY_YEAR['Year 1'];
   }, [selectedYear]);
 
-  useEffect(() => {
-    if (!availableBatches.includes(selectedBatch)) {
-      setSelectedBatch(availableBatches[0]);
+  const handleYearChange = (nextYear) => {
+    setSelectedYear(nextYear);
+    const nextBatches = ALL_SECTIONS_BY_YEAR[nextYear] || ALL_SECTIONS_BY_YEAR['Year 1'];
+    if (!nextBatches.includes(selectedBatch)) {
+      setSelectedBatch(nextBatches[0]);
     }
-  }, [availableBatches, selectedBatch]);
+  };
 
   const subSections = useMemo(() => getSubSections(selectedBatch), [selectedBatch]);
 
@@ -903,7 +912,7 @@ export function TimetableView({
             <>
               <CustomSelect
                 value={selectedYear}
-                onChange={setSelectedYear}
+                onChange={handleYearChange}
                 options={ACADEMIC_YEARS.map((y) => ({ value: y.id, label: y.id }))}
                 buttonClassName="bg-indigo-50/70 border-indigo-200 text-indigo-900 py-1 font-bold"
               />

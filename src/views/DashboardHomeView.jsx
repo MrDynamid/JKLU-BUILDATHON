@@ -215,7 +215,7 @@ export function DashboardHomeView({
             <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
           </div>
           <div className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
-            {currentUser?.role === 'admin' ? `${pendingBookingsCount} Pending` : '3 Templates'}
+            {currentUser?.role === 'admin' ? `${pendingBookingsCount} Pending` : '4 Templates'}
           </div>
           <div className="text-[11px] text-blue-600 font-semibold mt-1 flex items-center gap-1 group-hover:underline">
             <span>{currentUser?.role === 'admin' ? 'Open Admin Gate' : 'Upload Excel Sheet'}</span>
