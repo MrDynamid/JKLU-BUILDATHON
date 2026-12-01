@@ -640,9 +640,9 @@ export const SAMPLE_TEMPLATE_CATALOG = [
         'Course Name': 'Applied Physics',
         'Course Code': 'AS1108',
         'Lecture Hours': 3,
-        'Lab Hours': 2,
+        'Lab Hours': 0,
         'Assigned Sections': 'Sec F, Sec J',
-        'Sub-Section Split': '2',
+        'Sub-Section Split': '1',
         'Unavailable Slots': 'Fri 09:00-11:00'
       },
       {

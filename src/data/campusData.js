@@ -7782,8 +7782,9 @@ export const DEFAULT_INTAKE_COURSES = [
   { id: 'c-as1109-2', code: 'AS1109', title: 'Calculus and Differential Equations', type: 'theory', teacher: 'Dr. Manushi Gupta', sections: ['Sec B'], hoursPerWeek: 4, group: 'Common' },
   { id: 'c-as1109-3', code: 'AS1109', title: 'Calculus and Differential Equations', type: 'theory', teacher: 'Dr. Anshu Yadav', sections: ['Sec C', 'Sec G'], hoursPerWeek: 4, group: 'Common' },
   { id: 'c-as1109-4', code: 'AS1109', title: 'Calculus and Differential Equations', type: 'theory', teacher: 'Dr. Sushant Pokhriyal', sections: ['Sec D', 'Sec E'], hoursPerWeek: 4, group: 'Common' },
-  { id: 'c-as1109-5', code: 'AS1109', title: 'Calculus and Differential Equations', type: 'theory', teacher: 'Ms. Shobha Mangal', sections: ['Sec F', 'Sec I', 'Sec J'], hoursPerWeek: 4, group: 'Common' },
+  { id: 'c-as1109-5', code: 'AS1109', title: 'Calculus and Differential Equations', type: 'theory', teacher: 'Ms. Shobha Mangal', sections: ['Sec F', 'Sec J'], hoursPerWeek: 4, group: 'Common' },
   { id: 'c-as1109-6', code: 'AS1109', title: 'Calculus and Differential Equations', type: 'theory', teacher: 'DR. SUPRITA TALNIKAR', sections: ['Sec H'], hoursPerWeek: 4, group: 'Common' },
+  { id: 'c-as1109-7', code: 'AS1109', title: 'Calculus and Differential Equations', type: 'theory', teacher: 'Dr. Rabia Kamra', sections: ['Sec I'], hoursPerWeek: 4, group: 'Common' },
 
   // Fundamentals of Prof. Communication (3 hrs)
   { id: 'c-cc1110-1', code: 'CC1110', title: 'Fundamentals of Prof. Communication', type: 'theory', teacher: 'Mr. Vishwajeet Sehwag', sections: ['Sec A', 'Sec B', 'Sec C', 'Sec D', 'Sec E'], hoursPerWeek: 3, group: 'Group 1' },
@@ -7797,8 +7798,6 @@ export const DEFAULT_INTAKE_COURSES = [
   // --- GROUP 2 EXCLUSIVE: Sec F to Sec J (Applied Physics & IKS) ---
   { id: 'c-as1108-1', code: 'AS1108', title: 'Applied Physics', type: 'theory', teacher: 'Dr. Abhinav Kumar Khorwal', sections: ['Sec F', 'Sec G', 'Sec J'], hoursPerWeek: 3, group: 'Group 2' },
   { id: 'c-as1108-2', code: 'AS1108', title: 'Applied Physics', type: 'theory', teacher: 'Dr. Krishna Chaitanya Solasa', sections: ['Sec H', 'Sec I'], hoursPerWeek: 3, group: 'Group 2' },
-  { id: 'c-as1108-l1', code: 'AS1108-L', title: 'Applied Physics Lab', type: 'lab', teacher: 'Dr. Abhinav Kumar Khorwal', sections: ['Sec F', 'Sec G', 'Sec J'], hoursPerWeek: 2, venue: 'TB-102', group: 'Group 2' },
-  { id: 'c-as1108-l2', code: 'AS1108-L', title: 'Applied Physics Lab', type: 'lab', teacher: 'Dr. Krishna Chaitanya Solasa', sections: ['Sec H', 'Sec I'], hoursPerWeek: 2, venue: 'TB-102', group: 'Group 2' },
   { id: 'c-il1107-1', code: 'IL1107', title: 'Intro to Indian Knowledge Systems', type: 'theory', teacher: 'Mr. Aman Mishra', sections: ['Sec F', 'Sec G', 'Sec H', 'Sec J'], hoursPerWeek: 2, group: 'Group 2' },
   { id: 'c-il1107-2', code: 'IL1107', title: 'Intro to Indian Knowledge Systems', type: 'theory', teacher: 'Dr. Nitya Pawar', sections: ['Sec I'], hoursPerWeek: 2, group: 'Group 2' }
 ];

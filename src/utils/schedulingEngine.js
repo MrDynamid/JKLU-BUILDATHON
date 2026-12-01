@@ -1046,7 +1046,7 @@ export function generateMasterTimetableSchedule({
               subSection: subSec,
               hours: courseItem.hoursPerWeek,
               isSenior,
-              preferredVenue: courseItem.venue || (courseItem.code.includes('EE') ? 'TB-112' : courseItem.code.includes('AS') ? 'TB-102' : 'TB-106')
+              preferredVenue: courseItem.venue || (courseItem.code.includes('EE') ? 'TB-112' : 'TB-106')
             });
           });
         } else {
@@ -1059,7 +1059,7 @@ export function generateMasterTimetableSchedule({
             subSection: null,
             hours: courseItem.hoursPerWeek,
             isSenior,
-            preferredVenue: courseItem.venue || (courseItem.code.includes('EE') ? 'TB-112' : courseItem.code.includes('AS') ? 'TB-102' : 'TB-106')
+            preferredVenue: courseItem.venue || (courseItem.code.includes('EE') ? 'TB-112' : 'TB-106')
           });
         }
       });

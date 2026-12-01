@@ -90,7 +90,6 @@ export const COURSE_SHORT_CODES = {
   CS1139: { short: 'PROG1', full: 'Programming-1' },
   'CS1139-L': { short: 'PCL', full: 'Programming Lab (CS1139)' },
   AS1108: { short: 'APHY', full: 'Applied Physics' },
-  'AS1108-L': { short: 'APHY-L', full: 'Applied Physics Lab' },
   AS1109: { short: 'CALC', full: 'Calculus & Differential Equations' },
   EE1118: { short: 'FEEE', full: 'Fundamentals of E. & E. Engineering' },
   'EE1118-L': { short: 'FEEE-L', full: 'Fundamentals of E. & E. Engineering Lab' },
@@ -302,7 +301,6 @@ export function getSubjectShortCode(title = '', explicitCode = '') {
   if (lower.includes('lab') || lower.includes('(p)')) {
     if (code === 'CS1139' || code === 'CS1139-L' || lower.includes('programming')) return 'PCL';
     if (code === 'EE1118' || code === 'EE1118-L' || lower.includes('e. & e.') || lower.includes('ee ')) return 'FEEE-L';
-    if (code === 'AS1108' || code === 'AS1108-L' || lower.includes('physics')) return 'APHY-L';
     if (code === 'CS1131' || code === 'CS1131-L' || lower.includes('data structure and algorithm')) return 'DSA-L';
     if (code === 'CS1133' || code === 'CS1133-L' || lower.includes('database')) return 'DBMS-L';
     if (code === 'CS1134' || code === 'CS1134-L' || lower.includes('computer organization')) return 'COA-L';
