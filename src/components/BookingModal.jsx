@@ -381,7 +381,7 @@ export function BookingModal({
             </label>
             <input
               type="text"
-              placeholder="e.g. Operating Systems Lab Session / AI Workshop"
+              placeholder="e.g. Operating Systems Lab Session / Robotics Workshop"
               value={customNote}
               onChange={(e) => setCustomNote(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 focus:border-zinc-900 focus:outline-hidden"

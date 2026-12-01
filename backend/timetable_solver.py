@@ -21,9 +21,12 @@ from ortools.sat.python import cp_model
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 TIME_SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"]  # 12:00 lunch excluded
+MAX_DAILY_FACULTY_HOURS = 4
+MAX_CONSECUTIVE_FACULTY_HOURS = 2
 
 VENUES = [
     {"id": "EB1-002", "name": "Classroom EB1-002", "building": "EB1", "floor": 0, "type": "Classroom", "capacity": 30},
+    {"id": "EB1-007", "name": "Classroom EB1-007", "building": "EB1", "floor": 0, "type": "Classroom", "capacity": 60},
     {"id": "EB1-101", "name": "Classroom EB1-101", "building": "EB1", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB1-102", "name": "Classroom EB1-102", "building": "EB1", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB1-103", "name": "Classroom EB1-103", "building": "EB1", "floor": 1, "type": "Classroom", "capacity": 60},
@@ -31,6 +34,9 @@ VENUES = [
     {"id": "EB1-201", "name": "Classroom EB1-201", "building": "EB1", "floor": 2, "type": "Classroom", "capacity": 60},
     {"id": "EB1-202", "name": "Classroom EB1-202", "building": "EB1", "floor": 2, "type": "Classroom", "capacity": 60},
     {"id": "EB1-203", "name": "Classroom EB1-203", "building": "EB1", "floor": 2, "type": "Classroom", "capacity": 60},
+    {"id": "EB1-204", "name": "Classroom EB1-204", "building": "EB1", "floor": 2, "type": "Classroom", "capacity": 60},
+    {"id": "EB2-004", "name": "Classroom EB2-004", "building": "EB2", "floor": 0, "type": "Classroom", "capacity": 60},
+    {"id": "EB2-101", "name": "Classroom EB2-101", "building": "EB2", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB2-104", "name": "Classroom EB2-104", "building": "EB2", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB2-105", "name": "Classroom EB2-105", "building": "EB2", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "EB2-106", "name": "Classroom EB2-106", "building": "EB2", "floor": 1, "type": "Classroom", "capacity": 60},
@@ -38,15 +44,18 @@ VENUES = [
     {"id": "EB2-204", "name": "Classroom EB2-204", "building": "EB2", "floor": 2, "type": "Classroom", "capacity": 60},
     {"id": "EB2-205", "name": "Classroom EB2-205", "building": "EB2", "floor": 2, "type": "Classroom", "capacity": 60},
     {"id": "EB2-206", "name": "Classroom EB2-206", "building": "EB2", "floor": 2, "type": "Classroom", "capacity": 60},
+    {"id": "EB2-207", "name": "Classroom EB2-207", "building": "EB2", "floor": 2, "type": "Classroom", "capacity": 60},
     {"id": "EB2-301", "name": "Classroom EB2-301", "building": "EB2", "floor": 3, "type": "Classroom", "capacity": 60},
     {"id": "EB2-302", "name": "Classroom EB2-302", "building": "EB2", "floor": 3, "type": "Classroom", "capacity": 60},
     {"id": "EB2-303", "name": "Classroom EB2-303", "building": "EB2", "floor": 3, "type": "Classroom", "capacity": 60},
-    {"id": "EB2-004", "name": "Classroom EB2-004", "building": "EB2", "floor": 0, "type": "Classroom", "capacity": 60},
-    {"id": "EB2-101", "name": "Classroom EB2-101", "building": "EB2", "floor": 1, "type": "Classroom", "capacity": 60},
+    {"id": "LRC002", "name": "LRC-002 Lab", "building": "LRC", "floor": 0, "type": "Computer Lab", "capacity": 45},
+    {"id": "LRC007", "name": "LRC-007 Lab", "building": "LRC", "floor": 0, "type": "Computer Lab", "capacity": 45},
     {"id": "TB-102", "name": "EE / Comp Lab", "building": "TB", "floor": 1, "type": "Hardware Lab", "capacity": 30},
     {"id": "TB-104", "name": "Classroom TB-104", "building": "TB", "floor": 1, "type": "Classroom", "capacity": 60},
     {"id": "TB-105", "name": "Computer Lab TB-105", "building": "TB", "floor": 1, "type": "Computer Lab", "capacity": 60},
     {"id": "TB-106", "name": "Programming Lab", "building": "TB", "floor": 1, "type": "Computer Lab", "capacity": 70},
+    {"id": "TB-107", "name": "Classroom TB-107", "building": "TB", "floor": 1, "type": "Classroom", "capacity": 60},
+    {"id": "TB-108", "name": "Computer Lab TB-108", "building": "TB", "floor": 1, "type": "Computer Lab", "capacity": 60},
     {"id": "TB-109", "name": "Big Data Lab TB-109", "building": "TB", "floor": 1, "type": "Computer Lab", "capacity": 60},
     {"id": "TB-110", "name": "Tutorial Room TB-110", "building": "TB", "floor": 1, "type": "Classroom", "capacity": 40},
     {"id": "TB-112", "name": "Hardware / EE Lab", "building": "TB", "floor": 1, "type": "Hardware Lab", "capacity": 60},
@@ -85,8 +94,9 @@ DEFAULT_FACULTY_BLOCKED_SLOTS = {
 
 DEFAULT_INTAKE = [
     # 1st Year Core + Split Sub-Section Labs
-    {"code": "CS1139", "short": "PROG1", "title": "Programming-1", "type": "theory", "teacher": "Dr. Amar Nath Patra", "sections": ["Sec A", "Sec B", "Sec I", "Sec J"], "hours": 3, "enrollment": 60},
-    {"code": "CS1139-L", "short": "PCL", "title": "Programming Lab", "type": "lab", "teacher": "Dr. Amar Nath Patra", "sections": ["Sec A", "Sec J"], "hours": 2, "split_subsections": True, "enrollment": 30},
+    {"code": "CS1139", "short": "PROG1", "title": "Programming-1", "type": "theory", "teacher": "Dr. Amar Nath Patra", "sections": ["Sec A", "Sec I"], "hours": 3, "enrollment": 60},
+    {"code": "CS1139-L", "short": "PCL", "title": "Programming Lab", "type": "lab", "teacher": "Dr. Amar Nath Patra", "sections": ["Sec A", "Sec I"], "hours": 2, "split_subsections": True, "enrollment": 30},
+    {"code": "CS1139", "short": "PROG1", "title": "Programming-1", "type": "theory", "teacher": "Dr. Surbhi Chhabra", "sections": ["Sec B", "Sec J"], "hours": 3, "enrollment": 60},
     {"code": "EE1118", "short": "FEEE", "title": "EE Engineering", "type": "theory", "teacher": "Dr. Rashmi Kushwaha", "sections": ["Sec A", "Sec C", "Sec E"], "hours": 3, "enrollment": 60},
     {"code": "EE1118-L", "short": "FEEE-L", "title": "EE Lab", "type": "lab", "teacher": "Dr. Devika Kataria", "sections": ["Sec J"], "hours": 2, "split_subsections": True, "enrollment": 30},
     {"code": "MA1101", "short": "CALC", "title": "Applied Math", "type": "theory", "teacher": "Prof. Devendra Bhavsar", "sections": ["Sec B", "Sec D", "Sec F"], "hours": 3, "enrollment": 60},
@@ -101,6 +111,8 @@ DEFAULT_INTAKE = [
     {"code": "MA3101-T", "short": "DM-T", "title": "Discrete Mathematics Tutorial", "type": "theory", "teacher": "DR. SUPRITA TALNIKAR", "sections": ["Y3-Sec A (CSE)", "Y3-Sec B (CSE)"], "hours": 1, "split_subsections": True, "enrollment": 30},
     {"code": "AI3101", "short": "DL", "title": "Deep Learning", "type": "theory", "teacher": "Dr. Akshat Agarwal", "sections": ["Y3-Sec C (CSAI)"], "hours": 3, "enrollment": 60},
     {"code": "AI3102", "short": "AI", "title": "Artificial Intelligence", "type": "theory", "teacher": "Dr. Akshat Agarwal", "sections": ["Y3-Sec A (CSE)", "Y3-Sec B (CSE)", "Y3-Sec D (CSAI)"], "hours": 3, "enrollment": 180},
+    # 4th Year (7th Sem Sample Core)
+    {"code": "CS4102", "short": "DIST", "title": "Distributed Systems", "type": "theory", "teacher": "Dr. Deepika Prakash", "sections": ["Y4-Sec A (CSE)", "Y4-Sec B (CSAI)"], "hours": 3, "enrollment": 60},
 ]
 
 DEFAULT_ELECTIVE_BASKETS = [
@@ -274,11 +286,16 @@ def solve_timetable(
                 if venue_slot_vars:
                     model.Add(sum(venue_slot_vars) <= 1)
 
-    # Constraint 3: No teacher clash
+    # Constraint 3: No teacher clash + Strict Faculty Fatigue Limits
+    # - Max 1 class at any time slot across all years/sections
+    # - Max 4 total teaching hours per day (2-hr lab = 2 hrs toward daily cap)
+    # - Max 2 consecutive teaching hours per day (no 3 adjacent clock hours)
+    slot_hours = [int(t.split(":")[0]) for t in TIME_SLOTS]
     teachers = sorted(set(t["teacher"] for t in tasks))
     for teacher in teachers:
         teacher_tasks = [i for i in range(num_tasks) if tasks[i]["teacher"] == teacher]
         for d in range(num_days):
+            day_hour_exprs = {}
             for s in range(num_slots):
                 teacher_slot_vars = [
                     x[(i, v, d, s)]
@@ -288,6 +305,21 @@ def solve_timetable(
                 ]
                 if teacher_slot_vars:
                     model.Add(sum(teacher_slot_vars) <= 1)
+                    day_hour_exprs[slot_hours[s]] = sum(teacher_slot_vars)
+
+            # Daily Cap: <= 4 hours/day
+            if day_hour_exprs:
+                model.Add(sum(day_hour_exprs.values()) <= MAX_DAILY_FACULTY_HOURS)
+
+            # Consecutive Cap: <= 2 consecutive clock hours (forbid any h, h+1, h+2 triple)
+            for h_start in range(9, 15):
+                window_terms = [
+                    day_hour_exprs[h]
+                    for h in (h_start, h_start + 1, h_start + 2)
+                    if h in day_hour_exprs
+                ]
+                if len(window_terms) >= 3:
+                    model.Add(sum(window_terms) <= MAX_CONSECUTIVE_FACULTY_HOURS)
 
     # Constraint 4: Sub-section & Section clash-freedom
     # A sub-section (e.g. Sec J1) cannot attend two classes at once:
@@ -368,6 +400,37 @@ def solve_timetable(
             if day_vars:
                 model.Add(sum(day_vars) <= 1)
 
+    # Constraint 7: Symmetry-breaking across identical course hours / basket hours
+    # Order hour 0 < hour 1 < hour 2 by global slot index (d * num_slots + s)
+    # without restricting any valid schedule (cuts duplicate permutations).
+    course_task_groups = {}
+    for i in range(num_tasks):
+        t = tasks[i]
+        if not t["is_elective"]:
+            key = (t["code"], t["section"], t["sub_section"])
+            course_task_groups.setdefault(key, []).append(i)
+    for key, t_ids in course_task_groups.items():
+        if len(t_ids) <= 1:
+            continue
+        t_ids.sort(key=lambda idx: tasks[idx]["hour"])
+        for k in range(len(t_ids) - 1):
+            t1, t2 = t_ids[k], t_ids[k + 1]
+            pos1 = sum((d * num_slots + s) * x[(t1, v, d, s)] for v in range(num_venues) for d in range(num_days) for s in range(num_slots) if (t1, v, d, s) in x)
+            pos2 = sum((d * num_slots + s) * x[(t2, v, d, s)] for v in range(num_venues) for d in range(num_days) for s in range(num_slots) if (t2, v, d, s) in x)
+            model.Add(pos1 < pos2)
+
+    for b in elective_baskets:
+        b_id = b["id"]
+        b_hours = b.get("hours", 3)
+        for h in range(b_hours - 1):
+            g1 = basket_hour_groups.get((b_id, h), [])
+            g2 = basket_hour_groups.get((b_id, h + 1), [])
+            if g1 and g2:
+                r1, r2 = g1[0], g2[0]
+                pos1 = sum((d * num_slots + s) * x[(r1, v, d, s)] for v in range(num_venues) for d in range(num_days) for s in range(num_slots) if (r1, v, d, s) in x)
+                pos2 = sum((d * num_slots + s) * x[(r2, v, d, s)] for v in range(num_venues) for d in range(num_days) for s in range(num_slots) if (r2, v, d, s) in x)
+                model.Add(pos1 < pos2)
+
     # Objective: Maximize Zero Walking Delay / Floor Affinity + Tight Room Capacity Fit
     objective_terms = []
     for i in range(num_tasks):
@@ -398,7 +461,8 @@ def solve_timetable(
 
     # Solve
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = 15.0
+    solver.parameters.max_time_in_seconds = 30.0
+    solver.parameters.num_workers = 4
     status = solver.Solve(model)
 
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
@@ -450,6 +514,29 @@ def solve_timetable(
                     zero_walk_count += 1
 
         zero_walk_percentage = round((zero_walk_count / total_assigned) * 100, 1) if total_assigned else 100
+
+        # Verify daily & consecutive faculty fatigue limits across output
+        max_daily_hours = 0
+        max_consecutive_hours = 0
+        for teacher in teachers:
+            for d in range(num_days):
+                day_slots_taught = []
+                for s in range(num_slots):
+                    for v in range(num_venues):
+                        for i in range(num_tasks):
+                            if tasks[i]["teacher"] == teacher and (i, v, d, s) in x and solver.Value(x[(i, v, d, s)]) == 1:
+                                day_slots_taught.append(slot_hours[s])
+                day_unique = sorted(set(day_slots_taught))
+                max_daily_hours = max(max_daily_hours, len(day_unique))
+                hour_set = set(day_unique)
+                run = 0
+                for h in range(9, 17):
+                    if h in hour_set:
+                        run += 1
+                        max_consecutive_hours = max(max_consecutive_hours, run)
+                    else:
+                        run = 0
+
         serializable_load = {
             k: {**v, "courses": sorted(v["courses"]), "sections": sorted(v["sections"])}
             for k, v in sorted(faculty_load.items())
@@ -458,6 +545,7 @@ def solve_timetable(
         print(f"🎯 Tasks Scheduled: {total_assigned} / {num_tasks}")
         print(f"🚶 Zero Walking Delay Match: {zero_walk_percentage}%")
         print(f"🚫 Blocked-Slot Violations: {blocked_violations}")
+        print(f"⏱️ Faculty Fatigue Bounds: max {max_daily_hours}h/day (<=4h), max {max_consecutive_hours}h consecutive (<=2h)")
         print("🍽️ Lunch Hour (12:00 - 1:00 PM): 100% Protected (0 clashes)")
 
         output_data = {
@@ -466,6 +554,9 @@ def solve_timetable(
             "total_assigned": total_assigned,
             "zero_walk_percentage": zero_walk_percentage,
             "blocked_violations": blocked_violations,
+            "max_daily_faculty_hours": max_daily_hours,
+            "max_consecutive_faculty_hours": max_consecutive_hours,
+            "fatigue_compliant": max_daily_hours <= MAX_DAILY_FACULTY_HOURS and max_consecutive_hours <= MAX_CONSECUTIVE_FACULTY_HOURS,
             "lunch_protected": True,
             "faculty_load": serializable_load,
             "schedule": schedule,

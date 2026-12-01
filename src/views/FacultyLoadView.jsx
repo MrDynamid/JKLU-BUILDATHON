@@ -16,10 +16,12 @@ import {
 import {
   DAYS_OF_WEEK,
   TIME_SLOTS,
+  YEAR3_TIME_SLOTS,
   getFacultyShortCode,
   getSubjectShortCode,
   getFullCourseName
 } from '../data/campusData';
+import { MAX_DAILY_FACULTY_HOURS, MAX_CONSECUTIVE_FACULTY_HOURS } from '../utils/schedulingEngine';
 import { CustomSelect } from '../components/CustomSelect';
 
 const DEPT_FILTERS = [
@@ -67,15 +69,17 @@ export function FacultyLoadView({
         electiveHours: 0,
         sectionsSet: new Set(),
         coursesMap: new Map(), // shortCode -> fullName
-        seenKeys: new Set() // day|time|roomId deduplication
+        seenKeys: new Set(), // day|time|roomId deduplication
+        dailySlotsMap: { Monday: new Set(), Tuesday: new Set(), Wednesday: new Set(), Thursday: new Set(), Friday: new Set() }
       });
     });
 
-    // Scan master weeklyTimetableState across Monday–Friday
+    // Scan master weeklyTimetableState across Monday–Friday (09:00–16:00 including 12:00 senior classes)
+    const ALL_DAILY_SLOTS = YEAR3_TIME_SLOTS;
     DAYS_OF_WEEK.forEach((day) => {
       const dayRooms = weeklyTimetableState[day] || {};
       Object.entries(dayRooms).forEach(([roomId, roomSched]) => {
-        TIME_SLOTS.forEach((ts) => {
+        ALL_DAILY_SLOTS.forEach((ts) => {
           const slot = roomSched?.[ts.id];
           if (!slot || slot.status !== 'occupied' || slot.isLunch) return;
 
@@ -92,6 +96,7 @@ export function FacultyLoadView({
           rec.seenKeys.add(dedupKey);
 
           rec.totalHours += 1;
+          rec.dailySlotsMap[day].add(ts.id);
           const lowerTitle = (slot.title || '').toLowerCase();
           const isLab = slot.type === 'Lab' || lowerTitle.includes('lab') || lowerTitle.includes('coding hours');
           const isElective = slot.type === 'Elective' || Boolean(slot.basketId);
@@ -121,11 +126,42 @@ export function FacultyLoadView({
       });
     });
 
-    return Array.from(loadMap.values()).map((r) => ({
-      ...r,
-      sections: Array.from(r.sectionsSet).sort(),
-      courses: Array.from(r.coursesMap.entries()).map(([short, full]) => ({ short, full }))
-    }));
+    return Array.from(loadMap.values()).map((r) => {
+      let peakDailyHours = 0;
+      let maxConsecutiveHours = 0;
+      const dailySummary = [];
+
+      DAYS_OF_WEEK.forEach((d) => {
+        const hrs = r.dailySlotsMap[d].size;
+        if (hrs > peakDailyHours) peakDailyHours = hrs;
+        if (hrs > 0) dailySummary.push(`${d.slice(0, 3)}: ${hrs}h`);
+
+        const hourNums = new Set(Array.from(r.dailySlotsMap[d]).map((s) => parseInt(s.split(':')[0], 10)));
+        let run = 0;
+        for (let h = 9; h <= 16; h++) {
+          if (hourNums.has(h)) {
+            run++;
+            if (run > maxConsecutiveHours) maxConsecutiveHours = run;
+          } else {
+            run = 0;
+          }
+        }
+      });
+
+      const isFatigueCompliant =
+        peakDailyHours <= MAX_DAILY_FACULTY_HOURS &&
+        maxConsecutiveHours <= MAX_CONSECUTIVE_FACULTY_HOURS;
+
+      return {
+        ...r,
+        peakDailyHours,
+        maxConsecutiveHours,
+        dailySummary,
+        isFatigueCompliant,
+        sections: Array.from(r.sectionsSet).sort(),
+        courses: Array.from(r.coursesMap.entries()).map(([short, full]) => ({ short, full }))
+      };
+    });
   }, [facultyList, weeklyTimetableState]);
 
   // Filter & sort
@@ -175,6 +211,8 @@ export function FacultyLoadView({
       'Total Weekly Hours',
       'Lecture Hours',
       'Lab Hours',
+      'Peak Daily Hours',
+      'Max Consecutive Hours',
       'Assigned Sections',
       'Assigned Courses',
       'Blocked Slots Count'
@@ -188,6 +226,8 @@ export function FacultyLoadView({
         r.totalHours,
         r.lectureHours,
         r.labHours,
+        `${r.peakDailyHours}h/${MAX_DAILY_FACULTY_HOURS}h`,
+        `${r.maxConsecutiveHours}h/${MAX_CONSECUTIVE_FACULTY_HOURS}h`,
         `"${r.sections.join(', ')}"`,
         `"${r.courses.map((c) => `${c.short} (${c.full})`).join('; ')}"`,
         r.blockedCount
@@ -213,10 +253,10 @@ export function FacultyLoadView({
           </div>
           <div>
             <h2 className="text-lg font-bold text-zinc-900 tracking-tight">
-              Faculty Teaching Load & Allocation Analytics
+              Faculty Teaching Load &amp; Allocation Analytics
             </h2>
             <p className="text-xs text-zinc-500 mt-0.5">
-              Weekly lecture vs. lab workload breakdown across 1st, 2nd &amp; 3rd Year schedules
+              Weekly lecture vs. lab hours, assigned sections &amp; fatigue limits across 1st, 2nd, 3rd &amp; 4th Year schedules
             </p>
           </div>
         </div>
@@ -287,10 +327,12 @@ export function FacultyLoadView({
         <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-2xs">
           <div className="text-xs text-zinc-500 font-medium flex items-center gap-1.5">
             <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
-            <span>Availability Constraints</span>
+            <span>Fatigue &amp; Blocked Rules</span>
           </div>
-          <div className="text-2xl font-bold text-zinc-900 mt-1">{summaryStats.blockedFacultyCount} Faculty</div>
-          <div className="text-[11px] text-zinc-500 mt-0.5">Manual blocked-hour rules active</div>
+          <div className="text-2xl font-bold text-zinc-900 mt-1">Max {MAX_DAILY_FACULTY_HOURS}h/day · {MAX_CONSECUTIVE_FACULTY_HOURS}h streak</div>
+          <div className="text-[11px] text-zinc-500 mt-0.5">
+            2h lab = 2h daily cap · {summaryStats.blockedFacultyCount} faculty blocked-slot rules
+          </div>
         </div>
       </div>
 
@@ -425,10 +467,24 @@ export function FacultyLoadView({
                         </th>
 
                         <td className="py-3 px-3 text-center border-b border-zinc-100 align-top">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-mono font-bold">
-                            <Clock className="w-3 h-3" />
-                            <span>{row.totalHours} hrs</span>
-                          </span>
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-mono font-bold">
+                              <Clock className="w-3 h-3" />
+                              <span>{row.totalHours} hrs</span>
+                            </span>
+                            {row.totalHours > 0 && (
+                              <span
+                                title={row.dailySummary.join(' · ')}
+                                className={`text-[10px] px-1.5 py-0.5 rounded font-semibold border ${
+                                  row.isFatigueCompliant
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : 'bg-rose-50 text-rose-700 border-rose-200'
+                                }`}
+                              >
+                                Peak {row.peakDailyHours}h/4h · Streak {row.maxConsecutiveHours}h/2h
+                              </span>
+                            )}
+                          </div>
                         </td>
 
                         <td className="py-3 px-4 border-b border-zinc-100 align-top">
@@ -532,9 +588,20 @@ export function FacultyLoadView({
                         <div className="text-[11px] text-zinc-500 truncate">{row.department}</div>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-mono font-bold text-xs shrink-0">
-                      {row.totalHours}h/wk
-                    </span>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <span className="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-mono font-bold text-xs">
+                        {row.totalHours}h/wk
+                      </span>
+                      {row.totalHours > 0 && (
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold border ${
+                          row.isFatigueCompliant
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border-rose-200'
+                        }`}>
+                          Peak {row.peakDailyHours}h/4h · Max {row.maxConsecutiveHours}h seq
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="mt-3 space-y-1">

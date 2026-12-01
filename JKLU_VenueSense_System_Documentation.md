@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-**JKLU VenueSense** is an AI-assisted Academic Timetable Optimization, Campus Venue Discovery, and Faculty Workload Governance platform built specifically for **JK Lakshmipat University (JKLU)**.
+**JKLU VenueSense** is an Automated Academic Timetable Optimization, Campus Venue Discovery, and Faculty Workload Governance platform built specifically for **JK Lakshmipat University (JKLU)**.
 
 Designed for institutional-scale academic operations across **1st, 2nd, and 3rd Year** engineering cohorts, VenueSense combines a dual-engine scheduling core (**Google OR-Tools CP-SAT Constraint Solver** + real-time **Client-Side Heuristic Constraint Solver**) with an executive-grade **React 19 + Tailwind CSS v4** workspace.
 
@@ -94,7 +94,7 @@ Designed for institutional-scale academic operations across **1st, 2nd, and 3rd 
 
 ### 3.8 Venue Discovery, Leave Reallocation & Governance
 - **Smart Venue Finder:** Natural language query parsing (capacity, display tech, power sockets, day, time, section across Y1–Y3) + continuous free hours + Zero Walking Delay ranking.
-- **Faculty on Leave & Class Exchange:** Marking a faculty member on leave immediately unlocks their classrooms for ad-hoc bookings; mutual section class exchange & AI optimal reschedule suggestions prevent student conflicts.
+- **Faculty on Leave & Class Exchange:** Marking a faculty member on leave immediately unlocks their classrooms for ad-hoc bookings; mutual section class exchange & optimal clash-free reschedule suggestions prevent student conflicts.
 - **Admin Gate:** Governance queue for approving single-day or permanent master timetable bookings.
 
 ---

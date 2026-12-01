@@ -17,7 +17,7 @@ export function SchedulingAssistantDrawer({
   onClose,
   traces,
   onClearTraces,
-  onAskAgent,
+  onRunQuery,
   isProcessing
 }) {
   const [chatInput, setChatInput] = useState('');
@@ -48,13 +48,13 @@ export function SchedulingAssistantDrawer({
   const handleSend = (e) => {
     e.preventDefault();
     if (!chatInput.trim() || isProcessing) return;
-    onAskAgent(chatInput);
+    if (onRunQuery) onRunQuery(chatInput);
     setChatInput('');
   };
 
   const handleSelectScenario = (query) => {
     setChatInput(query);
-    onAskAgent(query);
+    if (onRunQuery) onRunQuery(query);
   };
 
   if (!isOpen) return null;
@@ -62,7 +62,7 @@ export function SchedulingAssistantDrawer({
   return (
     <aside 
       className="w-84 sm:w-96 bg-white text-zinc-800 border-l border-zinc-200 flex flex-col h-full shrink-0 z-30 font-sans shadow-xl"
-      aria-label="AI Agent Reasoning & Audit Drawer"
+      aria-label="Schedule Query & Audit Drawer"
     >
       {/* Drawer Header */}
       <div className="p-3.5 bg-zinc-50 border-b border-zinc-200 flex items-center justify-between">
@@ -72,11 +72,11 @@ export function SchedulingAssistantDrawer({
           </div>
           <div>
             <h2 className="text-xs font-bold text-zinc-900 tracking-tight flex items-center gap-1.5 font-sans">
-              <span>Agent Reasoning & Audit Trace</span>
+              <span>Venue Query &amp; Audit Trace</span>
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             </h2>
             <p className="text-[10px] text-zinc-500">
-              Live heuristic evaluation for Buildathon PS-02
+              Live heuristic evaluation for campus venues
             </p>
           </div>
         </div>
@@ -108,7 +108,7 @@ export function SchedulingAssistantDrawer({
             <Compass className="w-8 h-8 mx-auto mb-2 text-zinc-300" />
             <p className="text-xs font-semibold text-zinc-700">No active reasoning traces</p>
             <p className="text-[11px] text-zinc-400 mt-0.5">
-              Adjust filters or select a prompt scenario to view live step-by-step agent decisions.
+              Adjust filters or select a prompt scenario to view live step-by-step evaluation decisions.
             </p>
           </div>
         ) : (
@@ -211,7 +211,7 @@ export function SchedulingAssistantDrawer({
             type="text"
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
-            placeholder="Ask agent about room availability, capacity, equipment..."
+            placeholder="Search room availability, capacity, or equipment..."
             className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200 text-zinc-900 placeholder-zinc-400 focus:outline-hidden focus:border-zinc-900 bg-zinc-50/50 hover:bg-white focus:bg-white transition-all font-sans"
           />
         </div>

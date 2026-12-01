@@ -1,20 +1,322 @@
 {
   "status": "success",
   "solver": "Google OR-Tools CP-SAT",
-  "total_assigned": 56,
-  "zero_walk_percentage": 76.8,
+  "total_assigned": 134,
+  "zero_walk_percentage": 53.7,
+  "blocked_violations": 0,
+  "max_daily_faculty_hours": 4,
+  "max_consecutive_faculty_hours": 2,
+  "fatigue_compliant": true,
   "lunch_protected": true,
+  "faculty_load": {
+    "DR. MANJU RANA": {
+      "total": 3,
+      "lecture": 3,
+      "lab": 0,
+      "courses": [
+        "IDS"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "DR. SUPRITA TALNIKAR": {
+      "total": 4,
+      "lecture": 4,
+      "lab": 0,
+      "courses": [
+        "DM-T"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)"
+      ]
+    },
+    "Dr. Akshat Agarwal": {
+      "total": 12,
+      "lecture": 12,
+      "lab": 0,
+      "courses": [
+        "AI",
+        "DL"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "Dr. Amar Nath Patra": {
+      "total": 14,
+      "lecture": 6,
+      "lab": 8,
+      "courses": [
+        "PCL",
+        "PROG1"
+      ],
+      "sections": [
+        "Sec A",
+        "Sec I"
+      ]
+    },
+    "Dr. Anant Pratap Singh": {
+      "total": 3,
+      "lecture": 3,
+      "lab": 0,
+      "courses": [
+        "ADE"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "Dr. Deepika Prakash": {
+      "total": 9,
+      "lecture": 9,
+      "lab": 0,
+      "courses": [
+        "BDA",
+        "DIST"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)",
+        "Y4-Sec A (CSE)",
+        "Y4-Sec B (CSAI)"
+      ]
+    },
+    "Dr. Devika Kataria": {
+      "total": 4,
+      "lecture": 0,
+      "lab": 4,
+      "courses": [
+        "FEEE-L"
+      ],
+      "sections": [
+        "Sec J"
+      ]
+    },
+    "Dr. Jaya Gupta": {
+      "total": 9,
+      "lecture": 9,
+      "lab": 0,
+      "courses": [
+        "ASTAT",
+        "DM"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "Dr. Monika Soni": {
+      "total": 3,
+      "lecture": 3,
+      "lab": 0,
+      "courses": [
+        "ED"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "Dr. Rabia Kamra": {
+      "total": 3,
+      "lecture": 3,
+      "lab": 0,
+      "courses": [
+        "MC"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "Dr. Rashmi Kushwaha": {
+      "total": 9,
+      "lecture": 9,
+      "lab": 0,
+      "courses": [
+        "FEEE"
+      ],
+      "sections": [
+        "Sec A",
+        "Sec C",
+        "Sec E"
+      ]
+    },
+    "Dr. Ritu Sharma": {
+      "total": 10,
+      "lecture": 6,
+      "lab": 4,
+      "courses": [
+        "OS",
+        "OS-L"
+      ],
+      "sections": [
+        "Y2-CS-A",
+        "Y2-CS-B"
+      ]
+    },
+    "Dr. Satveer Singh": {
+      "total": 3,
+      "lecture": 3,
+      "lab": 0,
+      "courses": [
+        "PCC"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "Dr. Surbhi Chhabra": {
+      "total": 6,
+      "lecture": 6,
+      "lab": 0,
+      "courses": [
+        "PROG1"
+      ],
+      "sections": [
+        "Sec B",
+        "Sec J"
+      ]
+    },
+    "Dr. Tapas Kumar": {
+      "total": 3,
+      "lecture": 3,
+      "lab": 0,
+      "courses": [
+        "DIP"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "Dr. Vijaysekhar Chellaboina": {
+      "total": 3,
+      "lecture": 3,
+      "lab": 0,
+      "courses": [
+        "CF"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "Dr. Vikram Rathore": {
+      "total": 6,
+      "lecture": 6,
+      "lab": 0,
+      "courses": [
+        "DBMS"
+      ],
+      "sections": [
+        "Y2-CS-A",
+        "Y2-CS-B"
+      ]
+    },
+    "Mr. Devendra Bhavsar": {
+      "total": 9,
+      "lecture": 9,
+      "lab": 0,
+      "courses": [
+        "CN",
+        "ICS"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "Mr. Gaurav Raj": {
+      "total": 12,
+      "lecture": 12,
+      "lab": 0,
+      "courses": [
+        "FSD"
+      ],
+      "sections": [
+        "Y3-Sec A (CSE)",
+        "Y3-Sec B (CSE)",
+        "Y3-Sec C (CSAI)",
+        "Y3-Sec D (CSAI)"
+      ]
+    },
+    "Prof. Devendra Bhavsar": {
+      "total": 9,
+      "lecture": 9,
+      "lab": 0,
+      "courses": [
+        "CALC"
+      ],
+      "sections": [
+        "Sec B",
+        "Sec D",
+        "Sec F"
+      ]
+    }
+  },
   "schedule": {
     "Monday": {
+      "EB1-002": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-007": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
       "EB1-101": {
         "09:00": null,
         "10:00": null,
         "11:00": {
           "code": "MA1101",
+          "short": "CALC",
           "title": "Applied Math",
           "teacher": "Prof. Devendra Bhavsar",
           "section": "Sec D",
-          "is_lab": false
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
         },
         "13:00": null,
         "14:00": null,
@@ -25,13 +327,27 @@
         "09:00": null,
         "10:00": null,
         "11:00": null,
-        "13:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec J",
-          "is_lab": false
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-103": {
+        "09:00": null,
+        "10:00": {
+          "code": "EE1118",
+          "short": "FEEE",
+          "title": "EE Engineering",
+          "teacher": "Dr. Rashmi Kushwaha",
+          "section": "Sec A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
         },
+        "11:00": null,
+        "13:00": null,
         "14:00": null,
         "15:00": null,
         "16:00": null
@@ -40,18 +356,23 @@
         "09:00": null,
         "10:00": null,
         "11:00": null,
-        "13:00": {
-          "code": "MA1101",
-          "title": "Applied Math",
-          "teacher": "Prof. Devendra Bhavsar",
-          "section": "Sec D",
-          "is_lab": false
-        },
+        "13:00": null,
         "14:00": null,
-        "15:00": null,
+        "15:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
         "16:00": null
       },
-      "EB1-105": {
+      "EB1-201": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
@@ -60,100 +381,354 @@
         "15:00": null,
         "16:00": null
       },
-      "EB2-104": {
+      "EB1-202": {
+        "09:00": null,
+        "10:00": {
+          "code": "CS2102",
+          "short": "DBMS",
+          "title": "Database Management Systems",
+          "teacher": "Dr. Vikram Rathore",
+          "section": "Y2-CS-B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-203": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-204": {
         "09:00": {
+          "code": "CS2102",
+          "short": "DBMS",
+          "title": "Database Management Systems",
+          "teacher": "Dr. Vikram Rathore",
+          "section": "Y2-CS-A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": {
+          "code": "CS2101",
+          "short": "OS",
+          "title": "Operating Systems",
+          "teacher": "Dr. Ritu Sharma",
+          "section": "Y2-CS-B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-004": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-101": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
           "code": "EE1118",
+          "short": "FEEE",
           "title": "EE Engineering",
           "teacher": "Dr. Rashmi Kushwaha",
           "section": "Sec E",
-          "is_lab": false
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
         },
-        "10:00": {
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-104": {
+        "09:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec C (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-105": {
+        "09:00": {
           "code": "MA1101",
+          "short": "CALC",
           "title": "Applied Math",
           "teacher": "Prof. Devendra Bhavsar",
           "section": "Sec F",
-          "is_lab": false
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
         },
+        "10:00": null,
         "11:00": null,
-        "13:00": null,
+        "13:00": {
+          "code": "EL-BDA",
+          "short": "BDA",
+          "title": "Big Data Analytics with Hadoop & Spark",
+          "teacher": "Dr. Deepika Prakash",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 46,
+          "is_lab": false,
+          "is_elective": true
+        },
         "14:00": null,
         "15:00": null,
-        "16:00": {
-          "code": "EE1118",
-          "title": "EE Engineering",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec E",
-          "is_lab": false
-        }
+        "16:00": null
       },
-      "EB2-105": {
+      "EB2-106": {
         "09:00": null,
-        "10:00": null,
+        "10:00": {
+          "code": "CS4102",
+          "short": "DIST",
+          "title": "Distributed Systems",
+          "teacher": "Dr. Deepika Prakash",
+          "section": "Y4-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
         "11:00": null,
         "13:00": null,
         "14:00": null,
         "15:00": null,
         "16:00": null
-      },
-      "EB2-201": {
-        "09:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec J",
-          "is_lab": false
-        },
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec H",
-          "is_lab": false
-        },
-        "16:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec J",
-          "is_lab": false
-        }
       },
       "EB2-202": {
         "09:00": null,
         "10:00": null,
-        "11:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec I",
-          "is_lab": false
-        },
+        "11:00": null,
         "13:00": null,
         "14:00": null,
         "15:00": null,
-        "16:00": null
+        "16:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
       },
       "EB2-204": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec I",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "16:00": null
+      },
+      "EB2-205": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Surbhi Chhabra",
+          "section": "Sec J",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "CS4102",
+          "short": "DIST",
+          "title": "Distributed Systems",
+          "teacher": "Dr. Deepika Prakash",
+          "section": "Y4-Sec B (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB2-206": {
+        "09:00": null,
+        "10:00": {
+          "code": "MA3101",
+          "short": "DM",
+          "title": "Discrete Mathematics",
+          "teacher": "Dr. Jaya Gupta",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-207": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "CS1140",
+          "short": "CN",
+          "title": "Computer Network",
+          "teacher": "Mr. Devendra Bhavsar",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": {
+          "code": "MA3101",
+          "short": "DM",
+          "title": "Discrete Mathematics",
+          "teacher": "Dr. Jaya Gupta",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "16:00": null
+      },
+      "EB2-301": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-302": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-303": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
         "13:00": {
-          "code": "EE1118",
-          "title": "EE Engineering",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec A",
-          "is_lab": false
+          "code": "EL-PCC",
+          "short": "PCC",
+          "title": "Principles of Cloud Computing",
+          "teacher": "Dr. Satveer Singh",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 58,
+          "is_lab": false,
+          "is_elective": true
         },
         "14:00": null,
         "15:00": null,
         "16:00": null
       },
-      "EB2-205": {
+      "LRC002": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "LRC007": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-102": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-104": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
@@ -166,22 +741,10 @@
         "09:00": null,
         "10:00": null,
         "11:00": null,
-        "13:00": {
-          "code": "CS1140-L",
-          "title": "Hardware Lab",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec H",
-          "is_lab": true
-        },
+        "13:00": null,
         "14:00": null,
         "15:00": null,
-        "16:00": {
-          "code": "CS1140-L",
-          "title": "Hardware Lab",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec G",
-          "is_lab": true
-        }
+        "16:00": null
       },
       "TB-106": {
         "09:00": null,
@@ -192,502 +755,317 @@
         "15:00": null,
         "16:00": null
       },
-      "EB1-103": {
+      "TB-107": {
         "09:00": null,
-        "10:00": {
-          "code": "EE1118-L",
-          "title": "EE Lab",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec C",
-          "is_lab": true
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "EL-ICS",
+          "short": "ICS",
+          "title": "Introduction to Cyber Security",
+          "teacher": "Mr. Devendra Bhavsar",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 54,
+          "is_lab": false,
+          "is_elective": true
         },
-        "11:00": {
-          "code": "CS1139-L",
-          "title": "Programming Lab",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec A",
-          "is_lab": true
-        },
-        "13:00": null,
         "14:00": null,
-        "15:00": {
-          "code": "EE1118-L",
-          "title": "EE Lab",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec A",
-          "is_lab": true
-        },
+        "15:00": null,
         "16:00": null
       },
-      "IET-AMP": {
-        "09:00": {
-          "code": "CS1139-L",
-          "title": "Programming Lab",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec I",
-          "is_lab": true
-        },
+      "TB-108": {
+        "09:00": null,
         "10:00": null,
         "11:00": null,
         "13:00": null,
         "14:00": null,
         "15:00": null,
         "16:00": null
+      },
+      "TB-109": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-110": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-112": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-114": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-206": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "CS2101-L",
+          "short": "OS-L",
+          "title": "Operating Systems Lab",
+          "teacher": "Dr. Ritu Sharma",
+          "section": "Y2-CS-A",
+          "sub_section": "Y2-CS-A1",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "BYOD": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "CS1139-L",
+          "short": "PCL",
+          "title": "Programming Lab",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec I",
+          "sub_section": "Sec I1",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "CS1139-L",
+          "short": "PCL",
+          "title": "Programming Lab",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec I",
+          "sub_section": "Sec I1",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        }
+      },
+      "IET-AMP": {
+        "09:00": {
+          "code": "AI3102",
+          "short": "AI",
+          "title": "Artificial Intelligence",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 180,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": {
+          "code": "AI3102",
+          "short": "AI",
+          "title": "Artificial Intelligence",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 180,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "13:00": {
+          "code": "EL-IDS",
+          "short": "IDS",
+          "title": "Introduction to Data Science",
+          "teacher": "DR. MANJU RANA",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 165,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "AI3102",
+          "short": "AI",
+          "title": "Artificial Intelligence",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 180,
+          "is_lab": false,
+          "is_elective": false
+        }
       }
     },
     "Tuesday": {
+      "EB1-002": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-007": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
       "EB1-101": {
         "09:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec A",
-          "is_lab": false
+          "code": "EL-PCC",
+          "short": "PCC",
+          "title": "Principles of Cloud Computing",
+          "teacher": "Dr. Satveer Singh",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 58,
+          "is_lab": false,
+          "is_elective": true
         },
         "10:00": null,
-        "11:00": null,
-        "13:00": {
-          "code": "EE1118",
-          "title": "EE Engineering",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec C",
-          "is_lab": false
-        },
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB1-102": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB1-104": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB1-105": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-104": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-105": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": {
-          "code": "EE1118",
-          "title": "EE Engineering",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec E",
-          "is_lab": false
-        },
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-201": {
-        "09:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec J",
-          "is_lab": false
-        },
-        "10:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec I",
-          "is_lab": false
-        },
         "11:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec J",
-          "is_lab": false
-        },
-        "13:00": null,
-        "14:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec H",
-          "is_lab": false
-        },
-        "15:00": null,
-        "16:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec G",
-          "is_lab": false
-        }
-      },
-      "EB2-202": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec I",
-          "is_lab": false
-        },
-        "14:00": null,
-        "15:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec G",
-          "is_lab": false
-        },
-        "16:00": null
-      },
-      "EB2-204": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-205": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": {
           "code": "MA1101",
+          "short": "CALC",
           "title": "Applied Math",
           "teacher": "Prof. Devendra Bhavsar",
           "section": "Sec B",
-          "is_lab": false
-        },
-        "14:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec I",
-          "is_lab": false
-        },
-        "15:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec J",
-          "is_lab": false
-        },
-        "16:00": null
-      },
-      "TB-105": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "TB-106": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB1-103": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": {
-          "code": "CS1139-L",
-          "title": "Programming Lab",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec I",
-          "is_lab": true
-        },
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": {
-          "code": "EE1118-L",
-          "title": "EE Lab",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec A",
-          "is_lab": true
-        }
-      },
-      "IET-AMP": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      }
-    },
-    "Wednesday": {
-      "EB1-101": {
-        "09:00": null,
-        "10:00": {
-          "code": "EE1118",
-          "title": "EE Engineering",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec A",
-          "is_lab": false
-        },
-        "11:00": {
-          "code": "MA1101",
-          "title": "Applied Math",
-          "teacher": "Prof. Devendra Bhavsar",
-          "section": "Sec B",
-          "is_lab": false
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
         },
         "13:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec A",
-          "is_lab": false
-        },
-        "14:00": null,
-        "15:00": {
-          "code": "EE1118",
-          "title": "EE Engineering",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec A",
-          "is_lab": false
-        },
-        "16:00": {
-          "code": "EE1118",
-          "title": "EE Engineering",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec C",
-          "is_lab": false
-        }
-      },
-      "EB1-102": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB1-104": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB1-105": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-104": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-105": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-201": {
-        "09:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec H",
-          "is_lab": false
-        },
-        "10:00": null,
-        "11:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec I",
-          "is_lab": false
-        },
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-202": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-204": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-205": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "TB-105": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": {
-          "code": "CS1140-L",
-          "title": "Hardware Lab",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec H",
-          "is_lab": true
-        },
-        "13:00": null,
-        "14:00": {
-          "code": "CS1139-L",
-          "title": "Programming Lab",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec A",
-          "is_lab": true
-        },
-        "15:00": null,
-        "16:00": null
-      },
-      "TB-106": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB1-103": {
-        "09:00": {
-          "code": "CS1139-L",
-          "title": "Programming Lab",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec B",
-          "is_lab": true
-        },
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "IET-AMP": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec B",
-          "is_lab": false
-        }
-      }
-    },
-    "Thursday": {
-      "EB1-101": {
-        "09:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec B",
-          "is_lab": false
-        },
-        "10:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec A",
-          "is_lab": false
-        },
-        "11:00": null,
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": null
-      },
-      "EB1-102": {
-        "09:00": null,
-        "10:00": null,
-        "11:00": {
-          "code": "EE1118",
-          "title": "EE Engineering",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec C",
-          "is_lab": false
-        },
-        "13:00": null,
-        "14:00": null,
-        "15:00": null,
-        "16:00": {
           "code": "MA1101",
+          "short": "CALC",
           "title": "Applied Math",
           "teacher": "Prof. Devendra Bhavsar",
           "section": "Sec D",
-          "is_lab": false
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "14:00": {
+          "code": "EE1118",
+          "short": "FEEE",
+          "title": "EE Engineering",
+          "teacher": "Dr. Rashmi Kushwaha",
+          "section": "Sec A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-102": {
+        "09:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": {
+          "code": "EL-ED",
+          "short": "ED",
+          "title": "Entrepreneurship Development",
+          "teacher": "Dr. Monika Soni",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 50,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-103": {
+        "09:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Surbhi Chhabra",
+          "section": "Sec B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "EE1118",
+          "short": "FEEE",
+          "title": "EE Engineering",
+          "teacher": "Dr. Rashmi Kushwaha",
+          "section": "Sec C",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
         }
       },
       "EB1-104": {
@@ -699,11 +1077,122 @@
         "15:00": null,
         "16:00": null
       },
-      "EB1-105": {
+      "EB1-201": {
+        "09:00": {
+          "code": "CS2101",
+          "short": "OS",
+          "title": "Operating Systems",
+          "teacher": "Dr. Ritu Sharma",
+          "section": "Y2-CS-A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": {
+          "code": "CS2101",
+          "short": "OS",
+          "title": "Operating Systems",
+          "teacher": "Dr. Ritu Sharma",
+          "section": "Y2-CS-B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-202": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
         "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-203": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "EL-DIP",
+          "short": "DIP",
+          "title": "Digital Image Processing",
+          "teacher": "Dr. Tapas Kumar",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 52,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "CS2102",
+          "short": "DBMS",
+          "title": "Database Management Systems",
+          "teacher": "Dr. Vikram Rathore",
+          "section": "Y2-CS-B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB2-004": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "EL-ADE",
+          "short": "ADE",
+          "title": "Advanced Differential Equation",
+          "teacher": "Dr. Anant Pratap Singh",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 45,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-101": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec C (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
         "14:00": null,
         "15:00": null,
         "16:00": null
@@ -726,7 +1215,162 @@
         "15:00": null,
         "16:00": null
       },
-      "EB2-201": {
+      "EB2-106": {
+        "09:00": {
+          "code": "EE1118",
+          "short": "FEEE",
+          "title": "EE Engineering",
+          "teacher": "Dr. Rashmi Kushwaha",
+          "section": "Sec E",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": {
+          "code": "EL-ASTAT",
+          "short": "ASTAT",
+          "title": "Advanced Stats",
+          "teacher": "Dr. Jaya Gupta",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 55,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-202": {
+        "09:00": null,
+        "10:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Surbhi Chhabra",
+          "section": "Sec J",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec I",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "MA3101",
+          "short": "DM",
+          "title": "Discrete Mathematics",
+          "teacher": "Dr. Jaya Gupta",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "MA3101",
+          "short": "DM",
+          "title": "Discrete Mathematics",
+          "teacher": "Dr. Jaya Gupta",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB2-205": {
+        "09:00": {
+          "code": "EL-ICS",
+          "short": "ICS",
+          "title": "Introduction to Cyber Security",
+          "teacher": "Mr. Devendra Bhavsar",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 54,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB2-206": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "CS1140",
+          "short": "CN",
+          "title": "Computer Network",
+          "teacher": "Mr. Devendra Bhavsar",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-207": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
@@ -735,8 +1379,624 @@
         "15:00": null,
         "16:00": null
       },
-      "EB2-202": {
+      "EB2-301": {
+        "09:00": {
+          "code": "EL-BDA",
+          "short": "BDA",
+          "title": "Big Data Analytics with Hadoop & Spark",
+          "teacher": "Dr. Deepika Prakash",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 46,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "10:00": {
+          "code": "CS4102",
+          "short": "DIST",
+          "title": "Distributed Systems",
+          "teacher": "Dr. Deepika Prakash",
+          "section": "Y4-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": {
+          "code": "EL-MC",
+          "short": "MC",
+          "title": "Matrix Computations",
+          "teacher": "Dr. Rabia Kamra",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 48,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-302": {
         "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-303": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "LRC002": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "LRC007": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-102": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-104": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-105": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-106": {
+        "09:00": {
+          "code": "EE1118-L",
+          "short": "FEEE-L",
+          "title": "EE Lab",
+          "teacher": "Dr. Devika Kataria",
+          "section": "Sec J",
+          "sub_section": "Sec J2",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-107": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-108": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-109": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-110": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "EL-CF",
+          "short": "CF",
+          "title": "Computational Finance",
+          "teacher": "Dr. Vijaysekhar Chellaboina",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 40,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-112": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-114": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-206": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "BYOD": {
+        "09:00": null,
+        "10:00": {
+          "code": "CS1139-L",
+          "short": "PCL",
+          "title": "Programming Lab",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec A",
+          "sub_section": "Sec A2",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "IET-AMP": {
+        "09:00": {
+          "code": "EL-IDS",
+          "short": "IDS",
+          "title": "Introduction to Data Science",
+          "teacher": "DR. MANJU RANA",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 165,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "10:00": {
+          "code": "AI3102",
+          "short": "AI",
+          "title": "Artificial Intelligence",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 180,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": {
+          "code": "AI3102",
+          "short": "AI",
+          "title": "Artificial Intelligence",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 180,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "16:00": {
+          "code": "AI3102",
+          "short": "AI",
+          "title": "Artificial Intelligence",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 180,
+          "is_lab": false,
+          "is_elective": false
+        }
+      }
+    },
+    "Wednesday": {
+      "EB1-002": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-007": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-101": {
+        "09:00": {
+          "code": "EL-BDA",
+          "short": "BDA",
+          "title": "Big Data Analytics with Hadoop & Spark",
+          "teacher": "Dr. Deepika Prakash",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 46,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "10:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "CS4102",
+          "short": "DIST",
+          "title": "Distributed Systems",
+          "teacher": "Dr. Deepika Prakash",
+          "section": "Y4-Sec B (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB1-102": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": {
+          "code": "MA1101",
+          "short": "CALC",
+          "title": "Applied Math",
+          "teacher": "Prof. Devendra Bhavsar",
+          "section": "Sec B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "16:00": {
+          "code": "EL-ADE",
+          "short": "ADE",
+          "title": "Advanced Differential Equation",
+          "teacher": "Dr. Anant Pratap Singh",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 45,
+          "is_lab": false,
+          "is_elective": true
+        }
+      },
+      "EB1-103": {
+        "09:00": {
+          "code": "EL-ICS",
+          "short": "ICS",
+          "title": "Introduction to Cyber Security",
+          "teacher": "Mr. Devendra Bhavsar",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 54,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "EL-MC",
+          "short": "MC",
+          "title": "Matrix Computations",
+          "teacher": "Dr. Rabia Kamra",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 48,
+          "is_lab": false,
+          "is_elective": true
+        }
+      },
+      "EB1-104": {
+        "09:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Surbhi Chhabra",
+          "section": "Sec B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "EL-DIP",
+          "short": "DIP",
+          "title": "Digital Image Processing",
+          "teacher": "Dr. Tapas Kumar",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 52,
+          "is_lab": false,
+          "is_elective": true
+        }
+      },
+      "EB1-201": {
+        "09:00": {
+          "code": "CS2102",
+          "short": "DBMS",
+          "title": "Database Management Systems",
+          "teacher": "Dr. Vikram Rathore",
+          "section": "Y2-CS-A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-202": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-203": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": {
+          "code": "CS2102",
+          "short": "DBMS",
+          "title": "Database Management Systems",
+          "teacher": "Dr. Vikram Rathore",
+          "section": "Y2-CS-B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-004": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-101": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-104": {
+        "09:00": null,
+        "10:00": {
+          "code": "CS4102",
+          "short": "DIST",
+          "title": "Distributed Systems",
+          "teacher": "Dr. Deepika Prakash",
+          "section": "Y4-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-105": {
+        "09:00": {
+          "code": "MA1101",
+          "short": "CALC",
+          "title": "Applied Math",
+          "teacher": "Prof. Devendra Bhavsar",
+          "section": "Sec F",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "EL-ED",
+          "short": "ED",
+          "title": "Entrepreneurship Development",
+          "teacher": "Dr. Monika Soni",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 50,
+          "is_lab": false,
+          "is_elective": true
+        }
+      },
+      "EB2-106": {
+        "09:00": null,
+        "10:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec C (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": {
+          "code": "AI3101",
+          "short": "DL",
+          "title": "Deep Learning",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec C (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-202": {
+        "09:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec I",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
         "10:00": null,
         "11:00": null,
         "13:00": null,
@@ -745,7 +2005,18 @@
         "16:00": null
       },
       "EB2-204": {
-        "09:00": null,
+        "09:00": {
+          "code": "EL-PCC",
+          "short": "PCC",
+          "title": "Principles of Cloud Computing",
+          "teacher": "Dr. Satveer Singh",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 58,
+          "is_lab": false,
+          "is_elective": true
+        },
         "10:00": null,
         "11:00": null,
         "13:00": null,
@@ -754,6 +2025,164 @@
         "16:00": null
       },
       "EB2-205": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "MA3101",
+          "short": "DM",
+          "title": "Discrete Mathematics",
+          "teacher": "Dr. Jaya Gupta",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-206": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "16:00": null
+      },
+      "EB2-207": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "CS1140",
+          "short": "CN",
+          "title": "Computer Network",
+          "teacher": "Mr. Devendra Bhavsar",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": {
+          "code": "MA3101-T",
+          "short": "DM-T",
+          "title": "Discrete Mathematics Tutorial",
+          "teacher": "DR. SUPRITA TALNIKAR",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": "Y3-Sec A (CSE)2",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-301": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-302": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "EL-ASTAT",
+          "short": "ASTAT",
+          "title": "Advanced Stats",
+          "teacher": "Dr. Jaya Gupta",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 55,
+          "is_lab": false,
+          "is_elective": true
+        }
+      },
+      "EB2-303": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "LRC002": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "LRC007": {
+        "09:00": {
+          "code": "EE1118-L",
+          "short": "FEEE-L",
+          "title": "EE Lab",
+          "teacher": "Dr. Devika Kataria",
+          "section": "Sec J",
+          "sub_section": "Sec J2",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-102": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "CS2101-L",
+          "short": "OS-L",
+          "title": "Operating Systems Lab",
+          "teacher": "Dr. Ritu Sharma",
+          "section": "Y2-CS-A",
+          "sub_section": "Y2-CS-A1",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-104": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
@@ -780,25 +2209,669 @@
         "15:00": null,
         "16:00": null
       },
-      "EB1-103": {
+      "TB-107": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-108": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-109": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": {
+          "code": "CS2101-L",
+          "short": "OS-L",
+          "title": "Operating Systems Lab",
+          "teacher": "Dr. Ritu Sharma",
+          "section": "Y2-CS-A",
+          "sub_section": "Y2-CS-A2",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-110": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "EL-CF",
+          "short": "CF",
+          "title": "Computational Finance",
+          "teacher": "Dr. Vijaysekhar Chellaboina",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 40,
+          "is_lab": false,
+          "is_elective": true
+        }
+      },
+      "TB-112": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-114": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-206": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "BYOD": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
         "13:00": {
           "code": "CS1139-L",
+          "short": "PCL",
           "title": "Programming Lab",
           "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec B",
-          "is_lab": true
+          "section": "Sec I",
+          "sub_section": "Sec I2",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
         },
         "14:00": null,
-        "15:00": {
-          "code": "CS1140-L",
-          "title": "Hardware Lab",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec G",
-          "is_lab": true
+        "15:00": null,
+        "16:00": null
+      },
+      "IET-AMP": {
+        "09:00": {
+          "code": "EL-IDS",
+          "short": "IDS",
+          "title": "Introduction to Data Science",
+          "teacher": "DR. MANJU RANA",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket B",
+          "enrollment": 165,
+          "is_lab": false,
+          "is_elective": true
         },
+        "10:00": {
+          "code": "AI3102",
+          "short": "AI",
+          "title": "Artificial Intelligence",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 180,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": null,
+        "14:00": {
+          "code": "AI3102",
+          "short": "AI",
+          "title": "Artificial Intelligence",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 180,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "15:00": {
+          "code": "AI3102",
+          "short": "AI",
+          "title": "Artificial Intelligence",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 180,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "16:00": null
+      }
+    },
+    "Thursday": {
+      "EB1-002": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-007": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-101": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "EE1118",
+          "short": "FEEE",
+          "title": "EE Engineering",
+          "teacher": "Dr. Rashmi Kushwaha",
+          "section": "Sec A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-102": {
+        "09:00": null,
+        "10:00": {
+          "code": "MA1101",
+          "short": "CALC",
+          "title": "Applied Math",
+          "teacher": "Prof. Devendra Bhavsar",
+          "section": "Sec D",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-103": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-104": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": {
+          "code": "EE1118",
+          "short": "FEEE",
+          "title": "EE Engineering",
+          "teacher": "Dr. Rashmi Kushwaha",
+          "section": "Sec C",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "16:00": null
+      },
+      "EB1-201": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-202": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-203": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "CS2101",
+          "short": "OS",
+          "title": "Operating Systems",
+          "teacher": "Dr. Ritu Sharma",
+          "section": "Y2-CS-A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-004": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-101": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-104": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-105": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-106": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "AI3101",
+          "short": "DL",
+          "title": "Deep Learning",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec C (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB2-202": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "CS1140",
+          "short": "CN",
+          "title": "Computer Network",
+          "teacher": "Mr. Devendra Bhavsar",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Surbhi Chhabra",
+          "section": "Sec J",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB2-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-205": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-206": {
+        "09:00": null,
+        "10:00": {
+          "code": "MA3101-T",
+          "short": "DM-T",
+          "title": "Discrete Mathematics Tutorial",
+          "teacher": "DR. SUPRITA TALNIKAR",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": "Y3-Sec B (CSE)1",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-207": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "CS1140",
+          "short": "CN",
+          "title": "Computer Network",
+          "teacher": "Mr. Devendra Bhavsar",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB2-301": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-302": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-303": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "LRC002": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "LRC007": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-102": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-104": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-105": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-106": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-107": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-108": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-109": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-110": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-112": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-114": {
+        "09:00": null,
+        "10:00": {
+          "code": "CS4102",
+          "short": "DIST",
+          "title": "Distributed Systems",
+          "teacher": "Dr. Deepika Prakash",
+          "section": "Y4-Sec B (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-206": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "CS1139-L",
+          "short": "PCL",
+          "title": "Programming Lab",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec I",
+          "sub_section": "Sec I2",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "BYOD": {
+        "09:00": {
+          "code": "CS1139-L",
+          "short": "PCL",
+          "title": "Programming Lab",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec A",
+          "sub_section": "Sec A2",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": {
+          "code": "CS2101-L",
+          "short": "OS-L",
+          "title": "Operating Systems Lab",
+          "teacher": "Dr. Ritu Sharma",
+          "section": "Y2-CS-A",
+          "sub_section": "Y2-CS-A2",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
         "16:00": null
       },
       "IET-AMP": {
@@ -812,28 +2885,65 @@
       }
     },
     "Friday": {
-      "EB1-101": {
-        "09:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec B",
-          "is_lab": false
-        },
-        "10:00": {
-          "code": "MA1101",
-          "title": "Applied Math",
-          "teacher": "Prof. Devendra Bhavsar",
-          "section": "Sec B",
-          "is_lab": false
-        },
+      "EB1-002": {
+        "09:00": null,
+        "10:00": null,
         "11:00": null,
         "13:00": null,
         "14:00": null,
         "15:00": null,
         "16:00": null
       },
+      "EB1-007": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-101": {
+        "09:00": null,
+        "10:00": {
+          "code": "EE1118",
+          "short": "FEEE",
+          "title": "EE Engineering",
+          "teacher": "Dr. Rashmi Kushwaha",
+          "section": "Sec C",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "MA1101",
+          "short": "CALC",
+          "title": "Applied Math",
+          "teacher": "Prof. Devendra Bhavsar",
+          "section": "Sec B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
       "EB1-102": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-103": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
@@ -848,13 +2958,168 @@
         "11:00": null,
         "13:00": null,
         "14:00": null,
+        "15:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Surbhi Chhabra",
+          "section": "Sec B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "16:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB1-201": {
+        "09:00": {
+          "code": "CS2101",
+          "short": "OS",
+          "title": "Operating Systems",
+          "teacher": "Dr. Ritu Sharma",
+          "section": "Y2-CS-A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "EL-ED",
+          "short": "ED",
+          "title": "Entrepreneurship Development",
+          "teacher": "Dr. Monika Soni",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 50,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "14:00": null,
         "15:00": null,
         "16:00": null
       },
-      "EB1-105": {
+      "EB1-202": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-203": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "EL-ASTAT",
+          "short": "ASTAT",
+          "title": "Advanced Stats",
+          "teacher": "Dr. Jaya Gupta",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 55,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "14:00": {
+          "code": "CS2101",
+          "short": "OS",
+          "title": "Operating Systems",
+          "teacher": "Dr. Ritu Sharma",
+          "section": "Y2-CS-B",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "15:00": null,
+        "16:00": null
+      },
+      "EB1-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "EL-MC",
+          "short": "MC",
+          "title": "Matrix Computations",
+          "teacher": "Dr. Rabia Kamra",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 48,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": {
+          "code": "CS2102",
+          "short": "DBMS",
+          "title": "Database Management Systems",
+          "teacher": "Dr. Vikram Rathore",
+          "section": "Y2-CS-A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB2-004": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-101": {
+        "09:00": {
+          "code": "AI3101",
+          "short": "DL",
+          "title": "Deep Learning",
+          "teacher": "Dr. Akshat Agarwal",
+          "section": "Y3-Sec C (CSAI)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": null,
+        "11:00": {
+          "code": "MA1101",
+          "short": "CALC",
+          "title": "Applied Math",
+          "teacher": "Prof. Devendra Bhavsar",
+          "section": "Sec F",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
         "13:00": null,
         "14:00": null,
         "15:00": null,
@@ -873,12 +3138,192 @@
         "09:00": null,
         "10:00": null,
         "11:00": null,
+        "13:00": {
+          "code": "EL-DIP",
+          "short": "DIP",
+          "title": "Digital Image Processing",
+          "teacher": "Dr. Tapas Kumar",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 52,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-106": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "EE1118",
+          "short": "FEEE",
+          "title": "EE Engineering",
+          "teacher": "Dr. Rashmi Kushwaha",
+          "section": "Sec E",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-202": {
+        "09:00": {
+          "code": "CS1140",
+          "short": "CN",
+          "title": "Computer Network",
+          "teacher": "Mr. Devendra Bhavsar",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "10:00": {
+          "code": "CS3102",
+          "short": "FSD",
+          "title": "Full Stack Development",
+          "teacher": "Mr. Gaurav Raj",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "11:00": null,
         "13:00": null,
         "14:00": null,
         "15:00": null,
         "16:00": null
       },
-      "EB2-201": {
+      "EB2-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-205": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-206": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": {
+          "code": "CS1139",
+          "short": "PROG1",
+          "title": "Programming-1",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec A",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "16:00": null
+      },
+      "EB2-207": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "MA3101-T",
+          "short": "DM-T",
+          "title": "Discrete Mathematics Tutorial",
+          "teacher": "DR. SUPRITA TALNIKAR",
+          "section": "Y3-Sec B (CSE)",
+          "sub_section": "Y3-Sec B (CSE)2",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": null,
+        "15:00": {
+          "code": "MA3101-T",
+          "short": "DM-T",
+          "title": "Discrete Mathematics Tutorial",
+          "teacher": "DR. SUPRITA TALNIKAR",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": "Y3-Sec A (CSE)1",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": false,
+          "is_elective": false
+        },
+        "16:00": {
+          "code": "MA3101",
+          "short": "DM",
+          "title": "Discrete Mathematics",
+          "teacher": "Dr. Jaya Gupta",
+          "section": "Y3-Sec A (CSE)",
+          "sub_section": null,
+          "basket_id": null,
+          "enrollment": 60,
+          "is_lab": false,
+          "is_elective": false
+        }
+      },
+      "EB2-301": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "EL-ADE",
+          "short": "ADE",
+          "title": "Advanced Differential Equation",
+          "teacher": "Dr. Anant Pratap Singh",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 45,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-302": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "EB2-303": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "LRC002": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
@@ -886,50 +3331,37 @@
         "14:00": null,
         "15:00": null,
         "16:00": {
-          "code": "CS1139",
-          "title": "Programming-1",
-          "teacher": "Dr. Amar Nath Patra",
-          "section": "Sec I",
-          "is_lab": false
+          "code": "EE1118-L",
+          "short": "FEEE-L",
+          "title": "EE Lab",
+          "teacher": "Dr. Devika Kataria",
+          "section": "Sec J",
+          "sub_section": "Sec J1",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
         }
       },
-      "EB2-202": {
+      "LRC007": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
         "13:00": null,
-        "14:00": {
-          "code": "MA1101",
-          "title": "Applied Math",
-          "teacher": "Prof. Devendra Bhavsar",
-          "section": "Sec F",
-          "is_lab": false
-        },
-        "15:00": null,
-        "16:00": null
-      },
-      "EB2-204": {
-        "09:00": null,
-        "10:00": {
-          "code": "CS1140",
-          "title": "Data Structures",
-          "teacher": "Dr. Neeraj Kumar",
-          "section": "Sec G",
-          "is_lab": false
-        },
-        "11:00": null,
-        "13:00": {
-          "code": "MA1101",
-          "title": "Applied Math",
-          "teacher": "Prof. Devendra Bhavsar",
-          "section": "Sec F",
-          "is_lab": false
-        },
         "14:00": null,
         "15:00": null,
         "16:00": null
       },
-      "EB2-205": {
+      "TB-102": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-104": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
@@ -956,18 +3388,128 @@
         "15:00": null,
         "16:00": null
       },
-      "EB1-103": {
+      "TB-107": {
         "09:00": null,
         "10:00": null,
         "11:00": null,
         "13:00": null,
         "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-108": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-109": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-110": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": {
+          "code": "EL-CF",
+          "short": "CF",
+          "title": "Computational Finance",
+          "teacher": "Dr. Vijaysekhar Chellaboina",
+          "section": "Y3-Sec A (CSE), Y3-Sec B (CSE), Y3-Sec C (CSAI), Y3-Sec D (CSAI)",
+          "sub_section": null,
+          "basket_id": "Basket A",
+          "enrollment": 40,
+          "is_lab": false,
+          "is_elective": true
+        },
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-112": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-114": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-204": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "TB-206": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": null,
+        "13:00": null,
+        "14:00": null,
+        "15:00": null,
+        "16:00": null
+      },
+      "BYOD": {
+        "09:00": null,
+        "10:00": null,
+        "11:00": {
+          "code": "CS1139-L",
+          "short": "PCL",
+          "title": "Programming Lab",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec A",
+          "sub_section": "Sec A1",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
+        "13:00": null,
+        "14:00": {
+          "code": "CS1139-L",
+          "short": "PCL",
+          "title": "Programming Lab",
+          "teacher": "Dr. Amar Nath Patra",
+          "section": "Sec A",
+          "sub_section": "Sec A1",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
+        },
         "15:00": {
           "code": "EE1118-L",
+          "short": "FEEE-L",
           "title": "EE Lab",
-          "teacher": "Dr. Rashmi Kushwaha",
-          "section": "Sec C",
-          "is_lab": true
+          "teacher": "Dr. Devika Kataria",
+          "section": "Sec J",
+          "sub_section": "Sec J1",
+          "basket_id": null,
+          "enrollment": 30,
+          "is_lab": true,
+          "is_elective": false
         },
         "16:00": null
       },

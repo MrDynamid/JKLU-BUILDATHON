@@ -1,6 +1,6 @@
 # JKLU VenueSense (Vice Chancellor Presentation Release)
 
-AI-assisted **Campus Venue Discovery, Multi-Year Master Timetable Optimization & Faculty Workload Governance** platform for JK Lakshmipat University (JKLU).
+Automated **Campus Venue Discovery, Multi-Year Master Timetable Optimization & Faculty Workload Governance** platform for JK Lakshmipat University (JKLU).
 
 ## Highlights
 - **1-Page Strict Fit Timetable & Print Engine:** Fits completely within `100vh` and prints onto **1 single landscape PDF page** (`@page { size: landscape; margin: 0.35in; }`, `break-inside: avoid`) with concise short codes (`Subject · Room · Faculty`) and a dynamic multi-column code-to-name legend strip.

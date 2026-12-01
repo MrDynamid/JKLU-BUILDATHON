@@ -580,15 +580,15 @@ export function TimetableView({
               <span>{basketItems[0].basketId}</span>
               <span className="text-[8px] font-semibold text-violet-700">{basketItems.length} Parallel</span>
             </div>
-            <div className={`grid gap-0.5 ${basketItems.length > 4 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+            <div className={`grid gap-0.5 ${basketItems.length > 4 ? 'grid-cols-2' : 'grid-cols-2'}`}>
               {basketItems.map((b) => (
                 <div
                   key={b.courseCode + b.roomId}
                   onClick={() => onOpenExchangeModal && onOpenExchangeModal(b)}
-                  className="px-1 py-0.2 rounded bg-white border border-violet-200/80 text-[8.5px] leading-tight truncate cursor-pointer hover:border-violet-400"
+                  className="px-1 py-0.2 rounded bg-white border border-violet-200/80 text-[8.5px] leading-tight flex items-center justify-between gap-1 cursor-pointer hover:border-violet-400"
                 >
-                  <strong className="text-zinc-900">{b.subjectShort}</strong>{' '}
-                  <span className="font-mono text-violet-800">{b.roomId}</span>
+                  <strong className="text-zinc-900 truncate">{b.subjectShort}</strong>
+                  <span className="font-mono font-bold text-violet-800 shrink-0">{b.roomId}</span>
                 </div>
               ))}
             </div>

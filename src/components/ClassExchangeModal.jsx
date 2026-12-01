@@ -224,7 +224,7 @@ export function ClassExchangeModal({
     };
   }, [activeSlotA, activeSlotB, slotsA, facultyB, facultyA, targetSection, eligibleFacultyBList]);
 
-  // AI Recommended optimal clash-free reschedule slots for activeSlotA
+  // Recommended optimal clash-free reschedule slots for activeSlotA
   const topRescheduleOptions = useMemo(() => {
     if (!activeSlotA) return [];
     return findTopRescheduleOptions({
@@ -237,7 +237,7 @@ export function ClassExchangeModal({
     });
   }, [activeSlotA, targetDay, weeklyTimetableState, facultyList, venues]);
 
-  const aiRecommendedReschedule = topRescheduleOptions[0] || null;
+  const recommendedReschedule = topRescheduleOptions[0] || null;
 
   // Availability check for custom target room/time
   const customSlotStatus = useMemo(() => {

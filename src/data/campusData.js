@@ -71,6 +71,19 @@ export const VENUES = [
     "homeSection": "Tutorial"
   },
   {
+    "id": "EB1-007",
+    "name": "EB1-007",
+    "type": "Classroom",
+    "building": "EB1",
+    "floor": 0,
+    "floorLabel": "Ground",
+    "capacity": 60,
+    "displayTech": "Smart Board",
+    "powerSockets": "Medium",
+    "pcs": 0,
+    "homeSection": "Shared / Overflow"
+  },
+  {
     "id": "EB1-101",
     "name": "EB1-101",
     "type": "Classroom",
@@ -7818,7 +7831,7 @@ INITIAL_FACULTY.push(...ADDITIONAL_MULTI_YEAR_FACULTY);
 // Reset & rebuild INITIAL_WEEKLY_TIMETABLES directly from verified Official 2026-27 PDF datasets (Sem 1, 3, 5, 7)
 DAYS_OF_WEEK.forEach((day) => {
   if (!INITIAL_WEEKLY_TIMETABLES[day]) INITIAL_WEEKLY_TIMETABLES[day] = {};
-  MULTI_YEAR_VENUES.forEach((v) => {
+  VENUES.forEach((v) => {
     if (!INITIAL_WEEKLY_TIMETABLES[day][v.id]) {
       INITIAL_WEEKLY_TIMETABLES[day][v.id] = {};
     }
@@ -7851,7 +7864,7 @@ SEM1_OFFICIAL_SLOTS.forEach((item) => {
 // 2. Merge Multi-Year & Elective Basket seed slots (Sem 3, 5, 7) into INITIAL_WEEKLY_TIMETABLES
 const _CLASSROOM_FALLBACKS = [
   'EB2-207', 'EB1-201', 'EB1-202', 'EB1-203', 'EB1-204', 'EB2-301', 'EB2-302', 'EB2-303',
-  'EB2-004', 'EB2-101', 'TB-104', 'TB-107', 'TB-110', 'EB2-206', 'EB1-002'
+  'EB2-004', 'EB2-101', 'TB-104', 'TB-107', 'TB-110', 'EB2-206', 'EB1-002', 'EB1-007'
 ];
 const _LAB_FALLBACKS = ['TB-108', 'LRC002', 'LRC007', 'TB-204', 'TB-206', 'BYOD', 'TB-105', 'TB-106'];
 

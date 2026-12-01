@@ -17,6 +17,7 @@ import {
   calculateWalkingDelay,
   checkUnlockedViaLeave,
   parseNaturalLanguageQuery,
+  matchesVenueSearchQuery,
   findOptimalRescheduleOption,
   generateMasterTimetableSchedule
 } from './utils/schedulingEngine';
@@ -591,8 +592,12 @@ export function App() {
 
   // Evaluated & Ranked Venues Memo for Selected Day and Time
   const rankedVenues = useMemo(() => {
-    // 1. Filter venues by capacity, displayTech, powerSockets
+    // 1. Filter venues by searchQuery, capacity, displayTech, powerSockets
     const filtered = VENUES.filter((venue) => {
+      if (!matchesVenueSearchQuery(venue, searchQuery)) {
+        return false;
+      }
+
       if (minCapacity !== 'all') {
         const requiredCap = parseInt(minCapacity, 10);
         if (venue.capacity < requiredCap) return false;
@@ -638,9 +643,12 @@ export function App() {
           floor: batchPriorLocation.floor
         };
       } else if (targetBatch && targetBatch !== 'General' && targetBatch !== 'None / General Workshop') {
+        const roomHintMatch = targetBatch.match(/\(([A-Z]{2,3}\d?-\d{3}|BYOD|IET-AMP)\)/i);
         const match = targetBatch.match(/Sec\s+[A-J]/i);
         const cleanSec = match ? match[0] : targetBatch;
-        const homeVenue = VENUES.find(v => v.homeSection === cleanSec);
+        const homeVenue =
+          (roomHintMatch ? VENUES.find((v) => v.id.toLowerCase() === roomHintMatch[1].toLowerCase()) : null) ||
+          VENUES.find((v) => v.homeSection === cleanSec || targetBatch.startsWith(v.homeSection));
         if (homeVenue) {
           fromRoom = {
             id: homeVenue.id,
@@ -693,9 +701,9 @@ export function App() {
       ...item,
       rank: index + 1
     }));
-  }, [minCapacity, displayTech, powerFilter, selectedTime, currentDayTimetable, facultyList, batchPriorLocation]);
+  }, [searchQuery, minCapacity, displayTech, powerFilter, selectedTime, currentDayTimetable, facultyList, batchPriorLocation, targetBatch]);
 
-  // Generate complete 5-step AI reasoning trace whenever parameters or active day change
+  // Generate complete 5-step query trace whenever parameters or active day change
   useEffect(() => {
     if (rankedVenues.length > 0) {
       const topPick = rankedVenues[0];
@@ -782,7 +790,7 @@ export function App() {
       if (parsed.startTime) setSelectedTime(parsed.startTime);
       if (parsed.batch) setTargetBatch(parsed.batch);
 
-      addToast('AI Agent Query Parsed', `Applied parameters from: "${text}"`, 'success');
+      addToast('Venue Filters Applied', `Applied parameters from: "${text}"`, 'success');
     }
 
     setTimeout(() => {
@@ -847,7 +855,7 @@ export function App() {
     if (preset.batch) setTargetBatch(preset.batch);
     if (preset.startTime) setSelectedTime(preset.startTime);
     setActiveTab('venues');
-    addToast('Preset Applied', `Agent tuned for: ${preset.displayTech || preset.powerSockets || preset.batch || 'Target Criteria'}`, 'success');
+    addToast('Preset Applied', `Filters set for: ${preset.displayTech || preset.powerSockets || preset.batch || 'Target Criteria'}`, 'success');
   };
 
   // Submit Booking Request (Records Active Day)

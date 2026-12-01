@@ -106,10 +106,10 @@ export function ExcelIntakePanel({
           </div>
           <div>
             <h3 className="text-sm font-extrabold text-slate-900 leading-tight">
-              Import Faculty &amp; Course Intake from Excel (.xlsx / .csv)
+              University-Wide Excel Bulk Intake (.xlsx / .csv)
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Upload a faculty workload sheet with unavailable windows to auto-validate and update your live timetable.
+              Upload one sheet spanning Years 1–4, sections, J1/J2 sub-sections, and blocked slots to generate a clash-free master timetable in one run.
             </p>
           </div>
         </div>
@@ -199,11 +199,11 @@ export function ExcelIntakePanel({
           <div className={`${compact ? '' : 'lg:col-span-7'} flex flex-col justify-between gap-2.5`}>
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800">
-                Download Sample Excel Templates (3 Ready Workbooks)
+                Download Sample Excel Templates ({SAMPLE_TEMPLATE_CATALOG.length} Ready Workbooks)
               </span>
               <span className="text-[11px] text-slate-500">Ready to download &amp; re-upload</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {SAMPLE_TEMPLATE_CATALOG.map((tpl) => (
                 <div
                   key={tpl.key}
@@ -239,6 +239,11 @@ export function ExcelIntakePanel({
                 <span className="px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-700 font-semibold text-[11px]">
                   {parsedResult.rows.length} rows
                 </span>
+                {parsedResult.yearsDetected?.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold text-[11px]">
+                    Scope: {parsedResult.yearsDetected.join(', ')}
+                  </span>
+                )}
                 <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[11px]">
                   {parsedResult.rows.filter((r) => r.status !== 'error').length} Valid
                 </span>

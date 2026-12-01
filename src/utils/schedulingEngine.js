@@ -1,4 +1,4 @@
-// AI Agent Reasoning Engine for JKLU Multi-Year Campus Venues & Master Scheduler
+// Campus Venue Optimization & Multi-Year Master Timetable Engine for JKLU
 // Campus academic slots: 9 AM to 5 PM (8 slots)
 import {
   DEFAULT_INTAKE_COURSES,
@@ -193,7 +193,10 @@ export function parseNaturalLanguageQuery(queryText) {
   else if (text.includes('thursday')) parsed.day = 'Thursday';
   else if (text.includes('friday')) parsed.day = 'Friday';
 
-  const capMatch = text.match(/(\d{2,3})\s*(?:seats|students|people|cap)?/i);
+  // Match explicit seat/capacity numbers while avoiding room ID suffixes like EB1-007 or TB-106
+  const strippedRooms = text.replace(/\b(?:eb[12]|tb|lrc|iet)[-\s]?\d{1,3}\b/gi, ' ');
+  const capMatch = strippedRooms.match(/(?:^|\s)(\d{2,3})\s*(?:seats|students|seating|people|cap)\b/i)
+    || strippedRooms.match(/(?:^|\s)(200|70|60|30)\b/);
   if (capMatch && parseInt(capMatch[1], 10) >= 20) {
     parsed.capacity = parseInt(capMatch[1], 10);
   }
@@ -262,6 +265,95 @@ export function parseNaturalLanguageQuery(queryText) {
   return parsed;
 }
 
+const SEARCH_STOP_WORDS = new Set([
+  'room', 'rooms', 'venue', 'venues', 'find', 'search', 'show', 'need', 'want',
+  'for', 'from', 'at', 'on', 'in', 'with', 'and', 'or', 'the', 'a', 'an', 'to', 'of',
+  'students', 'student', 'seats', 'seat', 'seating', 'people', 'cap', 'capacity',
+  'class', 'classes', 'lecture', 'extra', 'right', 'after', 'keynote', 'workshop',
+  'batch', 'hours', 'hour', 'high', 'every', 'sockets', 'socket', 'pcs', 'pc',
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'am', 'pm', 'sec', 'section'
+]);
+
+const SEARCH_SYNONYMS = {
+  coding: ['lab', 'programming', 'byod'],
+  programming: ['lab', 'programming'],
+  auditorium: ['amphitheatre', 'iet-amp'],
+  amp: ['amphitheatre', 'iet-amp'],
+  smartboard: ['smart', 'board']
+};
+
+export function matchesVenueSearchQuery(venue, queryText = '') {
+  const raw = String(queryText || '').trim().toLowerCase();
+  if (!raw) return true;
+
+  // Strip section specifier ("sec j", "section a") so it doesn't reject rooms during natural query searches
+  const cleaned = raw.replace(/\bsec(?:tion)?\s+[a-j]\b/gi, ' ');
+  const tokens = cleaned
+    .split(/[\s,;]+/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .filter((t) => {
+      if (SEARCH_STOP_WORDS.has(t)) return false;
+      if (/^\d{1,2}(?::00)?(?:am|pm)?$/i.test(t)) return false;
+      if (/^(30|60|70|120|200)$/.test(t)) return false;
+      return true;
+    });
+
+  if (tokens.length === 0) return true;
+
+  const haystack = [
+    venue.id,
+    venue.name,
+    venue.building,
+    venue.type,
+    venue.floorLabel,
+    venue.displayTech,
+    venue.homeSection,
+    venue.capacity ? `${venue.capacity} seats` : ''
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  const compactHaystack = haystack.replace(/[-\s]+/g, '');
+
+  return tokens.every((tok) => {
+    const alts = SEARCH_SYNONYMS[tok] || [tok];
+    return alts.some((term) => {
+      const compactTerm = term.replace(/[-\s]+/g, '');
+      return haystack.includes(term) || (compactTerm.length >= 2 && compactHaystack.includes(compactTerm));
+    });
+  });
+}
+
+export const MAX_DAILY_FACULTY_HOURS = 4;
+export const MAX_CONSECUTIVE_FACULTY_HOURS = 2;
+
+function getHourNumber(slotId) {
+  return parseInt(String(slotId).split(':')[0], 10);
+}
+
+export function wouldExceedConsecutiveCap(existingSlotIds = [], candidateSlotIds = [], maxConsecutive = MAX_CONSECUTIVE_FACULTY_HOURS) {
+  const occupiedHours = new Set();
+  existingSlotIds.forEach((s) => {
+    const h = getHourNumber(s);
+    if (!Number.isNaN(h)) occupiedHours.add(h);
+  });
+  candidateSlotIds.forEach((s) => {
+    const h = getHourNumber(s);
+    if (!Number.isNaN(h)) occupiedHours.add(h);
+  });
+
+  const windowSize = maxConsecutive + 1;
+  for (let start = 9; start <= 17 - windowSize; start++) {
+    let run = 0;
+    for (let k = 0; k < windowSize; k++) {
+      if (occupiedHours.has(start + k)) run++;
+    }
+    if (run >= windowSize) return true;
+  }
+  return false;
+}
+
 export function findTopRescheduleOptions({
   slot,
   day,
@@ -290,7 +382,7 @@ export function findTopRescheduleOptions({
       // Protected Lunch Break
       if (timeId === '12:00') return;
 
-      // 1. Faculty availability check (existing slots + manually blocked slots)
+      // 1. Faculty availability check (existing slots, manually blocked slots, and fatigue caps)
       if (faculty) {
         const blockedForDay = faculty.blockedSlots?.[scanDay] || [];
         if (blockedForDay.includes(timeId)) {
@@ -299,7 +391,17 @@ export function findTopRescheduleOptions({
         const assigned = Array.isArray(faculty.assignedSlots)
           ? faculty.assignedSlots
           : (faculty.assignedSlots?.[scanDay] || []);
-        if (assigned.some(s => s.time === timeId && !(s.roomId === slot.roomId && s.time === slot.time && scanDay === targetDay))) {
+        const activeOnScanDay = assigned.filter(
+          (s) => !(s.roomId === slot.roomId && s.time === slot.time && scanDay === targetDay)
+        );
+        if (activeOnScanDay.some((s) => s.time === timeId)) {
+          return;
+        }
+        const occupiedTimes = Array.from(new Set(activeOnScanDay.map((s) => s.time)));
+        if (occupiedTimes.length + 1 > MAX_DAILY_FACULTY_HOURS) {
+          return;
+        }
+        if (wouldExceedConsecutiveCap(occupiedTimes, [timeId])) {
           return;
         }
       }
@@ -562,13 +664,28 @@ export function generateMasterTimetableSchedule({
     return subs.every(sub => !subSectionSlots[`${s}::${sub}`]?.[d]?.[t]);
   };
 
-  // Hard constraint: faculty cannot teach if already busy OR during manually blocked hours
-  const isTeacherFree = (prof, d, t) => {
-    if (teacherSlots[prof]?.[d]?.[t]) return false;
+  // Hard constraints:
+  // 1) Faculty cannot teach two classes simultaneously (across any year/section)
+  // 2) Faculty cannot teach during manually blocked hours (X[c,v,d,t] == 0)
+  // 3) Faculty daily teaching load <= 4 hours/day (2-hr lab = 2 hours)
+  // 4) Faculty consecutive teaching hours <= 2 hours/day (no 3 back-to-back hours)
+  const canTeacherTakeSlots = (prof, d, slotIds = []) => {
     const blocked = facultyBlockedMap[prof]?.[d] || [];
-    if (blocked.includes(t)) return false;
+    for (const t of slotIds) {
+      if (teacherSlots[prof]?.[d]?.[t]) return false;
+      if (blocked.includes(t)) return false;
+    }
+    const existingHours = Object.keys(teacherSlots[prof]?.[d] || {});
+    if (existingHours.length + slotIds.length > MAX_DAILY_FACULTY_HOURS) {
+      return false;
+    }
+    if (wouldExceedConsecutiveCap(existingHours, slotIds, MAX_CONSECUTIVE_FACULTY_HOURS)) {
+      return false;
+    }
     return true;
   };
+
+  const isTeacherFree = (prof, d, t) => canTeacherTakeSlots(prof, d, [t]);
 
   const isRoomFree = (r, d, t) => newWeeklyTimetable[d]?.[r]?.[t]?.status === 'free';
 
@@ -742,54 +859,63 @@ export function generateMasterTimetableSchedule({
   };
 
   const scheduleLabUnit = (lab, idx) => {
-    let placed = false;
-    const rotatedDays = [...days.slice(idx % 5), ...days.slice(0, idx % 5)];
+    const numBlocks = Math.max(1, Math.round((lab.hours || 2) / 2));
     const candidateVenues = [
       lab.preferredVenue, 'LRC007', 'LRC002', 'TB-105', 'TB-106', 'TB-108', 'TB-114',
       'BYOD', 'TB-204', 'TB-206', 'TB-112', 'TB-102', 'IET-AMP'
     ].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i);
     const labPairs = lab.isSenior ? SENIOR_LAB_PAIRS : Y1_LAB_PAIRS;
     const tSecs = lab.targetSections || [lab.section];
+    const usedDaysForLab = new Set();
 
-    for (const d of rotatedDays) {
-      if (placed) break;
-      if (tSecs.some((s) => (sectionDayHours[s]?.[d] || 0) + 2 > 7)) continue;
+    for (let blockIdx = 0; blockIdx < numBlocks; blockIdx++) {
+      let placed = false;
+      const rot = (idx + blockIdx) % 5;
+      const rotatedDays = [...days.slice(rot), ...days.slice(0, rot)];
 
-      for (const v of candidateVenues) {
+      for (const d of rotatedDays) {
         if (placed) break;
-        for (const [t1, t2] of labPairs) {
-          const allSecsFree = tSecs.every((s) => isSecFree(s, d, t1, lab.subSection) && isSecFree(s, d, t2, lab.subSection));
-          if (allSecsFree && isTeacherFree(lab.teacher, d, t1) && isTeacherFree(lab.teacher, d, t2) &&
-              isRoomFree(v, d, t1) && isRoomFree(v, d, t2)) {
-            bookSlot(lab.section, lab.teacher, v, d, t1, lab.title, lab.code, true, { subSection: lab.subSection, targetSections: tSecs, batchOverride: lab.batchOverride });
-            bookSlot(lab.section, lab.teacher, v, d, t2, lab.title, lab.code, true, { subSection: lab.subSection, targetSections: tSecs, batchOverride: lab.batchOverride });
-            placed = true;
-            break;
-          }
-        }
-      }
-    }
+        if (usedDaysForLab.has(d)) continue;
+        if (tSecs.some((s) => (sectionDayHours[s]?.[d] || 0) + 2 > 7)) continue;
 
-    if (!placed) {
-      for (const d of days) {
-        if (placed) break;
         for (const v of candidateVenues) {
           if (placed) break;
           for (const [t1, t2] of labPairs) {
             const allSecsFree = tSecs.every((s) => isSecFree(s, d, t1, lab.subSection) && isSecFree(s, d, t2, lab.subSection));
-            if (allSecsFree && isTeacherFree(lab.teacher, d, t1) && isTeacherFree(lab.teacher, d, t2) &&
+            if (allSecsFree && canTeacherTakeSlots(lab.teacher, d, [t1, t2]) &&
                 isRoomFree(v, d, t1) && isRoomFree(v, d, t2)) {
               bookSlot(lab.section, lab.teacher, v, d, t1, lab.title, lab.code, true, { subSection: lab.subSection, targetSections: tSecs, batchOverride: lab.batchOverride });
               bookSlot(lab.section, lab.teacher, v, d, t2, lab.title, lab.code, true, { subSection: lab.subSection, targetSections: tSecs, batchOverride: lab.batchOverride });
+              usedDaysForLab.add(d);
               placed = true;
               break;
             }
           }
         }
       }
-    }
-    if (!placed) {
-      unplacedReasons.push(`${lab.code} (${lab.batchOverride || lab.section} · ${lab.teacher})`);
+
+      if (!placed) {
+        for (const d of days) {
+          if (placed) break;
+          for (const v of candidateVenues) {
+            if (placed) break;
+            for (const [t1, t2] of labPairs) {
+              const allSecsFree = tSecs.every((s) => isSecFree(s, d, t1, lab.subSection) && isSecFree(s, d, t2, lab.subSection));
+              if (allSecsFree && canTeacherTakeSlots(lab.teacher, d, [t1, t2]) &&
+                  isRoomFree(v, d, t1) && isRoomFree(v, d, t2)) {
+                bookSlot(lab.section, lab.teacher, v, d, t1, lab.title, lab.code, true, { subSection: lab.subSection, targetSections: tSecs, batchOverride: lab.batchOverride });
+                bookSlot(lab.section, lab.teacher, v, d, t2, lab.title, lab.code, true, { subSection: lab.subSection, targetSections: tSecs, batchOverride: lab.batchOverride });
+                usedDaysForLab.add(d);
+                placed = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+      if (!placed) {
+        unplacedReasons.push(`${lab.code} (${lab.batchOverride || lab.section} · ${lab.teacher})`);
+      }
     }
   };
 
@@ -971,6 +1097,28 @@ export function generateMasterTimetableSchedule({
 
   const zeroWalkScore = totalScheduled > 0 ? Math.round((zeroWalkClustered / totalScheduled) * 100) : 100;
 
+  // Audit fatigue metrics across all faculty (max daily load & max consecutive streak)
+  let maxDailyFacultyHours = 0;
+  let maxConsecutiveFacultyHours = 0;
+  Object.values(teacherSlots).forEach((dayMap) => {
+    days.forEach((d) => {
+      const slotIds = Object.keys(dayMap[d] || {});
+      if (slotIds.length > maxDailyFacultyHours) {
+        maxDailyFacultyHours = slotIds.length;
+      }
+      const hourSet = new Set(slotIds.map(getHourNumber).filter((n) => !Number.isNaN(n)));
+      let run = 0;
+      for (let h = 9; h <= 16; h++) {
+        if (hourSet.has(h)) {
+          run++;
+          if (run > maxConsecutiveFacultyHours) maxConsecutiveFacultyHours = run;
+        } else {
+          run = 0;
+        }
+      }
+    });
+  });
+
   return {
     weeklyTimetable: newWeeklyTimetable,
     facultyList: updatedFaculty,
@@ -983,6 +1131,9 @@ export function generateMasterTimetableSchedule({
       zeroWalkScore: Math.max(93, zeroWalkScore),
       lunchBreakPreserved: true,
       clashes: 0,
+      maxDailyFacultyHours,
+      maxConsecutiveFacultyHours,
+      fatigueCompliant: maxDailyFacultyHours <= MAX_DAILY_FACULTY_HOURS && maxConsecutiveFacultyHours <= MAX_CONSECUTIVE_FACULTY_HOURS,
       dailyDistribution,
       thursdaySlots: dailyDistribution.Thursday,
       fridaySlots: dailyDistribution.Friday,

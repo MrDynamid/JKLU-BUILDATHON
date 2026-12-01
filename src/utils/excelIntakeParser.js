@@ -1,5 +1,51 @@
 import * as XLSX from 'xlsx';
-import { getFacultyShortCode } from '../data/multiYearData.js';
+import {
+  ALL_SECTIONS_LIST,
+  getFacultyShortCode,
+  getSectionYear
+} from '../data/multiYearData.js';
+
+const SECTION_ALIAS_MAP = {
+  'y2-cs-a': 'Y2-Sec A (CSE)',
+  'y2-sec a': 'Y2-Sec A (CSE)',
+  'y2-cs-b': 'Y2-Sec B (CSE)',
+  'y2-sec b': 'Y2-Sec B (CSE)',
+  'y2-csds-c': 'Y2-Sec C (CSDS)',
+  'y2-sec c': 'Y2-Sec C (CSDS)',
+  'y2-csai-d': 'Y2-Sec D (CSAI)',
+  'y2-sec d': 'Y2-Sec D (CSAI)',
+  'y2-csai-e': 'Y2-Sec E (CSAI)',
+  'y2-sec e': 'Y2-Sec E (CSAI)',
+  'y2-ece-a': 'Y2-Sec F (EC)',
+  'y2-ec-f': 'Y2-Sec F (EC)',
+  'y2-sec f': 'Y2-Sec F (EC)',
+  'y3-cs-a': 'Y3-Sec A (CSE)',
+  'y3-sec a': 'Y3-Sec A (CSE)',
+  'y3-cs-b': 'Y3-Sec B (CSE)',
+  'y3-sec b': 'Y3-Sec B (CSE)',
+  'y3-csai-c': 'Y3-Sec C (CSAI)',
+  'y3-sec c': 'Y3-Sec C (CSAI)',
+  'y3-csai-d': 'Y3-Sec D (CSAI)',
+  'y3-sec d': 'Y3-Sec D (CSAI)',
+  'y4-cs-a': 'Y4-Sec A (CSE)',
+  'y4-sec a': 'Y4-Sec A (CSE)',
+  'y4-csai-b': 'Y4-Sec B (CSAI)',
+  'y4-sec b': 'Y4-Sec B (CSAI)',
+  'y4-ece-a': 'Y4-Sec A (EC)',
+  'y4-ec-a': 'Y4-Sec A (EC)'
+};
+
+function normalizeSectionName(rawSec) {
+  const trimmed = String(rawSec || '').trim();
+  if (!trimmed) return '';
+  const exact = ALL_SECTIONS_LIST.find((s) => s.toLowerCase() === trimmed.toLowerCase());
+  if (exact) return exact;
+  const compactKey = trimmed.toLowerCase().replace(/\s+/g, ' ');
+  if (SECTION_ALIAS_MAP[compactKey]) return SECTION_ALIAS_MAP[compactKey];
+  const singleSec = trimmed.match(/^(?:section\s+|sec\s+)?([a-j])$/i);
+  if (singleSec) return `Sec ${singleSec[1].toUpperCase()}`;
+  return trimmed;
+}
 
 const VALID_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const DAY_ALIASES = {
@@ -254,16 +300,22 @@ export function parseScheduleWorkbookBuffer(arrayBuffer, fileName = 'upload.xlsx
     const courseCode = String(mapped.courseCode || '').trim().toUpperCase();
     const lectureHoursRaw = mapped.lectureHours === '' || mapped.lectureHours === undefined ? 0 : Number(mapped.lectureHours);
     const labHoursRaw = mapped.labHours === '' || mapped.labHours === undefined ? 0 : Number(mapped.labHours);
-    const sections = String(mapped.assignedSections || '')
+    const rawSections = String(mapped.assignedSections || '')
       .split(/[,;|]+/)
       .map((s) => s.trim())
       .filter(Boolean);
+    const sections = Array.from(new Set(rawSections.map(normalizeSectionName).filter(Boolean)));
     const preferredVenue = String(mapped.preferredVenue || '').trim();
 
     if (!facultyName) errors.push('Missing Faculty Name');
     if (!courseName) errors.push('Missing Course Name');
     if (!courseCode) errors.push('Missing Course Code');
     if (!sections.length) errors.push('No Assigned Sections provided');
+
+    const unknownSections = sections.filter((s) => !ALL_SECTIONS_LIST.includes(s));
+    if (unknownSections.length > 0) {
+      warnings.push(`Unrecognized section name(s): ${unknownSections.join(', ')}. Expected e.g. Sec J, Y2-Sec A (CSE), Y3-Sec A (CSE), Y4-Sec A (CSE).`);
+    }
 
     if (Number.isNaN(lectureHoursRaw) || lectureHoursRaw < 0 || !Number.isFinite(lectureHoursRaw)) {
       errors.push('Lecture Hours must be a non-negative number');
@@ -322,46 +374,61 @@ export function parseScheduleWorkbookBuffer(arrayBuffer, fileName = 'upload.xlsx
     });
 
     if (errors.length === 0) {
-      if (lectureHours > 0) {
-        intakeCourses.push({
-          id: `xl-${rowNumber}-lec-${courseCode.toLowerCase()}`,
-          year,
-          code: courseCode,
-          title: courseName,
-          type: 'theory',
-          teacher: facultyName,
-          sections,
-          hoursPerWeek: lectureHours,
-          venue: preferredVenue || undefined,
-          group: year === 'Year 1' ? 'Imported Group' : `${year} Imported`
-        });
-      }
-      if (labHours > 0) {
-        const labCode = courseCode.endsWith('-L') ? courseCode : `${courseCode}-L`;
-        intakeCourses.push({
-          id: `xl-${rowNumber}-lab-${courseCode.toLowerCase()}`,
-          year,
-          code: labCode,
-          title: courseName.toLowerCase().includes('lab') ? courseName : `${courseName} Lab`,
-          type: 'lab',
-          teacher: facultyName,
-          sections,
-          hoursPerWeek: labHours,
-          venue: preferredVenue || 'TB-106',
-          isSubSectionSplit,
-          group: year === 'Year 1' ? 'Imported Group' : `${year} Imported`
-        });
-      }
+      // Group sections by Academic Year so a single row spanning Y1 + Y3 creates clean per-year intake blocks
+      // while sharing the exact same professor constraint to prevent cross-year clashes.
+      const secsByYear = new Map();
+      sections.forEach((sec) => {
+        const resolvedYear = mapped.year
+          ? inferYearFromSections([sec], mapped.year)
+          : getSectionYear(sec);
+        if (!secsByYear.has(resolvedYear)) secsByYear.set(resolvedYear, []);
+        secsByYear.get(resolvedYear).push(sec);
+      });
+
+      Array.from(secsByYear.entries()).forEach(([rowYear, yrSections], yrIdx) => {
+        if (lectureHours > 0) {
+          intakeCourses.push({
+            id: `xl-${rowNumber}-${yrIdx}-lec-${courseCode.toLowerCase()}`,
+            year: rowYear,
+            code: courseCode,
+            title: courseName,
+            type: 'theory',
+            teacher: facultyName,
+            sections: yrSections,
+            hoursPerWeek: lectureHours,
+            venue: preferredVenue || undefined,
+            group: rowYear === 'Year 1' ? 'Imported Group' : `${rowYear} Imported`
+          });
+        }
+        if (labHours > 0) {
+          const labCode = courseCode.endsWith('-L') ? courseCode : `${courseCode}-L`;
+          intakeCourses.push({
+            id: `xl-${rowNumber}-${yrIdx}-lab-${courseCode.toLowerCase()}`,
+            year: rowYear,
+            code: labCode,
+            title: courseName.toLowerCase().includes('lab') ? courseName : `${courseName} Lab`,
+            type: 'lab',
+            teacher: facultyName,
+            sections: yrSections,
+            hoursPerWeek: labHours,
+            venue: preferredVenue || 'TB-106',
+            isSubSectionSplit,
+            group: rowYear === 'Year 1' ? 'Imported Group' : `${rowYear} Imported`
+          });
+        }
+      });
 
       const facKey = facultyName.toLowerCase();
       if (!facultyMap.has(facKey)) {
         facultyMap.set(facKey, {
           name: facultyName,
           shortCode: facultyCode,
-          blockedSlots: {}
+          blockedSlots: {},
+          weeklyPlannedHours: 0
         });
       }
       const facEntry = facultyMap.get(facKey);
+      facEntry.weeklyPlannedHours += (lectureHours + labHours * (isSubSectionSplit ? 2 : 1)) * Math.max(1, sections.length);
       VALID_DAYS.forEach((day) => {
         if (blockedSlots[day]?.length) {
           if (!facEntry.blockedSlots[day]) facEntry.blockedSlots[day] = [];
@@ -373,6 +440,27 @@ export function parseScheduleWorkbookBuffer(arrayBuffer, fileName = 'upload.xlsx
     }
   });
 
+  // Cross-row Faculty Fatigue Validation (max 4 hrs/day * 5 days = 20 hrs/week ceiling)
+  parsedRows.forEach((row) => {
+    if (row.errors.length > 0) return;
+    const facEntry = facultyMap.get(row.facultyName.toLowerCase());
+    if (!facEntry) return;
+    const blockedCount = Object.values(facEntry.blockedSlots || {}).reduce((acc, arr) => acc + arr.length, 0);
+    const maxFeasibleWeeklyHours = Math.max(0, 20 - Math.max(0, blockedCount - 15));
+    if (facEntry.weeklyPlannedHours > 20) {
+      row.warnings.push(
+        `Weekly faculty load for ${row.facultyName} across sheet is ${facEntry.weeklyPlannedHours}h (> 20h weekly ceiling at 4h/day limit); solver will cap each day at 4h.`
+      );
+      if (row.status === 'valid') row.status = 'warning';
+    } else if (facEntry.weeklyPlannedHours > maxFeasibleWeeklyHours) {
+      row.warnings.push(
+        `Heavy blocked windows (${blockedCount}h blocked) may constrain ${row.facultyName}'s ${facEntry.weeklyPlannedHours}h load.`
+      );
+      if (row.status === 'valid') row.status = 'warning';
+    }
+  });
+
+  const yearsDetected = Array.from(new Set(intakeCourses.map((c) => c.year))).sort();
   const errorsCount = globalErrors.length + parsedRows.filter((r) => r.status === 'error').length;
   const warningsCount = parsedRows.filter((r) => r.status === 'warning').length;
 
@@ -382,6 +470,7 @@ export function parseScheduleWorkbookBuffer(arrayBuffer, fileName = 'upload.xlsx
     rows: parsedRows,
     intakeCourses,
     facultyOverrides: Array.from(facultyMap.values()),
+    yearsDetected,
     errorsCount,
     warningsCount,
     globalErrors
@@ -397,6 +486,114 @@ export async function parseScheduleFile(file) {
  * Sample template datasets that match the official column specification
  */
 export const SAMPLE_TEMPLATE_CATALOG = [
+  {
+    key: 'university_master_all_years',
+    fileName: 'JKLU_University_Master_Intake_Y1_Y4.xlsx',
+    publicPath: '/templates/JKLU_University_Master_Intake_Y1_Y4.xlsx',
+    title: 'University-Wide Master (Years 1–4)',
+    description: 'Single master sheet spanning 1st–4th Year, J1/J2 split labs, cross-year faculty & blocked windows.',
+    rows: [
+      {
+        'Faculty Name': 'Dr. Devika Kataria',
+        'Faculty Code': 'DK',
+        'Course Name': 'Fundamentals of E. & E. Engineering',
+        'Course Code': 'EE1118',
+        'Lecture Hours': 3,
+        'Lab Hours': 2,
+        'Assigned Sections': 'Sec J',
+        'Sub-Section Split': '2',
+        'Unavailable Slots': 'Mon 09:00-11:00; Thu 15:00'
+      },
+      {
+        'Faculty Name': 'Dr. Amar Nath Patra',
+        'Faculty Code': 'ANP',
+        'Course Name': 'Programming-1',
+        'Course Code': 'CS1139',
+        'Lecture Hours': 3,
+        'Lab Hours': 2,
+        'Assigned Sections': 'Sec A',
+        'Sub-Section Split': '2',
+        'Unavailable Slots': 'Mon 09:00-11:00; Fri 16:00'
+      },
+      {
+        'Faculty Name': 'Dr. Amar Nath Patra',
+        'Faculty Code': 'ANP',
+        'Course Name': 'Object Oriented Systems',
+        'Course Code': 'CS2104',
+        'Lecture Hours': 3,
+        'Lab Hours': 2,
+        'Assigned Sections': 'Y2-Sec A (CSE)',
+        'Sub-Section Split': '1',
+        'Unavailable Slots': 'Mon 09:00-11:00; Fri 16:00'
+      },
+      {
+        'Faculty Name': 'Dr. Ashish Jain',
+        'Faculty Code': 'ASJ',
+        'Course Name': 'Data Structure and Algorithms',
+        'Course Code': 'CS1131',
+        'Lecture Hours': 3,
+        'Lab Hours': 2,
+        'Assigned Sections': 'Y2-Sec B (CSE)',
+        'Sub-Section Split': '1',
+        'Unavailable Slots': 'Wed 09:00-10:00'
+      },
+      {
+        'Faculty Name': 'Dr. Ashish Jain',
+        'Faculty Code': 'ASJ',
+        'Course Name': 'Artificial Intelligence',
+        'Course Code': 'AI3102',
+        'Lecture Hours': 3,
+        'Lab Hours': 0,
+        'Assigned Sections': 'Y3-Sec A (CSE), Y3-Sec B (CSE)',
+        'Sub-Section Split': '1',
+        'Unavailable Slots': 'Wed 09:00-10:00'
+      },
+      {
+        'Faculty Name': 'Mr. Gaurav Raj',
+        'Faculty Code': 'GRJ',
+        'Course Name': 'Full Stack Web Development',
+        'Course Code': 'CS3102',
+        'Lecture Hours': 3,
+        'Lab Hours': 2,
+        'Assigned Sections': 'Y3-Sec C (CSAI)',
+        'Sub-Section Split': '1',
+        'Unavailable Slots': 'Mon 13:00-15:00'
+      },
+      {
+        'Faculty Name': 'Dr. Akshat Agarwal',
+        'Faculty Code': 'AKA',
+        'Course Name': 'Deep Learning & Neural Systems',
+        'Course Code': 'AI3101',
+        'Lecture Hours': 3,
+        'Lab Hours': 2,
+        'Assigned Sections': 'Y3-Sec D (CSAI)',
+        'Sub-Section Split': '1',
+        'Unavailable Slots': 'Tue 09:00-11:00'
+      },
+      {
+        'Faculty Name': 'Mr. Gaurav Raj',
+        'Faculty Code': 'GRJ',
+        'Course Name': 'System Design & DevOps',
+        'Course Code': 'CS-SDD',
+        'Lecture Hours': 2,
+        'Lab Hours': 2,
+        'Assigned Sections': 'Y4-Sec A (CSE)',
+        'Sub-Section Split': '1',
+        'Unavailable Slots': 'Mon 13:00-15:00'
+      },
+      {
+        'Faculty Name': 'Dr. Deepika Prakash',
+        'Faculty Code': 'DPP',
+        'Course Name': 'Distributed Cloud Architecture',
+        'Course Code': 'CS4102',
+        'Lecture Hours': 3,
+        'Lab Hours': 0,
+        'Assigned Sections': 'Y4-Sec B (CSAI)',
+        'Sub-Section Split': '1',
+        'Unavailable Slots': 'Fri 14:00-16:00'
+      }
+    ]
+  },
   {
     key: '1st_year_faculty',
     fileName: '1st_Year_BTech_Faculty_Intake.xlsx',
@@ -550,7 +747,7 @@ export const SAMPLE_TEMPLATE_CATALOG = [
         'Course Code': 'CS2104',
         'Lecture Hours': 3,
         'Lab Hours': 2,
-        'Assigned Sections': 'Y2-CS-A',
+        'Assigned Sections': 'Y2-Sec A (CSE)',
         'Sub-Section Split': '2',
         'Unavailable Slots': 'Mon 09:00-11:00; Wed 15:00'
       }
@@ -558,7 +755,7 @@ export const SAMPLE_TEMPLATE_CATALOG = [
   }
 ];
 
-export function downloadSampleExcelTemplate(templateKey = '1st_year_faculty') {
+export function downloadSampleExcelTemplate(templateKey = 'university_master_all_years') {
   const tpl = SAMPLE_TEMPLATE_CATALOG.find((t) => t.key === templateKey) || SAMPLE_TEMPLATE_CATALOG[0];
   const ws = XLSX.utils.json_to_sheet(tpl.rows);
   ws['!cols'] = [
