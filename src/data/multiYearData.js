@@ -57,21 +57,13 @@ export function getSubSections(section = 'Sec J') {
   return [`${section}1`, `${section}2`];
 }
 
-// Campus Venues across All 4 Semesters (EB1, EB2, TB, LRC & IET-AMP)
+// Campus Venues across All 4 Semesters (Verified Official EB1, EB2, TB, LRC & IET-AMP rooms)
 export const MULTI_YEAR_VENUES = [
   { id: 'LRC002', name: 'LRC-002 Lab', type: 'Computer Lab', building: 'LRC', floor: 0, floorLabel: 'Ground', capacity: 45, displayTech: 'Projector', powerSockets: 'High (Every Seat)', pcs: 45, homeSection: 'DBMS / Security / OR Labs' },
   { id: 'LRC007', name: 'LRC-007 Lab', type: 'Computer Lab', building: 'LRC', floor: 0, floorLabel: 'Ground', capacity: 45, displayTech: 'Projector', powerSockets: 'High (Every Seat)', pcs: 45, homeSection: 'DBMS / Cloud Labs' },
-  { id: 'EB1-201', name: 'EB1-201', type: 'Classroom', building: 'EB1', floor: 2, floorLabel: 'Floor 2', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: 'Senior Overflow Wing' },
-  { id: 'EB1-202', name: 'EB1-202', type: 'Classroom', building: 'EB1', floor: 2, floorLabel: 'Floor 2', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: 'Senior Overflow Wing' },
-  { id: 'EB1-203', name: 'EB1-203', type: 'Classroom', building: 'EB1', floor: 2, floorLabel: 'Floor 2', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: 'Senior Overflow Wing' },
-  { id: 'EB1-204', name: 'EB1-204', type: 'Classroom', building: 'EB1', floor: 2, floorLabel: 'Floor 2', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: 'Senior Overflow Wing' },
   { id: 'EB2-004', name: 'EB2-004', type: 'Classroom', building: 'EB2', floor: 0, floorLabel: 'Ground', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: 'Y2-Sec A (CSE)' },
   { id: 'EB2-101', name: 'EB2-101', type: 'Classroom', building: 'EB2', floor: 1, floorLabel: 'Floor 1', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: '5th Sem Electives' },
   { id: 'EB2-206', name: 'EB2-206', type: 'Classroom', building: 'EB2', floor: 2, floorLabel: 'Floor 2', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: 'Y2-Sec B (CSE)' },
-  { id: 'EB2-207', name: 'EB2-207', type: 'Classroom', building: 'EB2', floor: 2, floorLabel: 'Floor 2', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: 'EB2 Wing Spill' },
-  { id: 'EB2-301', name: 'EB2-301', type: 'Classroom', building: 'EB2', floor: 3, floorLabel: 'Floor 3', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: 'Y3-Sec A' },
-  { id: 'EB2-302', name: 'EB2-302', type: 'Classroom', building: 'EB2', floor: 3, floorLabel: 'Floor 3', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: 'Y3-Sec B' },
-  { id: 'EB2-303', name: 'EB2-303', type: 'Classroom', building: 'EB2', floor: 3, floorLabel: 'Floor 3', capacity: 60, displayTech: 'Smart Board', powerSockets: 'Medium', pcs: 0, homeSection: 'Y3-Sec C/D' },
   { id: 'TB-104', name: 'TB-104', type: 'Classroom', building: 'TB', floor: 1, floorLabel: 'Floor 1', capacity: 60, displayTech: 'Projector', powerSockets: 'Medium', pcs: 0, homeSection: 'Y2-Sec C (CSDS)' },
   { id: 'TB-105', name: 'TB-105', type: 'Computer Lab', building: 'TB', floor: 1, floorLabel: 'Floor 1', capacity: 60, displayTech: 'Projector', powerSockets: 'High (Every Seat)', pcs: 60, homeSection: '5th & 3rd Sem Labs' },
   { id: 'TB-107', name: 'TB-107', type: 'Classroom', building: 'TB', floor: 1, floorLabel: 'Floor 1', capacity: 60, displayTech: 'Projector', powerSockets: 'Medium', pcs: 0, homeSection: 'Y2-Sec D (CSAI)' },
@@ -79,8 +71,6 @@ export const MULTI_YEAR_VENUES = [
   { id: 'TB-109', name: 'TB-109', type: 'Computer Lab', building: 'TB', floor: 1, floorLabel: 'Floor 1', capacity: 60, displayTech: 'Projector', powerSockets: 'High (Every Seat)', pcs: 60, homeSection: 'Y2-Sec E (CSAI)' },
   { id: 'TB-110', name: 'TB-110', type: 'Classroom', building: 'TB', floor: 1, floorLabel: 'Floor 1', capacity: 40, displayTech: 'Projector', powerSockets: 'Medium', pcs: 0, homeSection: '5th Sem Tutorials' },
   { id: 'TB-114', name: 'TB-114', type: 'Full Stack Lab / Hall', building: 'TB', floor: 1, floorLabel: 'Floor 1', capacity: 120, displayTech: 'Projector', powerSockets: 'High (Every Seat)', pcs: 120, homeSection: '5th & 7th Sem Full Hall' },
-  { id: 'TB-204', name: 'TB-204', type: 'Systems & Networks Lab', building: 'TB', floor: 2, floorLabel: 'Floor 2', capacity: 60, displayTech: 'Projector', powerSockets: 'High (Every Seat)', pcs: 60, homeSection: 'Y2 Computing Labs' },
-  { id: 'TB-206', name: 'TB-206', type: 'VLSI & Embedded Lab', building: 'TB', floor: 2, floorLabel: 'Floor 2', capacity: 40, displayTech: 'Projector', powerSockets: 'High (Every Seat)', pcs: 40, homeSection: 'Y2 ECE Labs' },
   { id: 'BYOD', name: 'BYOD Studio', type: 'BYOD Lab', building: 'TB', floor: 2, floorLabel: 'Floor 2', capacity: 70, displayTech: 'Smart Board', powerSockets: 'High (Every Seat)', pcs: 0, homeSection: '5th & 7th Sem BYOD Labs' }
 ];
 
@@ -752,7 +742,7 @@ export const MULTI_YEAR_SEED_SLOTS = [
   { day: 'Wednesday', time: '15:00', roomId: 'EB1-103', title: 'Deep Learning (AI3101)', courseCode: 'AI3101', teacher: 'Dr. Akshat Agarwal', facultyId: 'fac-34', batch: 'Y3-Sec C (CSAI)', type: 'Lecture' },
   { day: 'Thursday', time: '10:00', roomId: 'BYOD', title: 'Artificial Intelligence Lab (AI3102-L)', courseCode: 'AI3102-L', teacher: 'Dr. Devisha Tiwari & Mr. Ashutosh Kumar', facultyId: 'fac-13', batch: 'Y3-Sec C (CSAI)', type: 'Lab' },
   { day: 'Thursday', time: '11:00', roomId: 'BYOD', title: 'Artificial Intelligence Lab (AI3102-L)', courseCode: 'AI3102-L', teacher: 'Dr. Devisha Tiwari & Mr. Ashutosh Kumar', facultyId: 'fac-13', batch: 'Y3-Sec C (CSAI)', type: 'Lab' },
-  { day: 'Thursday', time: '14:00', roomId: 'EB2-004', title: 'Discrete Mathematics (MA3101)', courseCode: 'MA3101', teacher: 'DR. SUPRITA TALNIKAR', facultyId: 'fac-23', batch: 'Y3-Sec C (CSAI)', type: 'Lecture' },
+  { day: 'Thursday', time: '14:00', roomId: 'EB2-105', title: 'Discrete Mathematics (MA3101)', courseCode: 'MA3101', teacher: 'DR. SUPRITA TALNIKAR', facultyId: 'fac-23', batch: 'Y3-Sec C (CSAI)', type: 'Lecture' },
   { day: 'Friday', time: '09:00', roomId: 'EB1-104', title: 'Deep Learning (AI3101)', courseCode: 'AI3101', teacher: 'Dr. Akshat Agarwal', facultyId: 'fac-34', batch: 'Y3-Sec C (CSAI)', type: 'Lecture' },
   { day: 'Friday', time: '10:00', roomId: 'EB2-106', title: 'Discrete Mathematics Tutorial (MA3101-T)', courseCode: 'MA3101-T', teacher: 'Dr. Anshu Yadav', facultyId: 'fac-18', batch: 'Y3-Sec C (CSAI)', subSection: 'C1', type: 'Tutorial' },
   { day: 'Friday', time: '14:00', roomId: 'EB2-105', title: 'Discrete Mathematics Tutorial (MA3101-T)', courseCode: 'MA3101-T', teacher: 'DR. SUPRITA TALNIKAR', facultyId: 'fac-23', batch: 'Y3-Sec C (CSAI)', subSection: 'C2', type: 'Tutorial' },
@@ -772,13 +762,13 @@ export const MULTI_YEAR_SEED_SLOTS = [
   { day: 'Friday', time: '10:00', roomId: 'EB2-206', title: 'Discrete Mathematics (MA3101)', courseCode: 'MA3101', teacher: 'Dr. Richa Sharma', facultyId: 'fac-36', batch: 'Y3-Sec D (CSAI)', type: 'Lecture' },
   { day: 'Friday', time: '14:00', roomId: 'TB-110', title: 'Discrete Mathematics Tutorial (MA3101-T)', courseCode: 'MA3101-T', teacher: 'Dr. Richa Sharma', facultyId: 'fac-36', batch: 'Y3-Sec D (CSAI)', subSection: 'D2', type: 'Tutorial' },
 
-  // 7. Thursday 3–5 PM Coding Hours (All 5th Sem Sections A–D)
-  { day: 'Thursday', time: '15:00', roomId: 'EB2-301', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec A (CSE)', type: 'Lab' },
-  { day: 'Thursday', time: '16:00', roomId: 'EB2-301', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec A (CSE)', type: 'Lab' },
-  { day: 'Thursday', time: '15:00', roomId: 'EB2-302', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec B (CSE)', type: 'Lab' },
-  { day: 'Thursday', time: '16:00', roomId: 'EB2-302', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec B (CSE)', type: 'Lab' },
-  { day: 'Thursday', time: '15:00', roomId: 'EB2-303', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec C (CSAI)', type: 'Lab' },
-  { day: 'Thursday', time: '16:00', roomId: 'EB2-303', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec C (CSAI)', type: 'Lab' },
+  // 7. Thursday 3–5 PM Coding Hours (All 5th Sem Sections A–D in verified real rooms)
+  { day: 'Thursday', time: '15:00', roomId: 'TB-105', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec A (CSE)', type: 'Lab' },
+  { day: 'Thursday', time: '16:00', roomId: 'TB-105', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec A (CSE)', type: 'Lab' },
+  { day: 'Thursday', time: '15:00', roomId: 'TB-114', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec B (CSE)', type: 'Lab' },
+  { day: 'Thursday', time: '16:00', roomId: 'TB-114', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec B (CSE)', type: 'Lab' },
+  { day: 'Thursday', time: '15:00', roomId: 'TB-108', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec C (CSAI)', type: 'Lab' },
+  { day: 'Thursday', time: '16:00', roomId: 'TB-108', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec C (CSAI)', type: 'Lab' },
   { day: 'Thursday', time: '15:00', roomId: 'BYOD', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec D (CSAI)', type: 'Lab' },
   { day: 'Thursday', time: '16:00', roomId: 'BYOD', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: 'Y3-Sec D (CSAI)', type: 'Lab' },
 
@@ -894,6 +884,6 @@ export const MULTI_YEAR_SEED_SLOTS = [
   { day: 'Thursday', time: '14:00', roomId: 'EB1-103', title: 'AI in Health Care Systems (AI-HC)', courseCode: 'AI-HC', teacher: 'Dr. Sonali Vyas', facultyId: 'fac-53', batch: Y4_CS, basketId: 'Basket C', type: 'Elective' },
 
   // Coding Hours (All Y4 — note: Y4-Sec A (EC) EE1110 Digital Systems Design is cross-listed above with Y2-Sec F (EC))
-  { day: 'Thursday', time: '15:00', roomId: 'EB1-201', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: Y4_ALL, type: 'Lab' },
-  { day: 'Thursday', time: '16:00', roomId: 'EB1-201', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: Y4_ALL, type: 'Lab' }
+  { day: 'Thursday', time: '15:00', roomId: 'IET-AMP', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: Y4_ALL, type: 'Lab' },
+  { day: 'Thursday', time: '16:00', roomId: 'IET-AMP', title: 'Coding Hours (CP1001)', courseCode: 'CP1001', teacher: 'Coding Mentor / Faculty', facultyId: 'fac-coding-mentor', batch: Y4_ALL, type: 'Lab' }
 ];

@@ -232,12 +232,12 @@ export function parseNaturalLanguageQuery(queryText) {
   if (yMatch) {
     const code = yMatch[1].toUpperCase();
     const yMap = {
-      'Y2-CS-A': 'Y2-CS-A (EB1-201)',
-      'Y2-CS-B': 'Y2-CS-B (EB1-202)',
-      'Y2-ECE-A': 'Y2-ECE-A (EB1-203)',
-      'Y3-CS-A': 'Y3-CS-A (EB2-301)',
-      'Y3-CS-B': 'Y3-CS-B (EB2-302)',
-      'Y3-ECE-A': 'Y3-ECE-A (EB2-303)'
+      'Y2-CS-A': 'Y2-Sec A (CSE) (EB2-004)',
+      'Y2-CS-B': 'Y2-Sec B (CSE) (EB2-206)',
+      'Y2-ECE-A': 'Y2-Sec F (EC) (EB1-002)',
+      'Y3-CS-A': 'Y3-Sec A (CSE) (EB2-206)',
+      'Y3-CS-B': 'Y3-Sec B (CSE) (EB2-202)',
+      'Y3-ECE-A': 'Y3-Sec D (CSAI) (EB1-104)'
     };
     if (yMap[code]) parsed.batch = yMap[code];
   } else {
@@ -862,7 +862,7 @@ export function generateMasterTimetableSchedule({
     const numBlocks = Math.max(1, Math.round((lab.hours || 2) / 2));
     const candidateVenues = [
       lab.preferredVenue, 'LRC007', 'LRC002', 'TB-105', 'TB-106', 'TB-108', 'TB-114',
-      'BYOD', 'TB-204', 'TB-206', 'TB-112', 'TB-102', 'IET-AMP'
+      'BYOD', 'TB-112', 'TB-102', 'IET-AMP'
     ].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i);
     const labPairs = lab.isSenior ? SENIOR_LAB_PAIRS : Y1_LAB_PAIRS;
     const tSecs = lab.targetSections || [lab.section];

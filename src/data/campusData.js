@@ -7862,10 +7862,10 @@ SEM1_OFFICIAL_SLOTS.forEach((item) => {
 
 // 2. Merge Multi-Year & Elective Basket seed slots (Sem 3, 5, 7) into INITIAL_WEEKLY_TIMETABLES
 const _CLASSROOM_FALLBACKS = [
-  'EB2-207', 'EB1-201', 'EB1-202', 'EB1-203', 'EB1-204', 'EB2-301', 'EB2-302', 'EB2-303',
-  'EB2-004', 'EB2-101', 'TB-104', 'TB-107', 'TB-110', 'EB2-206', 'EB1-002', 'EB1-007'
+  'EB1-007', 'EB2-004', 'EB2-101', 'TB-104', 'TB-107', 'TB-110', 'EB2-206', 'EB1-002',
+  'EB1-101', 'EB1-102', 'EB1-103', 'EB1-104', 'EB2-104', 'EB2-105', 'EB2-106', 'EB2-202', 'EB2-204', 'EB2-205'
 ];
-const _LAB_FALLBACKS = ['TB-108', 'LRC002', 'LRC007', 'TB-204', 'TB-206', 'BYOD', 'TB-105', 'TB-106'];
+const _LAB_FALLBACKS = ['TB-108', 'LRC002', 'LRC007', 'BYOD', 'TB-105', 'TB-106', 'TB-114'];
 
 MULTI_YEAR_SEED_SLOTS.forEach((item) => {
   const dayObj = INITIAL_WEEKLY_TIMETABLES[item.day];
